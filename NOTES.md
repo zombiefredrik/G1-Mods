@@ -1321,8 +1321,17 @@ the subtype in its custom value 0; reading, NME parses once to learn the subtype
 variants in place. Adding one live needs no `$42`: NME's NewModule packet carries the module's custom
 values, and its section 91 goes through the same hook. `make_nme_data.py` writes the variants' entries.
 
-**Not done**: NME's window itself (the code and its tests, not the app on screen); morphs and knobs on a
-variant; the panel's Edit mode; the
+**An editor has to ask for the custom values.** The 13 sections an editor requests of a patch (Clavia's, and
+NME's) do not include them: they were the editor's own affair. The OS does send them when asked: sub-command
+`$4F` with the area byte, as the names' `$4E` has (`$11B018` in the dispatcher's table, which calls the writer
+`$11F9D0`), answered with a CustomDump, byte for byte what was sent. Without it a patch read back from the
+synth has its frames and not their subtypes. NME's branch asks a synth that says 3.09 for both areas after
+the 13.
+
+**Not done**: NME's window itself has not been looked at (its model has, through its MCP bridge, against
+G1-Emu: a patch built there with both variants comes back from the synth as both); frames for control-rate
+modules (`control_type` is untouched: only `audio_type` knows frames, and Fold and TZFM are both audio);
+morphs and knobs on a variant; the panel's Edit mode; the
 Micro (none of these addresses are looked up in its OS); a real G1. And the room: with the frame and
 two variants the package is 7,990 bytes packed, 118 short of the update's 8,108.
 

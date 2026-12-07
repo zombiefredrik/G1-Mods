@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Docs] zombieFredrik, Claude: **the custom values are not among an editor's 13 requests** (NOTES.md, "More
+  than 128 types"): the OS sends them for sub-command `$4F`, found when a patch built in NME with both
+  variants came back from the synth as two empty frames. NME's branch asks for them; with that the same
+  patch comes back as Fold and TZFM. Also noted there: frames are only built for audio-rate modules so far.
+
 - [Tools] zombieFredrik, Claude: **a frame's variants reach NME as modules of their own**
   (`make_nme_data.py`, `entries`): each variant's entries get the index NME knows it by (frame * 1000 +
   subtype), `frame="..."` and `subtype="..."`, the frame's parameter count (its own first, then "unused
