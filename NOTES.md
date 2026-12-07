@@ -1472,8 +1472,9 @@ what two modules have in common (Fold and StrikeFold: 30 words, 120 bytes).
   its first bit is needed), a literal `0` + byte, a match `1` + G(high) + low byte + G(length - 1) with
   G an interleaved Elias gamma code, so a two-byte match 256 back is 11 bits and the whole package is in
   reach; and the parse is the cheapest for those costs, worked back from the end. A package is packed once
-  (kept in `out/` by its hash; 2 s). `unlz.m68k` was assembled by hand and checked by disassembly:
-  `m68kasm.sh` should give the same 74 bytes from `unlz.s`.
+  (kept in `out/` by its hash; 2 s). `unlz.m68k` is `unlz.s` through GNU as (`m68k-elf-as -mcpu=cpu32`
+  from Homebrew's `m68k-elf-binutils`, the assembler `m68kasm.sh` runs in Docker: it gives the committed
+  bytes of the first `unlz.s`, of `noteout_poll.s` and of `ctrlsend_poll.s` too).
 - **The registration as a table** (`Build._types`): a type's own code was 26 bytes and 10 a field, a third
   of it addresses, which do not pack. Now one routine (84 bytes) and a record a type: the type, its donor,
   a word saying which of the entry's twelve longs are its own, and those longs.

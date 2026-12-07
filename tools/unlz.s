@@ -7,8 +7,8 @@
 | G(n): n's bits below its top one, each after a 1 bit, then a 0 bit.
 | d1 holds the control bits left, above a 1 that marks their end: it is empty when a shift leaves 0.
 | Position independent; d0-d1/a0-a1 are the caller's to lose, the rest is kept.
-| tools/unlz.m68k is this, assembled by hand on 2026-12-07 and checked by disassembly (objdump);
-| not yet through tools/m68kasm.sh, which should give the same 74 bytes.
+| Assembled into tools/unlz.m68k, which g1rom.py puts into the bootstrap (tools/m68kasm.sh, or
+| the same GNU as without Docker: m68k-elf-as -mcpu=cpu32, then objcopy -O binary -j .text).
 
 unlz:
         movem.l %d2/%a3,-(%sp)
