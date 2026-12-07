@@ -1242,3 +1242,27 @@ patch without the Note Outs in slot C; if that loads, Note Out is the cause. Tha
 plays; with **one** Note Out added back it still works. So it is the **two Note Outs together**
 that hang it (or, unproven, two in the same section). Open: why two and not one (the poll keeps
 up to 16; two in the same voice record, the same X words?). Until then, one Note Out a patch.
+
+## A second packing for the package (2026-12-07, zombieFredrik)
+
+`all+panel` on the 3.03b was 7,981 bytes packed of the 8,046 an update has room for. The same bytes through
+zlib are 6,595: the format was the limit, not the modules. What changed, in `tools/lz.py` and
+`tools/unlz.s` only:
+
+- The first format's matches are 3-18 bytes from at most 4,096 back, two bytes each. The package is 19 KB
+  of modules that are alike (descriptors, parameter tables, 68k routines that differ in one address) and
+  further apart than 4 KB.
+- Now: control bits among the bytes (a control byte is taken where its first bit is needed, high bit
+  first), a literal `0` + byte, a match `1` + G(high) + low byte + G(length - 1), distance - 1 =
+  (high - 1) << 8 | low, and G an interleaved Elias gamma code (n's bits below its top one, each after a 1
+  bit, then a 0 bit). A two-byte match 256 back is 11 bits; any distance in the package can be named.
+- The parse is the cheapest for those costs, worked back from the end, as the first format's is since
+  2026-11-20.
+- `unlz.s` reads bits one at a time (74 bytes, it was 66), so the boot unpacks a little slower: not timed
+  on a real G1.
+
+| on the 3.03b | bytes | the first format | this one |
+|---|---|---|---|
+| `all` | 16,758 | 6,158 | 5,226 |
+| `all+panel` | 18,850 | 7,981 | 6,841 |
+

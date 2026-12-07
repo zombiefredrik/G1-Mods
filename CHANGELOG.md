@@ -5,6 +5,17 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **a second packing for the package** (`tools/lz.py`, `tools/unlz.s`, 74
+  bytes where it was 66; nothing else changes: `g1rom.py` calls them as before). The first format's matches
+  are 3-18 bytes from at most 4,096 back, two bytes each; the package is modules that are alike and further
+  apart than that. Now the control bits are among the bytes, a literal is `0` + the byte, a match `1` +
+  G(high) + the low byte + G(length - 1) with G an interleaved Elias gamma code, so a two-byte match 256
+  back is 11 bits and the whole package is in reach; the parse is the cheapest for those costs, as before.
+  On the 3.03b: `all` 6,158 bytes packed to 5,226, `all+panel` 7,981 to 6,841, of the update's 8,046. The
+  cost: packing takes some 2-4 s (it was instant), kept in `out/` by the package's hash when that folder
+  is there; **in the web builder's Pyodide it will take longer, not measured**. Checked in G1-Emu:
+  `tests/run_all.py` (every module's test, `check_panel.py` on `all+panel`, the cross checks; the Micro's
+  skipped), and `tools/unlz.m68k` is `unlz.s` through `tools/m68kasm.sh`. Not on a real G1.
 - [Web] Claude: **the panel functions in the web builder** (Javier). Step 3 of the builder is a
   tick of their own (on by default, off on the Micro) with the keys' table, in English and
   Spanish; the page builds with `+panel` as `tools/patch_rom.py` does, and the panel alone also
