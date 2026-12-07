@@ -1379,3 +1379,47 @@ knows by its greeting, and refuse a long image otherwise); how long a real flash
 seventh sector. A wrong address would write two bytes somewhere in the utility's RAM: the update could
 fail, the boot ROM itself cannot be harmed, and Shift + Store brings the utility back.
 
+## Shared code: DSP libraries (2026-12-07, zombieFredrik)
+
+A module's code is copied into the chain once per instance and per voice, so what two modules have in
+common is paid for every time. A **library** is code they call instead. Tried in G1-Emu only.
+
+- **Where.** The top of each DSP's program memory (`P:$1000 - size`; above the chain everything is `rts`).
+  The OS does not write there again when it compiles a patch (a dump after loading has the words still).
+- **When.** The DSPs are booted before the modules are registered (traced: the boot table writer `$10BC62`
+  at 97 ms, its four DSPs by 102 ms; the registration list `$10DC90` at 246 ms, and our package is only in
+  RAM from its last call on). So the registration routine sends the library itself, to every DSP's host
+  port (the pointers at `$15BD68`, the count at `$1AB91C`), as the OS's uploader sends code: the address
+  with host command `$BF`, each word with `$B4`, waiting for TXDE before a word and for the command to be
+  taken before the next (`library_upload`).
+- **The OS's accounting.** The allocator checks a DSP's program words against 3668 in two places
+  (`$12349A`, `$1237B6`: `cmpi.l #3668,d0`); the build takes the libraries' size off both, so a chain can
+  never grow into them.
+- **A call** is the one-word `jsr` (12 bits of address: `$0D0000 + address`); in a module's source it is
+  `jsr name`, a name that is no label of the file, and `dspasm.py` leaves the address for the build
+  (`audio_type(..., library=file)`). An entry of a library is a mark on its first word (`; @fold_core`).
+- **What a routine may use**: registers, and an instance's own words through a pointer it is handed
+  (`r2`, set with `lua (r3+n),r2` before the call: the `jsr` between that and the routine's first use of
+  `r2` is the instruction the DSP needs in between). Never anything at a fixed address of an instance.
+- One file, one library: `Build.library` knows it by its real path, however a module spells its way
+  there (two spellings made two copies, 60 words, until a check counted what was up there).
+
+`lib/fold.asm`, `fold_core` (30 words): the fold, the rounded tips and the DC blocker. **Fold** calls it
+and is 35 words where it was 61; **StrikeFold** (frame8's variant 3: a VCA below the folds, a saturating
+top, a Strike input, after the DPO's Fold) calls it and is 79. In a DSP once: 30 words, whatever the
+number of instances and voices.
+
+Checked: `check_fold.py` as before the move (the same peaks and harmonics); `check_strikefold.py` (silent
+at Fold 0; half and full level, unfolded, at 19 and 38; three times the zero crossings at 100; 0.39 of the
+wave at its peak at 127 against 0.06 at 100; a strike from silence to full level, 0.104 after 0.6 s and
+0.032 after 1 s at Decay 96; Decay 70 gone in 0.2 s, Decay 115 still full after 1 s; the library's 30
+words at `P:$FE2` on all four DSPs, nothing else up there, and the call `$0D0FE2` in the chain);
+`check_frame8.py`, `check_tzfm.py`, `check_osc_string.py`, `check_flipflop.py` pass on the build.
+
+Not done: the allocator refusing a patch at the lowered budget (the constants are changed; no patch that
+large was tried); a library kept out of the DSPs when no module of the build names it is how it is, but
+one a patch does not use still takes its words from every DSP; the Micro. **And the room**: with the
+library and StrikeFold the package is 8,511 bytes packed, past the update's 8,108, so this build goes to
+the flash's sector 6 by itself and needs the update that erases it ("Room: the flash's sector 6"), which
+no real G1 has seen and NME's own Update Synth OS does not send.
+

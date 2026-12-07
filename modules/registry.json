@@ -38,7 +38,8 @@
     "ctrl-send",
     "frame8",
     "fold",
-    "tzfm"
+    "tzfm",
+    "strikefold"
   ],
   "nme": [
     "flipflop",
@@ -57,7 +58,8 @@
     "ctrl-send",
     "frame8",
     "fold",
-    "tzfm"
+    "tzfm",
+    "strikefold"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
@@ -66,7 +68,8 @@
   "variants": {
     "frame8": {
       "1": "fold",
-      "2": "tzfm"
+      "2": "tzfm",
+      "3": "strikefold"
     }
   }
 }

@@ -8,6 +8,9 @@ made by disassembling every one-word opcode with G1-Emu's dspdis (built once int
 minutes). So an instruction is written exactly as dspdis prints it ("move x:(r3)+,x1",
 "clr a ifgt"). Short branches ("bgt LABEL") are looked up by their displacement.
 
+A call into a DSP library is `jsr name` (a name that is no label of the file): the one-word jsr
+with its address left for the build to put in (g1rom.py, "DSP libraries").
+
 Source format: one instruction per line; "label:" on its own line; ";" starts a comment; a
 comment "@name" marks the word for the module's routines (inputs and outputs to patch), e.g.
 "move x:$0,y0   ; @in0". A word marked more than once with the same name is listed for each.
@@ -109,6 +112,11 @@ def _assemble(path):
             if (op, disp) not in _branch:
                 raise SystemExit(f"{path}: no short {op} of {disp} words (line {i})")
             words.append(_branch[(op, disp)])
+        elif op == "jsr" and re.fullmatch(r"[A-Za-z_]\w*", arg) and arg not in labels:
+            # a call into a DSP library (g1rom.py, "DSP libraries"): the one-word jsr, its address put in by
+            # the build, which finds the word by the mark "jsr:name"
+            words.append(0x0D0000)
+            where.setdefault("jsr:" + arg, []).append(i)
         elif text in _plain:
             words.append(_plain[text])
         else:

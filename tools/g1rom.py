@@ -111,7 +111,8 @@ MICRO_ADDR = {
 RACK303B_SHIFT = 0x20
 RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228,
                                    0x100EE0, 0x10219E} | {   # the panel functions' hook (system/panel)
-    0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E}   # the escape frames' (below)
+    0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E,   # the escape frames' (below)
+    0x12349A, 0x1237B6}                                                      # the DSP libraries' (below)
 # $124228: a master input's connection (a slave oscillator's: the master's increment, or the note's when
 # nothing is plugged in), next to $124202; same code $20 up in the 3.03b. Not looked up in the Micro's OS
 # yet, so a module with a master input says "micro": false.
@@ -193,6 +194,33 @@ ESC_SITE_INIT = (0x103E78, "4cdf 0c0c 4e75")           # the end of the instance
 ESC_SITE_WRITER = (0x11DD08, "182c 000e 1413")         # the module dump writer: move.b (14,a4),d4 / move.b (a3),d2
 ESC_SITE_PARAMS, ESC_TYPE_OF = 0x11F23E, 0x112B6E      # the parameter dump writer's jsr, and what it calls for the type
 SLOTS = {"rack": 0x1AB988, "rack303b": 0x1AB9A8}       # the slots; a slot's module pointers at +$467A (poly), +$4C66 (common)
+
+
+# DSP libraries (NOTES.md, "Shared code: DSP libraries"): a module's code is copied into the chain once per
+# instance and per voice, so what several modules have in common is paid for each time. A library is code
+# they call instead (`jsr name` in a module's source, `library=` in its build): it sits at the top of each
+# DSP's program memory, which is `rts` up there, and is sent to every DSP once, at boot, by the registration
+# routine (the DSPs are running by then), as the OS's uploader sends code: the address with host command $BF,
+# the words with $B4. The allocator checks a DSP's program words against 3668 in two places; the libraries'
+# size is taken off both, so the OS's own accounting keeps the chain out of them.
+# A library's routines hold nothing of an instance: values in registers, an instance's words through a
+# pointer it is handed (r2). An entry is a mark on its first word: `move x:(r2),x1 ; @fold_core`.
+P_BUDGET_SITES, P_BUDGET, P_END = (0x12349A, 0x1237B6), 3668, 0x1000
+DSP_PORTS = {"rack": 0x15BD68, "rack303b": 0x15BD88}    # the DSPs' host ports, a pointer each
+DSP_COUNT = {"rack": 0x1AB91C, "rack303b": 0x1AB93C}    # how many DSPs (a byte)
+
+
+def library_upload(at, data, count):
+    """68k for the registration routine: `count` words at `data` (a long each) to P:`at` of every DSP."""
+    wait_tx = lambda name: [("label", name), "082a 0001 0002", ("bcc.s", 0x67, name)]    # btst #1,(2,a2) / beq.s: TXDE
+    wait_hc = lambda name: [("label", name), "082a 0007 0001", ("bcc.s", 0x66, name)]    # btst #7,(1,a2) / bne.s: the command taken
+    items = (["48e7 3038", "47f9" + f"{DSP_PORTS[TARGET]:08x}", "7600", "1639" + f"{DSP_COUNT[TARGET]:08x}", "5343",
+              ("label", "dsp"), "245b"]                                 # movea.l (a3)+,a2: this DSP's port
+             + wait_tx("t1") + ["257c" + f"{at:08x}" + "0004"] + wait_hc("h1") + ["157c 00bf 0001"]   # the address
+             + ["49f9" + f"{data:08x}", "343c" + f"{count - 1:04x}", ("label", "word")]
+             + wait_tx("t2") + ["255c 0004"] + wait_hc("h2") + ["157c 00b4 0001"]                     # a word, to P:(r0)+
+             + [("dbra", 2, "word"), ("dbra", 3, "dsp"), "4cdf 1c0c"])
+    return _asm68k(items)[0]
 
 
 def set_frames(frames):
@@ -335,10 +363,13 @@ class Build:
         self.at = FREE
         self.blocks = []        # (RAM address, bytes)
         self.register = []      # each type's registration, data for the routine run at boot (finish)
+        self.boot = []          # 68k code run at boot after the types are registered (the libraries' upload)
         self.types = []
         self.specs = {}         # type: (parameter maximums, inputs, outputs), what NME must say
         self.calls = {}         # a jsr's address: (the OS's target, ours), see redirect_call
-        self.edits = []         # (address, the bytes expected there, the new ones): the frames' own changes to the OS
+        self.edits = []         # (address, the bytes expected there, the new ones): the frames' and the libraries' changes to the OS
+        self.libs = {}          # a DSP library's source: (its address in P, its entries {name: address}, its words)
+        self.lib_at = P_END     # the libraries grow down from the top of program memory
         self.variants = {}      # a frame's type: its highest subtype built
 
     def rom_bytes(self, addr, n):
@@ -351,6 +382,28 @@ class Build:
         self.at += len(data)
         assert self.at <= (TABLE_MOVED if FRAMES else FREE_END)
         return addr
+
+    def library(self, path):
+        """A DSP library's entries {name: address in P}; the first module that names it places it."""
+        assert TARGET != "micro", "DSP libraries are not known in the Micro's OS"
+        path = os.path.realpath(path)       # one file, one library, however a module spells its way there
+        if path not in self.libs:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import dspasm
+            code, marks, _ = dspasm.assemble(path)
+            assert not any(k.startswith("jsr:") for k in marks), "a library does not call a library"
+            self.lib_at -= len(code)
+            self.libs[path] = (self.lib_at, {k: self.lib_at + v[0] for k, v in marks.items()}, code)
+        return self.libs[path][1]
+
+    def _libraries(self):
+        """The libraries' part of the build: their words into the package, the routine that sends them to
+        every DSP into the registration, and their size off the allocator's two checks of a DSP's P words."""
+        code = [w for at, _, ws in sorted(self.libs.values()) for w in ws]     # from the lowest address up
+        data = self.put(words(*code))
+        self.boot.append(library_upload(self.lib_at, data, len(code)))
+        for site in P_BUDGET_SITES:
+            self.edits.append((osa(site), bytes.fromhex(f"0c80{P_BUDGET:08x}"), bytes.fromhex(f"0c80{P_BUDGET - len(code):08x}")))
 
     def add_type(self, new_type, donor, fields):
         """new_type gets donor's 48-byte entry with some fields replaced {offset: long}."""
@@ -404,7 +457,11 @@ class Build:
         unpacking it (tools/unlz.s); else in the emulator-only layout."""
         if FRAMES:
             self._frames()
+        if self.libs:
+            self._libraries()
         reg = self.put(register_routine() + b"".join(self.register) + b"\xff\xff")
+        if self.boot:       # the types first, then what else there is to do at boot
+            reg = self.put(bytes.fromhex("4eb9") + reg.to_bytes(4, "big") + b"".join(self.boot) + bytes.fromhex("4e75"))
         package = b"".join(data for _, data in self.blocks)
         assert len(package) == self.at - RUN
         call = m68k("4eb9", f"{LIST_LAST_TARGET:08x}")   # jsr $143350: the call it replaces
@@ -898,18 +955,26 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     b.add_type(new_type, 69, fields)
 
 
-def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=()):
+def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), library=None):
     """An audio-rate type, as control_type is a control-rate one: its DSP code runs every sample
     (the type's audio part; no control part). The descriptor is the Mixer (3)'s (audio only) with
     our counts; the parameters go to the audio X words (write_audio_x_routine). x_words, when
     larger than x_init, reserves more X (a buffer the code clears itself): the loader copies that
     many words from the X data, so past x_init it copies whatever follows, never used.
-    masters: the inputs that are master inputs (connection_routine)."""
+    masters: the inputs that are master inputs (connection_routine).
+    library: the DSP library its code calls (`jsr name`), a source file ("DSP libraries" above)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import dspasm
     path = asm if os.path.isabs(asm) else os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "..", "dsp", asm)   # a module's, or dsp/'s
     code, marks, _ = dspasm.assemble(path)
+    code = list(code)
+    for name, at in ((k[4:], v) for k, v in marks.items() if k.startswith("jsr:")):
+        assert library, f"{path}: jsr {name}, and no library"
+        entries = b.library(library)
+        assert name in entries, f"{path}: the library has no {name}"
+        for i in at:
+            code[i] = 0x0D0000 | entries[name]        # jsr, to a 12-bit address
     inputs = {int(k[2:]): v for k, v in marks.items() if re.fullmatch(r"in\d+", k)}
     outputs = {int(k[3:]): v for k, v in marks.items() if re.fullmatch(r"out\d+", k)}
     assert sorted(inputs) == list(range(len(inputs))) and sorted(outputs) == list(range(len(outputs)))

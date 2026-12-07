@@ -5,6 +5,20 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **DSP libraries: code several modules share, once in each DSP** (NOTES.md,
+  "Shared code: DSP libraries"). `g1rom.py`: `Build.library`, `library_upload` (the registration routine
+  sends a library to every DSP's top of program memory, as the OS's uploader sends code), the allocator's
+  two checks of a DSP's program words lowered by its size, `audio_type(..., library=)`; `dspasm.py`:
+  `jsr name` is a call into a library, its address put in by the build. `lib/fold.asm` (`fold_core`, 30
+  words). **Fold** is on it: 35 words where it was 61, the same sound. **StrikeFold**, frame8's variant 3
+  (`modules/strikefold/`), is on it too: a wavefolder that is a VCA in the first 0.3 of its range, folds
+  above and saturates past the last fold, with a Strike input that opens it for a moment and a Decay
+  (Fredrik's idea, from the Make Noise DPO's Fold). Checked in G1-Emu: `check_strikefold.py` (the three
+  zones, the strike, Decay, the library at `P:$FE2` on all four DSPs once and the call into it),
+  `check_fold.py` as before, `check_frame8.py`, `check_tzfm.py`, `check_osc_string.py`,
+  `check_flipflop.py`. The package is now 22,232 bytes, 8,511 packed: past the update's 8,108, so the build
+  stores it in the flash's sector 6 and needs the update that erases it. Not on a real G1.
+
 - [Docs] zombieFredrik, Claude: **the custom values are not among an editor's 13 requests** (NOTES.md, "More
   than 128 types"): the OS sends them for sub-command `$4F`, found when a patch built in NME with both
   variants came back from the synth as two empty frames. NME's branch asks for them; with that the same

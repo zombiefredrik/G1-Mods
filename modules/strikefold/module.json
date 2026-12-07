@@ -1,0 +1,29 @@
+{
+  "frame": "frame8",
+  "sub": 3,
+  "name": "StrikeFold",
+  "fullname": "Wavefolder with a VCA and Strike",
+  "summary": "A wavefolder that is a VCA at the bottom of its range, folds above it and saturates at the top, with a Strike input that opens it all the way for a moment.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_strikefold.py"
+  ],
+  "about": [
+    "After the Fold of the Make Noise DPO: one amount runs a VCA, then a folder. The first third of Fold only raises the level, from silence; above it the wave folds, and near the top it has no folds left and flattens. Strike, a gate or a trigger, opens it all the way for a moment and lets it fall back by Decay.",
+    "Its fold is the same code as the Fold module's: both call one routine of a DSP library, which is in each DSP once and not in every instance."
+  ],
+  "usage": [
+    "Leave Fold at 0, put a sine into In and a gate into Strike: a struck note, bright at the start and darker as it dies.",
+    "Raise Fold for a drone and send an envelope to CV: it swells from silence through the folds.",
+    "Decay sets how long a strike rings."
+  ],
+  "notes": "Fredrik's idea (2026-12-07), from the DPO's manual: its first 30 % a VCA, its Strike input.",
+  "patch_notes": {
+    "strikefold.pch": "A Keyboard's gate into Strike, an OscA into In, Out to both outputs."
+  }
+}

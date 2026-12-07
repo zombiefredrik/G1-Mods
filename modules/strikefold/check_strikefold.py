@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Checks the StrikeFold (frame8's variant 3) in G1-Emu with the G1-Mods ROM.
+
+    modules/strikefold/check_strikefold.py
+
+strikefold.pch: an OscA's sine into In, a Keyboard's gate into Strike, Out on outputs 1 and 2.
+Without a note (the last half second of 1 s measured):
+- Fold 0: silence.
+- Fold 19 and 38, the VCA below the folds: the sine at half and at full level, unfolded (the same
+  zero crossings); full is the level Fold lets through at its 0.
+- Fold 100: folded, three times the zero crossings.
+- Fold 127: past the last fold, the wave flattens: far more of it sits at its peak than at 100.
+With Fold 0 and a note at 0.1 s (a strike):
+- silence before it, the full level right after it, and less and less after (Decay 96);
+- Decay 70 is gone 0.2 s later, Decay 115 still rings after 0.9 s.
+The library: its words are at the top of every DSP's program memory, and the module's code
+calls it there.
+Exit code 0 when all hold.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import wave
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (patch_rom.py)
+EMU = os.path.join(ROOT, "..", "G1-Emu")
+BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
+BASE = "2 109 8 0 0 0 127 96 0 0 0 "
+
+
+def record(rom, xml, patch, tmp, *extra, env=None):
+    pch, wav = (os.path.join(tmp, "s." + e) for e in ("pch", "wav"))
+    open(pch, "w").write(patch)
+    subprocess.run([BIN, rom, pch, "--wav", wav, *extra], check=True, capture_output=True,
+                   env=dict(os.environ, G1_MODULES_XML=xml, **(env or {})))
+    w = wave.open(wav)
+    n, ch = w.getnframes(), w.getnchannels()
+    raw = w.readframes(n)
+    a = [int.from_bytes(raw[i:i + 3], "little", signed=True) / 2 ** 23 for i in range(0, len(raw), 3)]
+    return a[0::ch]
+
+
+def main():
+    rom = os.path.join(ROOT, "out", f"rom-{BUILD}.bin")
+    xml = os.path.join(ROOT, "out", "nme-data", "modules.xml")
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "patch_rom.py"), BUILD,
+                    os.path.join(EMU, "Roms", "NORD-MODULAR-RACK-VER-3.03.BIN"), rom], check=True)
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "make_nme_data.py"),
+                    os.path.join(ROOT, "..", "Nomad2026", "data"), os.path.dirname(xml)], check=True)
+    base = open(os.path.join(HERE, "strikefold.pch")).read()
+    assert BASE in base
+    ok = True
+
+    def report(what, good, detail):
+        nonlocal ok
+        print(f"{what}: {detail} -> {'ok' if good else 'WRONG'}")
+        ok &= good
+
+    peak = lambda y: max(abs(v) for v in y)
+    crossings = lambda y: sum(1 for i in range(1, len(y)) if y[i - 1] < 0 <= y[i])
+    at_peak = lambda y: sum(1 for v in y if abs(v) > 0.97 * peak(y)) / len(y)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        def play(fold=0, decay=96, *extra):
+            return record(rom, xml, base.replace(BASE, f"2 109 8 {fold} 0 0 127 {decay} 0 0 0 "), tmp, *extra)
+
+        still = lambda fold: play(fold, 96, "--note", "-1", "--seconds", "1")[48000:]
+        y0, y19, y38, y100, y127 = (still(f) for f in (0, 19, 38, 100, 127))
+        report("Fold 0", peak(y0) < 1e-5, f"peak {peak(y0):.6f}")
+        report("Fold 19 and 38", abs(peak(y19) / peak(y38) - 0.5) < 0.03 and crossings(y19) == crossings(y38) and abs(peak(y38) / 0.179 - 1) < 0.03,
+               f"peaks {peak(y19):.4f} and {peak(y38):.4f}, {crossings(y19)} and {crossings(y38)} zero crossings")
+        report("Fold 100", abs(crossings(y100) - 3 * crossings(y38)) <= 3, f"{crossings(y100)} zero crossings (unfolded: {crossings(y38)})")
+        report("Fold 127", at_peak(y127) > 3 * at_peak(y100) and abs(peak(y127) / peak(y100) - 1) < 0.02,
+               f"{at_peak(y127):.2f} of the wave at its peak (Fold 100: {at_peak(y100):.2f}), the same peak {peak(y127):.4f}")
+
+        struck = lambda decay: play(0, decay, "--note", "60", "--note-at", "0.1", "--seconds", "1.2")
+        part = lambda y, a, b: peak(y[int(a * 96000):int(b * 96000)])
+        y = struck(96)
+        steps = [part(y, 0.10, 0.12), part(y, 0.70, 0.72), part(y, 1.10, 1.12)]
+        report("Strike", part(y, 0, 0.09) < 1e-5 and steps[0] > 0.45 and steps[0] > 2 * steps[1] > 4 * steps[2] > 0,
+               f"before {part(y, 0, 0.09):.6f}; then {steps[0]:.3f}, 0.6 s later {steps[1]:.3f}, 1 s later {steps[2]:.4f}")
+        short, long = struck(70), struck(115)
+        report("Decay", part(short, 0.30, 0.32) < 0.01 and part(long, 1.10, 1.12) > 0.45,
+               f"Decay 70: {part(short, 0.30, 0.32):.4f} after 0.2 s; Decay 115: {part(long, 1.10, 1.12):.3f} after 1 s")
+
+        dump = os.path.join(tmp, "dump")
+        os.mkdir(dump)
+        record(rom, xml, base.replace(BASE, "2 109 8 60 0 0 127 96 0 0 0 "), tmp, "--note", "-1", "--seconds", "0.3", env={"G1_DUMP": dump})
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import dspasm
+        lib = dspasm.assemble(os.path.join(ROOT, "lib", "fold.asm"))[0]
+        mem = [[int(x, 16) for x in re.findall(r"\b[0-9a-f]{6}\b", open(os.path.join(dump, f"dsp{k}_p.hex")).read())] for k in range(4)]
+        # (and nothing else up there: the library is in a DSP once, not once a module that names it)
+        there = [m[0x1000 - len(lib):] == list(lib) and all(w == 0x00000C for w in m[0xF00:0x1000 - len(lib)]) for m in mem]
+        call = 0x0D0000 | (0x1000 - len(lib))
+        called = [call in m[:0x1000 - len(lib)] for m in mem]
+        report("the library", all(there) and any(called),
+               f"{len(lib)} words at P:${0x1000 - len(lib):03X} on DSP 0-3: {there}; the call ${call:06X} in a chain: {called}")
+
+    print("OK" if ok else "FAILED")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
