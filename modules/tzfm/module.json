@@ -1,5 +1,6 @@
 {
-  "type": 116,
+  "frame": "frame8",
+  "sub": 2,
   "name": "TZFM",
   "fullname": "Through-zero FM oscillator",
   "summary": "A sine with linear FM that goes through zero, a slave oscillator: Pitch, Fine, Index, a CV for the index, Feedback.",

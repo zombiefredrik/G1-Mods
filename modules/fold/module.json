@@ -1,5 +1,6 @@
 {
-  "type": 119,
+  "frame": "frame8",
+  "sub": 1,
   "name": "Fold",
   "fullname": "Wavefolder",
   "summary": "A Serge-style wavefolder: Fold, Symm, a CV input for the fold, Out.",
@@ -23,5 +24,6 @@
   "notes": "Written first for another build of the G1 (github.com/zombiefredrik, NM 3.03 Dirty) and written again here in G1-Mods' own way: its data in X, one-word instructions. 61 words of code.",
   "patch_notes": {
     "fold.pch": "An OscA through the Fold to both outputs."
-  }
+  },
+  "micro": false
 }

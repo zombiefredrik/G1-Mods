@@ -5,6 +5,25 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **escape frames: more modules than the 128 type numbers** (NOTES.md, "More
+  than 128 types"). A frame is a type number a patch carries; an instance's custom value 0, its subtype,
+  says which module it is, and inside the OS each variant is a type of its own (128 and up, which no patch
+  carries), so an instance loads only its own variant's code. `g1rom.py`: `set_frames`, `escape_code`
+  (the OS's five places: the section 91 handler, sub-command `$42`, the instance initialiser, the module
+  and parameter dump writers), `Build._frames` (the type table moved to hold 256, its 183 references
+  rewritten), `audio_type` for a frame and its variants; `patch_rom.py`: `frames` and `variants` in the
+  registry, a variant's `"frame"` and `"sub"`, the frames' edits; `make_nme_data.py` leaves the variants
+  out (NME gets the frame; the variants as modules of their own are NME's part, not done).
+  **`frame8`, type 109**, eight parameters, a stub with two silent outputs; **Fold and TZFM are its
+  variants 1 and 2** and give 119 and 116 back to the free types. A build without a frame is as before.
+  Checked in G1-Emu: `modules/frame8/check_frame8.py` (both variants in one patch of two packets, each
+  with its own peak; subtype 0 and an unknown one silent; the patch fetched back; the subtype sent live,
+  which needs g1patchtest's `--custom-at`, not in G1-Emu yet; a bank store and load from the panel),
+  `check_fold.py` and `check_tzfm.py` as variants, and all fourteen other modules' checks and
+  `tests/check_insert.py` on the build with the table moved; `both.pch` plays the same on the 3.03b
+  build. The package is 20,748 bytes, 7,990 packed: 118 bytes of the update's room are left. Not on a
+  real G1; not on the Micro (`"micro": false`).
+
 - [Modules] zombieFredrik, Claude: **TZFM, a through-zero FM oscillator, type 116** (`modules/tzfm/`): a sine
   that is a slave oscillator (Master, with Pitch and Fine as a ratio to it), linear FM through zero with
   Index and a CV for it, and Feedback. The first module with a **master input**: `connection_routine` and

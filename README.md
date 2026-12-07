@@ -54,8 +54,9 @@ connects to a 3.09.
 | 56 | Osc String | A plucked string (Karplus-Strong), the first audio-rate module. |
 | 60 | Note Out | A gate and a note out of the G1's MIDI OUT, as the G2's NoteSend: Chan, Vel, Mute, Gate thru. |
 | 122 | CCOut | A control change out of the G1's MIDI OUT, as the G2's CtrlSend: Ctrl, Value, Chan, In and Send. |
-| 119 | Fold | A wavefolder, Serge-style: In, a CV for the fold, Fold, Symm, CV amt and Out. |
-| 116 | TZFM | A through-zero FM sine, a slave oscillator: Master, FM and a CV in; Pitch, Fine, Index, CV amt, Feedback. |
+| 109 | Frame8 | An escape frame: one type number that holds many modules, chosen by a subtype (NOTES.md, "More than 128 types"). Its variants: |
+| 109 / 1 | Fold | A wavefolder, Serge-style: In, a CV for the fold, Fold, Symm, CV amt and Out. |
+| 109 / 2 | TZFM | A through-zero FM sine, a slave oscillator: Master, FM and a CV in; Pitch, Fine, Index, CV amt, Feedback. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the

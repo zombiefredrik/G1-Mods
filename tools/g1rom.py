@@ -104,7 +104,8 @@ MICRO_ADDR = {
 # OUT queue ($15E2F2, 4 of 4), with the same offsets inside them (NOTES.md, "The 3.03b update as the base").
 RACK303B_SHIFT = 0x20
 RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228,
-                                   0x100EE0, 0x10219E}   # the panel functions' hook (system/panel)
+                                   0x100EE0, 0x10219E} | {   # the panel functions' hook (system/panel)
+    0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E}   # the escape frames' (below)
 # $124228: a master input's connection (a slave oscillator's: the master's increment, or the note's when
 # nothing is plugged in), next to $124202; same code $20 up in the 3.03b. Not looked up in the Micro's OS
 # yet, so a module with a master input says "micro": false.
@@ -171,8 +172,149 @@ def set_target(name):
 FREE_TYPES = (6, 41, 42, 55, 56, 60, 93, 101, 109, 116, 119, 120, 121, 122, 123, 124, 125, 126)
 
 
+# Escape frames (NOTES.md, "More than 128 types"): a frame is a type number a patch carries; which module
+# an instance of it is, its custom value 0 says (the subtype, 1..n; 0 is the frame itself, a stub). Inside the
+# OS each variant is a type of its own, 128 + 32 * (the frame's index) + subtype - 1, which no patch ever
+# carries: the OS keeps a module's type as a whole byte and indexes its type table with it, so the table only
+# has to hold 256. Right after the table the OS keeps variables, so a build with frames moves it: every
+# `movea.l #imm,An` whose immediate lies in the table (183 of them) gets the new base.
+# FRAMES: [(frame type, its parameters)], in the order of their indexes; None without frames.
+FRAMES = None
+TABLE_MOVED = 0x1E5000          # 256 * 48 bytes, the top of the package's own room
+ESC_READER, ESC_SITE_91 = 0x11D86A, 0x11B00E          # the section 91 reader, and the handler's jsr to it
+ESC_SITE_LIVE = (0x11B000, "7400 1403 3002")           # the end of sub-command $42: moveq #0,d2 / move.b d3,d2 / move.w d2,d0
+ESC_SITE_INIT = (0x103E78, "4cdf 0c0c 4e75")           # the end of the instance initialiser $103E0C: movem.l (sp)+,d2-d3/a2-a3 / rts
+ESC_SITE_WRITER = (0x11DD08, "182c 000e 1413")         # the module dump writer: move.b (14,a4),d4 / move.b (a3),d2
+ESC_SITE_PARAMS, ESC_TYPE_OF = 0x11F23E, 0x112B6E      # the parameter dump writer's jsr, and what it calls for the type
+SLOTS = {"rack": 0x1AB988, "rack303b": 0x1AB9A8}       # the slots; a slot's module pointers at +$467A (poly), +$4C66 (common)
+
+
+def set_frames(frames):
+    """Builds with these escape frames from here on ([(frame type, parameters)], or None)."""
+    global FRAMES
+    assert not frames or TARGET != "micro", "escape frames are not known in the Micro's OS"
+    FRAMES = sorted(frames) if frames else None
+
+
+def table_base():
+    return {"rack": 0x1C3B00, "rack303b": 0x1C3B20, "micro": 0x17C09C}[TARGET]
+
+
 def entry(t):
-    return {"rack": 0x1C3B00, "rack303b": 0x1C3B20, "micro": 0x17C09C}[TARGET] + t * 0x30
+    return (TABLE_MOVED if FRAMES else table_base()) + t * 0x30
+
+
+def variant_type(frame, sub):
+    """The internal type of a frame's variant."""
+    index = [f for f, _ in FRAMES].index(frame)
+    assert 1 <= sub <= 32 and index < 4
+    return 128 + 32 * index + sub - 1
+
+
+def frame_of(t):
+    """(frame type, its parameters) of an internal type, or of a frame type; None for any other."""
+    if not FRAMES:
+        return None
+    if t >= 128:
+        return FRAMES[(t - 128) >> 5]
+    return next((f for f in FRAMES if f[0] == t), None)
+
+
+def _asm68k(items):
+    """Hand-assembled 68k with labels: items are hex strings, ("label", name), ("bcc.s", opcode byte, name),
+    ("dbra", register, name), ("lea.pc", opcode word, name) and ("idx.pc", opcode word, index register, name)."""
+    size = lambda it: (len(bytes.fromhex(it.replace(" ", ""))) if isinstance(it, str) else
+                       {"label": 0, "bcc.s": 2, "dbra": 4, "lea.pc": 4, "idx.pc": 4}[it[0]])
+    at, labels = 0, {}
+    for it in items:
+        if not isinstance(it, str) and it[0] == "label":
+            labels[it[1]] = at
+        at += size(it)
+    out = bytearray()
+    for it in items:
+        if isinstance(it, str):
+            out += bytes.fromhex(it.replace(" ", ""))
+        elif it[0] == "bcc.s":
+            d = labels[it[2]] - (len(out) + 2)
+            assert -128 <= d <= 127 and d != 0
+            out += bytes([it[1], d & 0xFF])
+        elif it[0] == "dbra":
+            out += bytes([0x51, 0xC8 + it[1]]) + ((labels[it[2]] - (len(out) + 2)) & 0xFFFF).to_bytes(2, "big")
+        elif it[0] == "lea.pc":
+            out += it[1].to_bytes(2, "big") + ((labels[it[2]] - (len(out) + 2)) & 0xFFFF).to_bytes(2, "big")
+        elif it[0] == "idx.pc":
+            d = labels[it[3]] - (len(out) + 2)
+            assert 0 <= d <= 127
+            out += it[1].to_bytes(2, "big") + bytes([it[2] << 4, d])
+    return bytes(out), labels
+
+
+def escape_code(frames):
+    """The frames' 68k code, as (bytes, entry offsets). frames: [(frame type, variants, parameters)].
+    scan (d1.w = a slot, a4 = the change mask): every instance in the slot's two tables of pointers (127 each,
+      as the OS's own loop) that is a frame or a variant gets the type its custom value 0 asks for: 1..variants
+      the variant's internal type, anything else the frame. If one changed, the mask gets what a new set of
+      modules sets, so the OS links the slot again by itself: bits 4-7 for a patch arriving in packets (cables,
+      prepare, compile: $11A8DC acts on them) and bit 0 for a live message and a patch loaded from a bank
+      ($11A9DC compiles on it).
+    hook91, in place of the section 91 handler's call of the reader: the reader, then scan.
+    hook42, in place of the last three instructions of sub-command $42 (a module's custom values, live): they,
+      then scan; the handler took a4 for the custom values, so the mask and the slot are the dispatcher's
+      arguments, (14,a6) and (12,a6).
+    init, in place of the end of the instance initialiser: the OS clears a new instance's name and parameter
+      records and not its custom values, so a new frame instance gets its custom value 0 cleared (d3 = the
+      type, a2 = the custom values), or what the RAM held would choose the variant.
+    writer and params, in the module and parameter dump writers: a variant goes out as its frame's type."""
+    slots = SLOTS[TARGET]
+    items = [
+        ("label", "hook91"),
+        "3f2f 0008 2f2f 0006", "4eb9" + f"{osa(ESC_READER):08x}", "5c8f",   # the reader, its two arguments again
+        "2f01 322f 000c", ("bcc.s", 0x61, "scan"), "221f 4e75",             # move.l d1,-(sp) / move.w (12,sp),d1 / bsr / move.l (sp)+,d1 / rts
+        ("label", "hook42"),
+        ESC_SITE_LIVE[1],
+        "286e 000e 2f01 322e 000c", ("bcc.s", 0x61, "scan"), "221f 4e75",   # movea.l (14,a6),a4 / ... move.w (12,a6),d1
+        ("label", "init"),
+        ("lea.pc", 0x41FA, "table"),                                        # lea table(pc),a0
+        ("label", "i1"), "1018", ("bcc.s", 0x67, "idone"),                  # move.b (a0)+,d0 / beq.s: the table's end
+        "b600", ("bcc.s", 0x67, "iclr"), "5688", ("bcc.s", 0x60, "i1"),     # cmp.b d0,d3 / beq.s / addq.l #3,a0 / bra.s
+        ("label", "iclr"), "4212",                                          # clr.b (a2)
+        ("label", "idone"), ESC_SITE_INIT[1],
+        ("label", "scan"),
+        "48e7 f8f0",                                                        # movem.l d0-d4/a0-a3,-(sp)
+        "0281 0000 ffff c2fc 6000", "0681" + f"{slots + 0x467A:08x}", "2241",   # a1 = the slot's poly pointers
+        "7600 7401",                                                        # d3 = changed; d2: two tables
+        ("label", "tbl"), "727e",                                           # moveq #126,d1
+        ("label", "mod"), "2059 7000 1028 000e", ("bcc.s", 0x67, "next"),   # movea.l (a1)+,a0 / d0 = its type; none: next
+        ("lea.pc", 0x45FA, "table"), "7800",                                # lea table(pc),a2 / moveq #0,d4: the frame's index
+        "0c00 0080", ("bcc.s", 0x65, "byframe"),                            # cmpi.b #128,d0 / bcs.s
+        "3800 0444 0080 ea4c 3004 e548 d4c0", ("bcc.s", 0x60, "have"),      # a variant: index = (type - 128) >> 5, a2 its entry
+        ("label", "byframe"), "4a12", ("bcc.s", 0x67, "next"),              # tst.b (a2) / beq.s: not a frame
+        "b012", ("bcc.s", 0x67, "have"), "588a 5244", ("bcc.s", 0x60, "byframe"),   # cmp.b (a2),d0 / beq.s / next entry
+        ("label", "have"),
+        "302a 0002 47f0 0000 7000 1013", ("bcc.s", 0x67, "frame"),          # d0 = the custom value 0; 0: the frame
+        "b02a 0001", ("bcc.s", 0x62, "frame"),                              # cmp.b (1,a2),d0 / bhi.s: past the variants
+        "eb4c d044 0640 007f", ("bcc.s", 0x60, "set"),                      # 128 + 32 * index + value - 1
+        ("label", "frame"), "1012",                                         # move.b (a2),d0
+        ("label", "set"), "b028 000e", ("bcc.s", 0x67, "next"), "1140 000e 7601",   # a new type: write it, changed
+        ("label", "next"), ("dbra", 1, "mod"),
+        "d2fc 03f0", ("dbra", 2, "tbl"),                                    # adda.w: the common pointers
+        "4a03", ("bcc.s", 0x67, "done"), "006c 00f1 0002",                  # ori.w #$00F1,(2,a4)
+        ("label", "done"), "4cdf 0f1f 4e75",
+        ("label", "writer"),
+        "182c 000e", ("bcc.s", 0x6A, "wok"),                                # move.b (14,a4),d4 / bpl.s
+        "7400 1404 0442 0080 ea4a e54a", ("idx.pc", 0x183B, 2, "table"),    # d4 = its frame's type
+        ("label", "wok"), "1413 4e75",                                      # move.b (a3),d2 / rts
+        ("label", "params"),
+        "3f2f 0008 3f2f 0008 3f2f 0008", "4eb9" + f"{osa(ESC_TYPE_OF):08x}", "5c8f",
+        "4a00", ("bcc.s", 0x6A, "pok"),                                     # tst.b d0 / bpl.s
+        "7200 1200 0441 0080 ea49 e549", ("idx.pc", 0x103B, 1, "table"),    # d0 = its frame's type
+        ("label", "pok"), "4e75",
+        ("label", "table"),
+    ]
+    for frame, variants, params in frames:
+        items.append(f"{frame:02x}{variants:02x}{0x24 + 8 * params:04x}")   # the frame, its variants, its custom values' offset
+    items.append("0000")
+    return _asm68k(items)
 
 
 def words(*ws):
@@ -190,6 +332,8 @@ class Build:
         self.types = []
         self.specs = {}         # type: (parameter maximums, inputs, outputs), what NME must say
         self.calls = {}         # a jsr's address: (the OS's target, ours), see redirect_call
+        self.edits = []         # (address, the bytes expected there, the new ones): the frames' own changes to the OS
+        self.variants = {}      # a frame's type: its highest subtype built
 
     def rom_bytes(self, addr, n):
         return self.rom[ram_to_rom(addr):ram_to_rom(addr) + n]
@@ -199,12 +343,14 @@ class Build:
         addr = self.at
         self.blocks.append((addr, data))
         self.at += len(data)
-        assert self.at <= FREE_END
+        assert self.at <= (TABLE_MOVED if FRAMES else FREE_END)
         return addr
 
     def add_type(self, new_type, donor, fields):
         """new_type gets donor's 48-byte entry with some fields replaced {offset: long}."""
-        assert new_type in FREE_TYPES and new_type not in self.types, f"type {new_type} is not free"
+        internal = new_type >= 128      # a frame's variant: a type no patch carries (escape frames)
+        assert internal and FRAMES or new_type in FREE_TYPES, f"type {new_type} is not free"
+        assert new_type not in self.types, f"type {new_type} is taken already"
         # +$2C: the parameters in the order the panel's Edit mode shows them, one byte each. Taken from
         # the donor it was its list (the ClkDiv's donor default is 0 and 10), so a G1's own panel showed
         # only those of ours (issue #6): every type with its own count gets 0, 1, 2... of its own.
@@ -250,6 +396,8 @@ class Build:
         registration routine at the end, and a bootstrap that copies it to RUN and calls it. In
         the update's room as it is if it fits; else packed (tools/lz.py), with the bootstrap
         unpacking it (tools/unlz.s); else in the emulator-only layout."""
+        if FRAMES:
+            self._frames()
         reg = self.put(register_routine() + b"".join(self.register) + b"\xff\xff")
         package = b"".join(data for _, data in self.blocks)
         assert len(package) == self.at - RUN
@@ -282,6 +430,27 @@ class Build:
         boot += bytes.fromhex("4e71") * ((BOOT_LEN - len(boot)) // 2)   # nop
         blocks = [(s1 + BOOT_LEN, first)] + ([(s2, rest)] if rest else [])
         return blocks + [(s1, boot)], self._hook(s1), False
+
+    def _frames(self):
+        """The escape frames' part of the build: their code into the package, the OS's five places pointed at
+        it, and the type table moved (every movea.l #imm,An with its immediate in the table)."""
+        code, at = escape_code([(f, self.variants.get(f, 0), p) for f, p in FRAMES])
+        base = self.put(code)
+        self.redirect_call(ESC_SITE_91, ESC_READER, base + at["hook91"])
+        self.redirect_call(ESC_SITE_PARAMS, ESC_TYPE_OF, base + at["params"])
+        for (site, old), op, name in ((ESC_SITE_LIVE, "4eb9", "hook42"), (ESC_SITE_INIT, "4ef9", "init"),
+                                      (ESC_SITE_WRITER, "4eb9", "writer")):
+            self.edits.append((osa(site), bytes.fromhex(old.replace(" ", "")),
+                               bytes.fromhex(op + f"{base + at[name]:08x}")))
+        old_base, n = table_base(), 0
+        for addr in range(0x100000, 0x15E000 + 0x20, 2):
+            o = ram_to_rom(addr)
+            if self.rom[o] & 0xF1 == 0x20 and self.rom[o + 1] == 0x7C:
+                v = int.from_bytes(self.rom[o + 2:o + 6], "big")
+                if old_base <= v < old_base + 128 * 0x30:
+                    self.edits.append((addr + 2, v.to_bytes(4, "big"), (v - old_base + TABLE_MOVED).to_bytes(4, "big")))
+                    n += 1
+        assert n == 183, f"{n} references to the type table, not 183"
 
     @staticmethod
     def _hook(at):
@@ -368,10 +537,12 @@ def register_routine():
             lea     table(%pc),%a2
     next:   move.w  (%a2)+,%d2              | the type; -1 ends
             bmi.s   end
+            cmpi.w  #128,%d2                | (in a build with escape frames only: a variant's internal
+            bcc.s   2f                      |  type is past the OS's 128 bytes of registered types)
             move.w  %d2,-(%sp)
             jsr     0x10DC42                | mark it registered
             addq.l  #2,%sp
-            lea     ENTRY0,%a1              | the type table
+    2:      lea     ENTRY0,%a1              | the type table
             lea     (%a1),%a0
             mulu.w  #0x30,%d2
             adda.l  %d2,%a1                 | its entry
@@ -390,10 +561,11 @@ def register_routine():
             rts
     table:
     """
-    code = m68k("48e72020 45fa0042 341a 6b36 3f02 4eb90010dc42 548f 43f9", f"{entry(0):08x}",
-                "41d1 c4fc0030 d3c2 301a c0fc0030 d1c0 700b 22d8 51c8fffc 43e9ffd0 301a 6bcc"
+    table, end, skip, nxt = ("0048", "6b3c", "0c420080 640a", "6bc6") if FRAMES else ("0042", "6b36", "", "6bcc")
+    code = m68k("48e72020 45fa", table, "341a", end, skip, "3f02 4eb90010dc42 548f 43f9", f"{entry(0):08x}",
+                "41d1 c4fc0030 d3c2 301a c0fc0030 d1c0 700b 22d8 51c8fffc 43e9ffd0 301a", nxt,
                 "239a0000 60f6 4cdf0404 4e75")
-    assert len(code) == 0x48     # the lea's displacement: the table right after
+    assert len(code) == int(table, 16) + 6     # the lea's displacement: the table right after
     return code
 
 
@@ -734,18 +906,26 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=()):
     x_words = x_words or len(x_init)
     for p in params:
         assert p.x_word < len(x_init) and p.table is None
+    # A frame or one of its variants: the instance is made as the frame, so each has the frame's number of
+    # parameters (its own first; the rest answer as any parameter without a routine does) and one custom
+    # value, the subtype. All 7 bits wide: a parameter dump's fields follow the type in the stream, the frame.
+    frame = frame_of(new_type)
+    n_params, n_custom = (frame[1], 1) if frame else (len(params), 0)
+    assert len(params) <= n_params and (not frame or all(p.maximum == 127 for p in params))
+    if new_type >= 128:
+        b.variants[frame[0]] = max(b.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
     fields = {}
-    if params:
+    if n_params:
         fields[0x00], fields[0x04] = param_routines(
             b, [p.custom(b) if p.custom else b.put(write_audio_x_routine(p.x_word, p.transform))
                 for p in params])
-        fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params]))
+        fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],
                                             part=0, masters=masters))
     x_at = b.put(words(*x_init))
     p_at = b.put(words(*code))
     desc = bytearray(b.rom_bytes(osa(0x149382), 0x30))         # the Mixer (3)'s: audio only
-    known = {0x02, 0x08, 0x0E, 0x12, 0x14, 0x16, 0x24}
+    known = {0x02, 0x08, 0x0E, 0x12, 0x14, 0x16, 0x24}     # (+$0A, the custom values, is 0 in it)
     assert all(desc[o:o + 2] == b"\0\0" for o in range(0, 0x30, 2) if o not in known)
     branches = len(BRANCH.findall(open(path).read()))
     desc[0x02:0x04] = (len(code) + 4 * branches).to_bytes(2, "big")   # audio cycles, worst case
@@ -753,14 +933,15 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=()):
     desc[0x0E:0x10] = x_words.to_bytes(2, "big")                      # audio X words
     desc[0x12:0x14] = (0).to_bytes(2, "big")                          # audio Y words
     desc[0x14:0x18] = len(code).to_bytes(4, "big")                    # audio P words
-    desc[0x24:0x26] = record_words(len(params)).to_bytes(2, "big")
+    desc[0x0A:0x0C] = n_custom.to_bytes(2, "big")                     # custom values
+    desc[0x24:0x26] = ((0x24 + 8 * n_params + n_custom + 1) // 2).to_bytes(2, "big")   # the record, with them
     fields[0x28] = b.put(desc)
     # audio X, Y, P; the control part's (empty) the same; the nop slots: audio 2 words before the
     # end, control none (as the Mixer (3)'s)
     fields[0x24] = b.put(words(x_at, x_at, p_at, x_at, x_at, p_at) + bytes.fromhex("feff"))
     fields[0x08] = osa(0x136EFE)
-    fields[0x18] = (len(params) << 24) | (len(inputs) << 16) | (len(outputs) << 8)
-    b.specs[new_type] = ([p.maximum for p in params], len(inputs), len(outputs))
+    fields[0x18] = (n_params << 24) | (len(inputs) << 16) | (len(outputs) << 8)
+    b.specs[new_type] = ([127] * n_params if frame else [p.maximum for p in params], len(inputs), len(outputs))
     b.add_type(new_type, 19, fields)
 
 

@@ -1242,3 +1242,81 @@ patch without the Note Outs in slot C; if that loads, Note Out is the cause. Tha
 plays; with **one** Note Out added back it still works. So it is the **two Note Outs together**
 that hang it (or, unproven, two in the same section). Open: why two and not one (the poll keeps
 up to 16; two in the same voice record, the same X words?). Until then, one Note Out a patch.
+
+## More than 128 types: escape frames (2026-12-07, zombieFredrik)
+
+"Only 128 types" stands for what a patch can carry: 7 bits. Inside the OS a module's type is a whole
+byte, and a module has a byte of its own that the OS stores and never reads. Together they make a
+frame: **one type number in the patch, any of many modules in the OS.** Tried in G1-Emu only
+(`modules/frame8/check_frame8.py`); not on a real G1.
+
+**The two facts** (addresses in the rack ROM's coordinates, as everywhere here; the 3.03b has them `$20`
+up: the ones the code names were checked byte for byte in both, the others were read in the 3.03b
+and are given here `$20` lower).
+
+- *Custom values.* A patch's section 91 gives each instance up to 255 bytes of 8 bits (the count is the
+  low word of the descriptor's `+$08` long, where the high word is the outputs). The OS keeps them after
+  the parameter records (`+$24 + 8 * parameters` of the instance), dumps them back, and nothing else
+  reads them: the reader `$11D86A`, the writer `$11FA94`, the editor's sub-command `$42` (`$11AFA2`,
+  raw bytes, live). Clavia's use is the editor's own ("freq display units").
+- *The type is a byte inside.* An instance keeps its type at `+14` and the OS indexes the type table with
+  it unsigned (the uploader `$122F72`: `moveq #0,d3` / `move.b d2,d3`, times 48). A type above 127 only
+  needs an entry. Right after the table (`$1C5300`) the OS keeps variables (`$1C5300`, `$1C5344`..
+  `$1C538A`, `$1C578C`), so the table cannot grow where it is: it is **moved**. Every reference to it is
+  a `movea.l #imm,An` with the immediate inside the table: 183 of them (74 on entry 0's fields, 109
+  constructors). `Build._frames` rewrites them to `TABLE_MOVED` (256 entries, the top of the package's
+  own room). A build without a frame leaves the table and the OS as they were.
+
+**A frame** is a type number from the registry (`frames`: 109 is `frame8`) with a parameter count. An
+instance's custom value 0 is its **subtype**: 1..n are the frame's variants (`variants` in the registry,
+each for ever), 0 and anything this build does not have is the frame itself, a stub (one X word, its
+outputs written with zero). A variant is a type of its own inside, `128 + 32 * (the frame's index) +
+subtype - 1`: its own code, its own routines, so **an instance loads only its own variant's code**, not
+every mode's as a module with a Mode selector does. `module.json` of a variant says `"frame"` and
+`"sub"` instead of `"type"`; `audio_type` does the rest.
+
+**What a frame fixes for all its variants**, because the instance is made as the frame, before its
+subtype is known: the parameter count (a variant's own come first, the rest are unused and answer as
+any parameter without a routine), one custom value, and 7 bits a parameter (a parameter dump has no
+count and no widths: its fields follow the type in the stream, the frame). So a frame's parameter
+count is for ever, and every variant pays for it: `$24 + 8 * parameters + 1` bytes an instance and 7
+bits a parameter in every patch. Frames should come in two or three sizes, each a type number.
+
+**When the OS links a slot.** It does not wait for the whole patch. Every packet goes through the
+sub-command dispatcher `$11AAA4`, whose handlers OR bits into a change mask (the long at `$160CB0`,
+in `a4`), and `$11A8DC(slot, mask)` acts on it: bit 6/7 a module dump, poly/common (7 compiles the slot:
+`$10B9B6`, down to the uploader), 4/5 the cables, 8/9 the parameters, 10 the morphs, 11 and 1 the knobs.
+Section 91 sets none. So a patch of one packet has its custom values before the compile, a longer one
+is compiled at the end of its first packet and gets parameters and custom values after. A live message
+and a patch loaded from a bank go another way (`$11A9DC`): the same dispatcher, a mask of its own, and
+only bits 0 (compile: `$10B6AE`) and 1 count; a bank load dispatches the whole patch at once.
+
+**The five places** (`escape_code`, 300 bytes; each takes the place of one call or one function's end):
+
+| where | what the OS has | ours |
+| --- | --- | --- |
+| section 91's handler `$11B00E` | `jsr $11D86A` | the reader, then `scan` |
+| the end of sub-command `$42`, `$11B000` | three instructions | they, then `scan` (the mask and the slot from the dispatcher's arguments: the handler took `a4`) |
+| the end of the instance initialiser, `$103E78` (`$103E0C`, called by `$1106E0` for every module made) | `movem` / `rts` | a new frame instance gets its custom value 0 cleared: **the OS clears the name and the parameter records, not the custom values**, so the RAM's leftovers would choose the variant. On a real G1 that is power-on garbage, as Note Out's pointers were |
+| the module dump writer `$11DD08` | `move.b (14,a4),d4` | a variant goes out as its frame's type |
+| the parameter dump writer `$11F23E` | `jsr $112B6E` (the type) | the same |
+
+`scan(slot, mask)` walks the slot's two tables of instance pointers (127 each, as the OS's own loop at
+`$122EE4`) and gives every frame or variant instance the type its custom value 0 asks for. If one
+changed it sets `$00F1` in the mask: bits 4-7 for a patch in packets (bit 7 alone compiles and leaves
+silence: the cables must be linked again), bit 0 for the live road. The OS then links the slot again with
+its own code.
+
+**Checked** (the factory OS; `both.pch` plays the same on the 3.03b build): the frame twice in one patch
+of two packets, as Fold and as TZFM, each with the peak it has alone; subtype 0 and an unknown subtype
+silent; the patch fetched back carries the frame's type; a module loaded as the frame and given its
+subtype live plays; stored in a bank from the panel and loaded from it, both play. Every other module's
+check passes on a build with the table moved. In the first build this was tried in (NM 3.03 Dirty) also:
+the DSPs' program memory word for word against the same modules as plain types, four voices, a
+parameter changed live.
+
+**Not done**: NME (each variant a module of its own in the module bar, written as the frame's type and
+its subtype, `$42` sent right after `$30`); morphs and knobs on a variant; the panel's Edit mode; the
+Micro (none of these addresses are looked up in its OS); a real G1. And the room: with the frame and
+two variants the package is 7,990 bytes packed, 118 short of the update's 8,108.
+

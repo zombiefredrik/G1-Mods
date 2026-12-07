@@ -1,0 +1,98 @@
+[Header]
+Version=Nord Modular patch 3.0
+0 127 0 127 2 0 0 1 4000 2 1 1 0 0 0 0 1 1 1 1 1 1 1 
+[/Header]
+[ModuleDump]
+1 
+1 7 0 7 
+2 109 0 13 
+3 4 0 30 
+4 97 0 1 
+5 109 0 19 
+6 4 1 1 
+7 4 1 4 
+8 4 1 7 
+9 4 1 10 
+10 4 1 13 
+11 4 1 16 
+12 4 1 19 
+13 4 1 22 
+14 4 1 25 
+[/ModuleDump]
+[ModuleDump]
+0 
+[/ModuleDump]
+[CurrentNoteDump]
+64 0 0 64 0 0 
+[/CurrentNoteDump]
+[CableDump]
+1 
+0 2 1 0 1 0 1 
+0 3 0 0 2 0 1 
+0 5 0 0 4 0 1 
+0 5 2 0 1 0 1 
+0 3 1 0 5 0 1 
+[/CableDump]
+[CableDump]
+0 
+[/CableDump]
+[ParameterDump]
+1 
+1 7 10 65 64 64 64 0 0 0 0 0 0 
+2 109 8 80 40 0 110 0 0 0 0 
+3 4 3 127 0 0 
+4 97 5 64 64 64 0 0 
+5 109 8 64 64 24 0 0 0 0 0 
+6 4 3 0 0 0 
+7 4 3 0 0 0 
+8 4 3 0 0 0 
+9 4 3 0 0 0 
+10 4 3 0 0 0 
+11 4 3 0 0 0 
+12 4 3 0 0 0 
+13 4 3 0 0 0 
+14 4 3 0 0 0 
+[/ParameterDump]
+[ParameterDump]
+0 
+[/ParameterDump]
+[MorphMapDump]
+0 0 0 0 
+[/MorphMapDump]
+[KeyboardAssignment]
+0 0 0 0 
+[/KeyboardAssignment]
+[KnobMapDump]
+[/KnobMapDump]
+[CtrlMapDump]
+[/CtrlMapDump]
+[CustomDump]
+1 
+4 1 0 
+1 1 0 
+2 1 1 
+5 1 2 
+[/CustomDump]
+[CustomDump]
+0 
+[/CustomDump]
+[NameDump]
+1 
+1 OscA
+2 Fold
+3 2Output
+4 MasterOsc
+5 TZFM
+6 Filler6
+7 Filler7
+8 Filler8
+9 Filler9
+10 Filler10
+11 Filler11
+12 Filler12
+13 Filler13
+14 Filler14
+[/NameDump]
+[NameDump]
+0 
+[/NameDump]

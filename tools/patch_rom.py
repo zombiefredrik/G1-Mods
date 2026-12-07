@@ -39,7 +39,17 @@ class Module:
         self.folder = folder
         self.dir = os.path.join(MODULES, folder)
         self.meta = json.load(open(os.path.join(self.dir, "module.json")))
-        self.type = self.meta["type"]
+        # A frame's variant (module.json: "frame", the frame's folder, and "sub") has no type number of its
+        # own in a patch: its type is the internal one (g1rom, "Escape frames"). A frame says "frame_params".
+        self.variant = None
+        if "frame" in self.meta:
+            frames = registry()["frames"]
+            ftype = next(int(t) for t, f in frames.items() if f == self.meta["frame"])
+            self.variant = (ftype, self.meta["sub"])
+            index = sorted(int(t) for t in frames).index(ftype)
+            self.type = 128 + 32 * index + self.meta["sub"] - 1
+        else:
+            self.type = self.meta["type"]
         spec = importlib.util.spec_from_file_location(f"g1mod_{folder.replace('-', '_')}",
                                                       os.path.join(self.dir, "build.py"))
         self.code = importlib.util.module_from_spec(spec)
@@ -57,9 +67,16 @@ def modules(order="build"):
     """Every module, in the registry's build (or nme) order; each one's type checked against it."""
     reg = registry()
     out = [Module(f) for f in reg[order]]
+    frames, variants = reg.get("frames", {}), reg.get("variants", {})
     for m in out:
-        assert reg["given"].get(str(m.type)) == m.folder, f"{m.folder}: type {m.type} not given to it"
-    assert sorted(m.folder for m in out) == sorted(reg["given"].values())
+        if m.variant:
+            assert variants[m.meta["frame"]].get(str(m.variant[1])) == m.folder, f"{m.folder}: not that frame's subtype {m.variant[1]}"
+        elif "frame_params" in m.meta:
+            assert frames.get(str(m.type)) == m.folder, f"{m.folder}: type {m.type} is not given to it as a frame"
+        else:
+            assert reg["given"].get(str(m.type)) == m.folder, f"{m.folder}: type {m.type} not given to it"
+    assert sorted(m.folder for m in out) == sorted(list(reg["given"].values()) + list(frames.values())
+                                                   + [f for v in variants.values() for f in v.values()])
     return out
 
 
@@ -161,6 +178,14 @@ def patch(src, types, in_place=()):
             raise BuildError(f"unexpected word at ${addr:06X}: {rom[o:o + 4].hex()}")
         rom[o:o + 4] = new.to_bytes(4, "big")
     if types:
+        # escape frames: on when a frame or a variant is among the modules built (g1rom, "Escape frames")
+        mods = [a.__self__ for a in types if isinstance(getattr(a, "__self__", None), Module)]
+        if any(m.variant or "frame_params" in m.meta for m in mods):
+            reg = registry()
+            params = {f: json.load(open(os.path.join(MODULES, f, "module.json")))["frame_params"] for f in reg["frames"].values()}
+            G.set_frames([(int(t), params[f]) for t, f in reg["frames"].items()])
+        else:
+            G.set_frames(None)
         b = Build(bytes(rom))
         for add in types:
             add(b)
@@ -174,6 +199,11 @@ def patch(src, types, in_place=()):
         if rom[o:o + 4] != old:
             raise BuildError(f"unexpected hook at ${addr:06X}: {rom[o:o + 4].hex()}")
         rom[o:o + 4] = new
+        for addr, old, new in b.edits:          # the frames' own changes to the OS
+            o = ram_to_rom(addr)
+            if rom[o:o + len(old)] != old:
+                raise BuildError(f"unexpected bytes at ${addr:06X}: {rom[o:o + len(old)].hex()}")
+            rom[o:o + len(new)] = new
         for addr, old, new in b.patches():      # the OS's calls a module takes over
             o = ram_to_rom(addr)
             if rom[o - 2:o] != b"\x4e\xb9" or rom[o:o + 4] != old:

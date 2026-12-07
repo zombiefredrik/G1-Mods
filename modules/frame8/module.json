@@ -1,0 +1,21 @@
+{
+  "type": 109,
+  "name": "Frame8",
+  "fullname": "Escape frame, 8 parameters",
+  "summary": "A type number that holds many modules: the subtype in its custom value 0 says which one an instance is.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 108,
+  "frame_params": 8,
+  "micro": false,
+  "tests": [
+    "check_frame8.py"
+  ],
+  "about": [
+    "Not a module to play: the frame its variants share. A patch carries this type and, in the module's custom value 0, a subtype; the OS runs the variant with that subtype (tools/g1rom.py, 'Escape frames'). Every variant has the frame's eight parameters, its own first.",
+    "The frame's parameter count is for ever, as a type's parameters are: a patch's parameter dump follows it."
+  ],
+  "notes": "Variants in this build: 1 Fold, 2 TZFM."
+}

@@ -44,7 +44,7 @@ LAYER_HEAD = ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
 
 def layer(dst):
     """NME's layer files: each module's entries, in the registry's nme order."""
-    mods = [patch_rom.Module(f) for f in patch_rom.registry()["nme"]]
+    mods = [m for m in (patch_rom.Module(f) for f in patch_rom.registry()["nme"]) if not m.variant]
     entry = lambda m, f: open(os.path.join(m.dir, f), encoding="utf-8").read().rstrip("\n") + "\n"
     with open(os.path.join(dst, "mods-modules.xml"), "w", encoding="utf-8") as out:
         out.write(LAYER_HEAD.format(file="modules.xml") + "<ModuleDescriptions>\n<body>\n"
@@ -66,6 +66,8 @@ def main():
     theme = open(os.path.join(src, "classic-theme.xml"), encoding="utf-8").read()
     added = []
     for m in patch_rom.modules("nme"):
+        if m.variant:       # a frame's variant: NME gets the frame (its variants as modules of their own: to do in NME)
+            continue
         entry = lambda f: "\n" + open(os.path.join(m.dir, f), encoding="utf-8").read().rstrip("\n")
         mods = place(mods, MODULES_ENTRY, m.meta["nme_after"], m.type, entry("nme-modules.xml"))
         theme = place(theme, THEME_ENTRY, m.meta["nme_after"], m.type, entry("nme-theme.xml"))

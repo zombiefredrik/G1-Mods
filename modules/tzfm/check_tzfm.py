@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (patch_rom.py)
 EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
-BASE = "2 116 5 64 64 24 0 0 "
+BASE = "2 109 8 64 64 24 0 0 0 0 0 "
 C4 = 440 * 2 ** (-9 / 12)
 
 
@@ -84,7 +84,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def play(pitch=64, fine=64, index=0, cv=0, feedback=0):
-            return record(rom, xml, base.replace(BASE, f"2 116 5 {pitch} {fine} {index} {cv} {feedback} "), tmp)
+            return record(rom, xml, base.replace(BASE, f"2 109 8 {pitch} {fine} {index} {cv} {feedback} 0 0 0 "), tmp)
 
         peak = lambda y: max(abs(v) for v in y)
         rel = lambda y, f, ks: db(math.sqrt(sum(harmonic(y, f, k) ** 2 for k in ks)) / harmonic(y, f, 1))
