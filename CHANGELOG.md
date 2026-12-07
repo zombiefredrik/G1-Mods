@@ -5,6 +5,19 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **room for 73 KB of modules: the flash's sector 6** (NOTES.md, "Room: the
+  flash's sector 6"). The update utility takes a destination in RAM as well as in the flash, and the number
+  of sectors it erases is one instruction in its RAM copy (`moveq #6,d3`): two bytes sent before the image
+  make it 7. `g1update.py build` sends them for an image longer than an update erases by itself (`--rom
+  rack|key`: `$10509A`, `$104EA4`) and takes images up to 458,720 bytes; `g1rom.py` stores a package too
+  big for the 8,108 bytes in sector 6 (`SECTOR6`), the bootstrap staying where it was; `G1MODS_SECTOR6=1`
+  to try it with any package. A build that fits the room is as before. Checked in G1-Emu with the boot
+  ROM's own utility (a local update mode in `g1patchtest`: `G1_UPDATE_SYX`), on the rack's ROM and the
+  keyboard's: Clavia's 3.03b installs; a second long image fails after 393,193 bytes as on the real G1;
+  with the two bytes it completes, 7 sectors erased, the patch storage untouched; 3.03b goes back in
+  after either; this repo's build with its package in sector 6 installs over a used sector 6, boots,
+  says 3.09 and plays `frame8/both.pch` and `osc-string/string.pch`. Not on a real G1.
+
 - [Tools] zombieFredrik, Claude: **escape frames: more modules than the 128 type numbers** (NOTES.md, "More
   than 128 types"). A frame is a type number a patch carries; an instance's custom value 0, its subtype,
   says which module it is, and inside the OS each variant is a type of its own (128 and up, which no patch

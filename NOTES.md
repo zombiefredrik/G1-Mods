@@ -1320,3 +1320,47 @@ its subtype, `$42` sent right after `$30`); morphs and knobs on a variant; the p
 Micro (none of these addresses are looked up in its OS); a real G1. And the room: with the frame and
 two variants the package is 7,990 bytes packed, 118 short of the update's 8,108.
 
+## Room: the flash's sector 6 (2026-12-07, zombieFredrik)
+
+"The first real G1" found the wall: an update erases sectors 0-5 only, so an image ends before
+`$360000` and the package has 8,108 bytes. The 64 KB after that, sector 6, lie before the patch storage
+(`$370000`) and nothing uses them; an image may run on into them, but only onto a blank sector.
+**Two bytes sent before the image make the update erase sector 6 too.** Tried in G1-Emu only, with the
+boot ROM's own utility doing the update; not on a real G1.
+
+- **The update utility takes a destination in RAM.** Its header handler (ROM `$41FE`.., RAM `$1039FE`)
+  takes an address in `$300000`-`$400000` (the flash: buffered at `$17F000`, written after "Update
+  flash?") or in `$100000`-`$200000`: then the data go **straight to that address as they arrive**,
+  unscrambled, no question asked. The utility itself runs from RAM (the ROM's `$0800` copied to
+  `$100000`).
+- **How many sectors it erases is one instruction in that RAM copy**: `moveq #6,d3` at `$10509A` in
+  the rack's 3.03 ROM (ROM `$589A`), `$104EA4` in the keyboard's 1.10 ROM (ROM `$56A4`). A header with
+  that address and a length of 2, and one data message with `76 07`, and the utility erases sectors
+  0-6. The greeting's answer tells the ROMs apart: `... 01 08 01 F7` the rack's, `... 01 02 00 F7`
+  the keyboard's (the last byte is the model).
+- `tools/g1update.py build` adds those messages when the image is longer than `$5FFE0` (`--rom rack` or
+  `key`), and takes an image up to `$6FFE0`: 458,720 bytes, 73,696 after Clavia's 3.03b where there
+  were 8,108.
+- `g1rom.py`: a package too big for the room even packed goes to `SECTOR6` (`$15FFE0` in the image,
+  `$360000` in the flash), the bootstrap staying in the room, where it is known to be left alone; it
+  unpacks from the flash's copy as before. `G1MODS_SECTOR6=1` puts the package there whatever its size.
+
+Checked in G1-Emu's `g1patchtest`, which got an update mode for it (`G1_UPDATE_SYX`, `G1_FLASH_IN`,
+`G1_FLASH_OUT`: the OS length blanked, the messages fed one by one, Store pressed at "Update flash?";
+not in G1-Emu yet), with the rack's ROM and with the keyboard's:
+
+| the G1 | the update | what happens |
+| --- | --- | --- |
+| new, blank | Clavia's 3.03b | "Update completed", 6 sectors erased; first boot "INIT FLASH", then it plays |
+| with 3.03b | a first long image (447,508 bytes) | completed: sector 6 was blank |
+| with that long image | a second long image, as it is | stops after 393,193 bytes, at the first byte of sector 6 that will not take its value; no OS length written: the G1 is left in update mode (as on the real G1 in "The first real G1") |
+| with that long image | the same, with the two bytes | completed, **7 sectors erased**, the image whole in the flash, the patch storage untouched |
+| either of the last two | Clavia's 3.03b | completed, and it plays: the way back holds |
+| with a long image in sector 6 | this repo's build with `G1MODS_SECTOR6=1` (401,176 bytes), `g1update.py build` | completed, 7 sectors; it boots, says 3.09, and `frame8/both.pch` and `osc-string/string.pch` play |
+
+Not known: whether a real G1's utility is that RAM copy byte for byte in every unit (other boot ROM
+versions would have the instruction elsewhere: an editor should send the two bytes only to a ROM it
+knows by its greeting, and refuse a long image otherwise); how long a real flash takes to erase a
+seventh sector. A wrong address would write two bytes somewhere in the utility's RAM: the update could
+fail, the boot ROM itself cannot be harmed, and Shift + Store brings the utility back.
+

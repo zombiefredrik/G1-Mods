@@ -47,6 +47,12 @@ BOOT_LEN = 0x34
 BOOT = STAGE_END - BOOT_LEN
 ROOM = BOOT - STAGE       # 8,140 bytes for the package
 FLASH_OS = 0x300020       # the flash's copy of the image: RAM address X is at FLASH_OS + X - $100000
+# A package too big for that even packed goes into the flash's sector 6, the 64 KB after what an update
+# erases ($360000-$36FFFF: the image from SECTOR6 on), the bootstrap staying where it is. An update writes
+# it there as it writes the rest, but erases it only if told to: tools/g1update.py adds the two bytes
+# that tell the update utility so (NOTES.md, "Room: the flash's sector 6"). G1MODS_SECTOR6=1 puts the
+# package there whatever its size (to try the layout).
+SECTOR6, SECTOR6_END = 0x15FFE0, 0x16FFE0
 # A package too big for that goes packed (tools/lz.py), the bootstrap unpacking it with UNLZ.
 UNLZ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "unlz.m68k"), "rb").read()
 # A package too big even packed still runs in G1-Emu, which boots the ROM's OS into its flash up to
@@ -404,23 +410,28 @@ class Build:
         call = m68k("4eb9", f"{LIST_LAST_TARGET:08x}")   # jsr $143350: the call it replaces
         done = m68k("4eb9", f"{reg:08x}",                # jsr registration
                     "4e75")                              # rts
-        if len(package) <= ROOM:
+        sector6 = os.environ.get("G1MODS_SECTOR6") == "1" and TARGET != "micro"
+        if len(package) <= ROOM and not sector6:
             boot = call + copy_routine(FLASH_OS + STAGE - 0x100000, package) + done
             boot += bytes.fromhex("4e71") * ((BOOT_LEN - len(boot)) // 2)   # nop
             return [(STAGE, package), (BOOT, boot)], self._hook(BOOT), True
         packed = lz.pack(package)
         assert lz.unpack(packed, len(package)) == package
+        at = (STAGE_END - 40 - len(UNLZ)) & ~1
+        stored = STAGE if STAGE + len(packed) <= at and not sector6 else SECTOR6
         head = call + m68k("2f0a",                                   # move.l a2,-(sp)
-                           "41f9", f"{FLASH_OS + STAGE - 0x100000:08x}",   # lea packed (flash),a0
+                           "41f9", f"{FLASH_OS + stored - 0x100000:08x}",   # lea packed (flash),a0
                            "43f9", f"{RUN:08x}",                     # lea RUN,a1
                            "45f9", f"{RUN + len(package):08x}",      # lea RUN+length,a2
                            "6100 000c",                              # bsr.w unlz
                            "245f") + done                            # movea.l (sp)+,a2
         assert len(head) == 40      # the bsr's displacement: unlz right after
         boot = head + UNLZ
-        at = (STAGE_END - len(boot)) & ~1
-        if STAGE + len(packed) <= at:
+        assert at == (STAGE_END - len(boot)) & ~1
+        if stored == STAGE:
             return [(STAGE, packed), (at, boot)], self._hook(at), True
+        if TARGET != "micro" and SECTOR6 + len(packed) <= SECTOR6_END:
+            return [(SECTOR6, packed), (at, boot)], self._hook(at), True
         (s1, e1), (s2, e2) = EMU_STAGES
         first, rest = package[:e1 - s1 - BOOT_LEN], package[e1 - s1 - BOOT_LEN:]
         assert len(rest) <= e2 - s2, f"the package ({len(package)} bytes) does not fit the stages"

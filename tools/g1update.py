@@ -35,6 +35,14 @@ FLASH_OS = 0x300020     # where the OS goes in the flash, after its 32-byte head
 BLOCK = 112
 ROM_OS = 0xC800             # the factory OS in the boot ROM, run from RAM at $100000
 MAX_IMAGE = 0x60000 - 0x20      # the update erases sectors 0-5 only: the OS ends before $360000
+MAX_IMAGE_6 = 0x70000 - 0x20    # with sector 6 erased too: up to the patch storage at $370000
+# The update utility runs from RAM (the boot ROM's $0800 copied to $100000), and how many sectors it
+# erases is one instruction there, `moveq #6,d3`. The utility takes a destination in RAM as it takes one
+# in the flash ($100000-$200000: written straight there as the data arrive, unscrambled), so two bytes
+# sent before the image make it `moveq #7,d3`: sectors 0-6 (NOTES.md, "Room: the flash's sector 6").
+# The instruction's address, per boot ROM:
+ERASE_COUNT = {"rack": 0x10509A,    # the rack's 3.03 ROM (ROM $589A)
+               "key": 0x104EA4}     # the keyboard's 1.10 ROM (ROM $56A4): read there, never run
 
 
 def pack(data):
@@ -90,16 +98,26 @@ def message(cmd, body=b""):
     return HEADER + bytes([cmd]) + body + b"\xF7"
 
 
-def build(image, version=(3, 3)):
-    """The whole update as a list of messages, greeting first."""
-    data = scramble(image)
-    head = pack(FLASH_OS.to_bytes(4, "big")) + pack(len(data).to_bytes(4, "big")) + bytes(version)
-    msgs = [message(0x00, b"\x00\x00"), message(0x70, head + bytes([sum(head) & 0x7F]))]
+def write(dest, data, version=(3, 3)):
+    """The messages that send data (as it goes: scrambled for the flash, plain for RAM) to dest."""
+    head = pack(dest.to_bytes(4, "big")) + pack(len(data).to_bytes(4, "big")) + bytes(version)
+    msgs = [message(0x70, head + bytes([sum(head) & 0x7F]))]
     for i in range(0, len(data), BLOCK):
         block = data[i:i + BLOCK]
         msgs.append(message(0x71, pack(block.ljust(BLOCK, b"\x00"))))
     msgs.append(message(0x73, pack((sum(data) & 0xFFFFFFFF).to_bytes(4, "big"))))
     return msgs
+
+
+def build(image, version=(3, 3), rom="rack"):
+    """The whole update as a list of messages, greeting first. An image longer than what the utility
+    erases by itself gets the two bytes that make it erase sector 6 too, for that boot ROM."""
+    if len(image) > MAX_IMAGE_6:
+        sys.exit(f"this OS takes {len(image)} bytes; the flash has room for {MAX_IMAGE_6} before its patches")
+    msgs = [message(0x00, b"\x00\x00")]
+    if len(image) > MAX_IMAGE:
+        msgs += write(ERASE_COUNT[rom], bytes([0x76, 0x07]), version)    # moveq #7,d3
+    return msgs + write(FLASH_OS, scramble(image), version)
 
 
 def split(stream):
@@ -171,9 +189,9 @@ def from_rom(rom):
         sys.exit("no G1 OS at $C800")
     used = len(image.rstrip(b"\xff"))
     image = image[:(used + 3) & ~3]
-    if len(image) > MAX_IMAGE:
-        sys.exit(f"this OS takes {len(image)} bytes; an update erases room for {MAX_IMAGE}: "
-                 "it cannot be installed")
+    if len(image) > MAX_IMAGE_6:
+        sys.exit(f"this OS takes {len(image)} bytes; the flash has room for {MAX_IMAGE_6} before its "
+                 "patches: it cannot be installed")
     return image
 
 
@@ -184,6 +202,8 @@ def main():
     b.add_argument("os")
     b.add_argument("out")
     b.add_argument("--version", default="3.03", help="major.minor the G1 shows (default 3.03)")
+    b.add_argument("--rom", default="rack", choices=sorted(ERASE_COUNT),
+                   help="the G1's boot ROM, for an image that needs sector 6 erased (default rack)")
     u = sub.add_parser("unpack")
     u.add_argument("capture")
     u.add_argument("os")
@@ -193,7 +213,7 @@ def main():
     a = ap.parse_args()
     if a.cmd == "build":
         major, minor = a.version.split(".")
-        msgs = build(open(a.os, "rb").read(), (int(major), int(minor)))
+        msgs = build(open(a.os, "rb").read(), (int(major), int(minor)), a.rom)
         open(a.out, "wb").write(b"".join(msgs))
         print(f"{a.out}: {len(msgs)} messages")
     elif a.cmd == "fromrom":
