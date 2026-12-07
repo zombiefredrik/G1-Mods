@@ -7,6 +7,30 @@ without the ones above. Nothing here has run on a real G1.
 The one layer that needs nothing else is also a branch of its own, **`packer-only`**: the second packing, one
 commit directly on `main`. If only one thing of this is of use now, it is that one (below, "What fits").
 
+## Branch `more-modules`: eight more of our modules
+
+On top of `frames-lab`, eight modules ported from NM 3.03 Dirty as frame8's variants 16-23, each with its
+test and each compared with its first version in the other build (the changelog has the numbers): **CSaw**
+and **Swarm** (Braids' CSAW and SAW SWARM), **Byte** (bytebeat, sixteen formulas), **Acid** (the TB-303's
+filter after Open303), **CZ** (Casio's phase distortion), **Triple** (three oscillators at intervals),
+**Chip** (NES, Game Boy and SID waves), **Rings** (a modal resonator of 16 partials). For NME: branch
+`more-modules` of `zombiefredrik/Animatek-NME`, the same five commits and the layer written again.
+
+What they showed about the frames and the builder:
+
+- **A variant's parameter can have a maximum of its own** (`audio_type`): in a patch each is 7 bits, as the
+  frame's, and its table holds its real maximum, so a selector is a selector (CZ's Wave A is 0-6).
+- **An unplugged master input reads E4**, 329.6 Hz whatever the note, as Clavia's slaves: `g1rom.py`'s
+  comments and the TZFM's text said "the note's own". Corrected there.
+- **Twelve of our modules are 12,566 bytes packed** with your fourteen (`all`, no panel): sector 6, by far.
+  A build chooses its modules; nothing else is possible in 8,046 bytes.
+- **The package's RAM is nearly full in that build**: 44,702 bytes of the 45,056 a build with frames has
+  (`$1C6000`-`$1D1000`, since the moved type table went below the panel functions' variations). The next
+  module does not fit an `all`. Where the table goes, or what `all` is, is the next thing to decide.
+
+Not ported, and why: ChipArp and Source are control-rate (`control_type` does not take a frame yet); Divider
+has 36 parameters; Wave and Speak keep banks in the flash; the Reverb needs 2,754 words of X and Y.
+
 ## Try it
 
 Three folders side by side, as usual:

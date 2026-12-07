@@ -5,6 +5,8 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Docs] zombieFredrik, Claude: `EVALUATE.md` has a section on the branch `more-modules`: the eight modules, what
+  they showed about the frames and the builder, the room they take, and which of ours are not ported and why.
 - [Modules] zombieFredrik, Claude: **Rings, frame8's variant 23** (`modules/rings/`): a modal resonator of
   16 partials (two poles each) from NM 3.03 Dirty, in the manner of Mutable Instruments' Rings: an exciter
   at In, the pitch from Master, Structure from a string to a bell, Brightness, Damping, Position, and CVs
