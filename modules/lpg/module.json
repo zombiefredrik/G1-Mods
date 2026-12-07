@@ -1,0 +1,31 @@
+{
+  "frame": "frame8",
+  "sub": 4,
+  "name": "LPG",
+  "fullname": "Low pass gate",
+  "summary": "A vactrol low pass gate after the Buchla 292: a lowpass and a VCA that open and close together, slowly, with a Ping input that strikes it.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 117,
+  "micro": false,
+  "tests": [
+    "check_lpg.py"
+  ],
+  "about": [
+    "One control opens a lowpass and a VCA at once, through a model of a vactrol: quick to open, slow to close, and slower the darker it gets, so a short gate becomes a plucked note whose tone dies before its loudness.",
+    "Ping takes a trigger or a gate of any length and strikes the gate once. With nothing at In the filter itself rings: a small percussion voice.",
+    "The vactrol's fall is after the LPGEnvelope of Mutable Instruments' Plaits (MIT, Emilie Gillet); the strike and the Ring knob are after the 292."
+  ],
+  "usage": [
+    "A gate or a trigger into Ping, an oscillator into In: plucked notes. Decay is how long they ring out, the Ping knob how far each one opens.",
+    "An envelope or an LFO into CV, Level as its offset: the gate as a slow, soft VCA and filter.",
+    "VCA at 0 leaves the filter alone (the 292's lowpass mode), at 127 filter and VCA (its combined mode).",
+    "Ring up and nothing at In: Ping makes a tuned knock, its pitch by the Ping knob."
+  ],
+  "notes": "From NM 3.03 Dirty's LPG (type 109 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions.",
+  "patch_notes": {
+    "lpg.pch": "A Keyboard's gate into Ping, an OscA into In, Out to both outputs."
+  }
+}

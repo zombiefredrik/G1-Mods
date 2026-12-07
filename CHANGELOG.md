@@ -5,6 +5,15 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Module] zombieFredrik, Claude: **LPG, a vactrol low pass gate, frame8's variant 4** (`modules/lpg/`): a lowpass
+  and a VCA behind one vactrol (quick to open, slow to close, the tone gone before the loudness), a Ping input
+  that strikes it, Decay, Level, VCA, Ring, Ping. NM 3.03 Dirty's LPG rewritten to this repository's
+  conventions: 188 words, 29 X words, its three knob laws as 68k transforms. Checked in G1-Emu:
+  `check_lpg.py` (Level, VCA 0, a ping from silence, Decay, the filter ringing with nothing at In, the Ping
+  knob as its pitch), and against the original in NM 3.03 Dirty with the same patch and knobs: the steady
+  levels within 1 %, the pings' tails within 5 %. The package: 24,114 bytes, 9,216 packed (sector 6). Not on a
+  real G1.
+
 - [Tools] zombieFredrik, Claude: **DSP libraries: code several modules share, once in each DSP** (NOTES.md,
   "Shared code: DSP libraries"). `g1rom.py`: `Build.library`, `library_upload` (the registration routine
   sends a library to every DSP's top of program memory, as the OS's uploader sends code), the allocator's
