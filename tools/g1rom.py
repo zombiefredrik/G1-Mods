@@ -113,8 +113,8 @@ RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228,
                                    0x100EE0, 0x10219E} | {   # the panel functions' hook (system/panel)
     0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E,   # the escape frames' (below)
     0x12349A, 0x1237B6}                                                      # the DSP libraries' (below)
-# $124228: a master input's connection (a slave oscillator's: the master's increment, or the note's when
-# nothing is plugged in), next to $124202; same code $20 up in the 3.03b. Not looked up in the Micro's OS
+# $124228: a master input's connection (a slave oscillator's: the master's increment, or E4's, 329.6 Hz,
+# when nothing is plugged in: measured, whatever the note), next to $124202; same code $20 up in the 3.03b. Not looked up in the Micro's OS
 # yet, so a module with a master input says "micro": false.
 # The OS addresses inside the assembled routines (noteout_poll.m68k, ctrlsend_poll.m68k): OS_FIRST, READ_X,
 # the MIDI OUT queue, and the slots' module pointers (SLOTS + COMMON, one immediate).
@@ -780,8 +780,8 @@ def connection_routine(inputs, outputs, part=1, led=None, meter=None, masters=()
     $124202, and every output's ([(output, word)]) with $1243DA, like Clavia's (CompareAB's,
     ClkDivFix's). part: 0 audio, 1 control. Branches are word-sized, resolved here.
     masters: the inputs that are a slave oscillator's master input, connected with $124228
-    ($FF, 0, the connection, a3, the word) as the OscSlv's are: unplugged, the word reads the
-    note's own increment."""
+    ($FF, 0, the connection, a3, the word) as the OscSlv's are: unplugged, the word reads
+    E4's increment (329.6 Hz, whatever the note: measured)."""
     head = m68k("48e7 0030",      # movem.l a2-a3,-(sp)
                 "246f 000c",      # movea.l (12,sp),a2   the connection
                 "266f 0010",      # movea.l (16,sp),a3

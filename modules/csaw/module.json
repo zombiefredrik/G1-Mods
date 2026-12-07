@@ -16,7 +16,7 @@
   "about": [
     "A sawtooth with a flat step cut into the start of every period. Width is how long the step lasts (3 to 63 samples, never more than a quarter of the period, so it thins out as the pitch falls), Notch how deep it is held. An overdrive after it bends the whole wave, more the deeper the notch.",
     "After the CSAW model of Mutable Instruments' Braids (MIT, Emilie Gillet), itself after the Yamaha CS-80's sawtooth.",
-    "It is a slave oscillator: Master takes a MasterOsc (or the note, with nothing plugged in) and Pitch and Fine set its ratio to it."
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are) and Pitch and Fine set its ratio to it."
   ],
   "usage": [
     "Plug a MasterOsc into Master, Out into a filter: a saw with more edge than OscA's.",

@@ -1,8 +1,8 @@
 ; CSaw (G1-Mods, frame8's variant 16): the "ugly saw", after Braids' CSAW (Mutable Instruments, MIT).
 ;   inputs 0 Master, 1 Width CV, 2 Notch CV        output 0 Out
 ;   parameters 0 Pitch, 1 Fine, 2 Width, 3 Notch, 4 Level, 5 Clean
-; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc, or the
-; note's own when nothing is plugged in), Pitch and Fine are a ratio to it (their routines send
+; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc's; E4's,
+; 329.6 Hz, when nothing is plugged in), Pitch and Fine are a ratio to it (their routines send
 ; 2^((v - 64) / 12) as 8.16 and 2^((v - 64) / 1200) / 2, so the code only multiplies).
 ; A sawtooth whose first samples of each period are held at a level: 3 + 60 w samples (w = Width
 ; + 4 * its CV, 0..1; never more than a quarter of the period), held at -s (s = Notch + 4 * its

@@ -17,7 +17,7 @@
     "A supersaw in one module: seven sawtooths, the middle one on the note and three on each side, further apart the more Detune is turned up (its steps grow with the square of the knob, so the first half is a slow beating and the last a wide chorus).",
     "The sum is overdriven by Drive and then highpassed at a frequency that follows the note, from a quarter of it to ten times it: turned up, HP thins the swarm from below without the cutoff having to be tracked by hand.",
     "After the SAW SWARM model of Mutable Instruments' Braids (MIT, Emilie Gillet).",
-    "It is a slave oscillator: Master takes a MasterOsc (or the note, with nothing plugged in) and Pitch and Fine set its ratio to it."
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are) and Pitch and Fine set its ratio to it."
   ],
   "usage": [
     "Plug a MasterOsc into Master and Out into a lowpass with a slow envelope: strings and pads from one oscillator.",

@@ -2,8 +2,8 @@
 ; SWARM (Mutable Instruments, MIT).
 ;   inputs 0 Master, 1 Detune CV, 2 HP CV        output 0 Out
 ;   parameters 0 Pitch, 1 Fine, 2 Detune, 3 HP, 4 Drive, 5 Level, 6 Clean
-; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc, or the
-; note's own when nothing is plugged in), Pitch and Fine are a ratio to it (their routines send
+; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc's; E4's,
+; 329.6 Hz, when nothing is plugged in), Pitch and Fine are a ratio to it (their routines send
 ; 2^((v - 64) / 12) as 8.16 and 2^((v - 64) / 1200) / 2, so the code only multiplies).
 ; Seven phases, each the whole word (one period -1..1, wrapping by itself): saw i runs at
 ; inc + (i - 3) delta, delta = inc * 0.047 * d^2 (d = Detune + 4 * its CV, 0..1: up to 0.8 of a

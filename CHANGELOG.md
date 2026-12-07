@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **Byte, frame8's variant 18** (`modules/byte/`): bytebeat, from NM 3.03
+  Dirty: a counter t that a Master input clocks (its pitch times 2^Rate) and sixteen one-line formulas of t
+  with a constant A and a shift B, the low 8 bits out; a CV adds to A, a Reset starts t again. 294 words of
+  code, its constants in X (the first had them as two-word instructions); the knobs reach the DSP as whole
+  numbers, shifted down by their routines. Checked in G1-Emu: `modules/byte/check_byte.py` (every formula
+  at two settings gives 200 values in a row of the formula worked out in Python; 256 levels; Rate, Master);
+  against the first version in its own build, the same 32 cases: the same values in the same order.
+- [Fix] zombieFredrik, Claude: **an unplugged master input reads E4, not the note** (329.6 Hz whatever the
+  note, as Clavia's slave oscillators: measured with CSaw and Byte at C4 and C5). `g1rom.py`'s two comments
+  and the TZFM's, CSaw's and Swarm's texts said "the note's own"; corrected. No code changes.
 - [Modules] zombieFredrik, Claude: **CSaw and Swarm, frame8's variants 16 and 17** (`modules/csaw/`,
   `modules/swarm/`): two slave oscillators after Mutable Instruments' Braids (MIT), from NM 3.03 Dirty and
   written again in this repository's way (everything in X behind r3, one-word instructions). CSaw: a
