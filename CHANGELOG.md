@@ -5,6 +5,23 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **CSaw and Swarm, frame8's variants 16 and 17** (`modules/csaw/`,
+  `modules/swarm/`): two slave oscillators after Mutable Instruments' Braids (MIT), from NM 3.03 Dirty and
+  written again in this repository's way (everything in X behind r3, one-word instructions). CSaw: a
+  sawtooth held at a level for 3 to 63 samples after each wrap, then overdriven; Clean rounds its two steps
+  with a polyBLEP, by its amount (156 words). Swarm: seven sawtooths spread by Detune, an overdrive, a
+  highpass that follows the note; Clean sums them as squares and differentiates, which band-limits all
+  seven wraps at once (186 words: the first had the seven saws written out twice, this walks them with
+  r2). A frame's parameters are all 7 bits, so Clean is 0-127 in both (an amount in CSaw; in Swarm 0 or
+  not). Subtypes 16 and 17: 5-15 are the aliases'. Checked in G1-Emu: `modules/csaw/check_csaw.py` (the
+  pitch within 0.1 cent, the notch's 3 and 63 samples, its level through the overdrive, Level, and Clean
+  taking what is not a harmonic from -20 to -32 dB two octaves up) and `modules/swarm/check_swarm.py`
+  (the pitch, the outermost saws 13.8 % from the note at full Detune, HP, Drive, Level, Clean from -15 to
+  -24 dB); against the first versions in their own build: CSaw at ten settings the same peaks and
+  harmonics 1-10 within 0.03 dB; Swarm with Detune 0 the same peak and harmonics 1-8 within 0.03 dB, with
+  Detune the same peak and the RMS within 0.3 % (the saws beat, so the spectrum of a half second differs).
+  NME's layer must be written again for them (`tools/make_nme_data.py --layer ../Nomad2026/data`). Not on a
+  real G1.
 - [Docs] zombieFredrik, Claude: `EVALUATE.md` names the branch `packer-only` (the second packing alone on
   `main`) and where the NME branch is.
 - [Tools] zombieFredrik, Claude: **the lab stack on `main` fa1d4a8, and the frames with the panel functions**

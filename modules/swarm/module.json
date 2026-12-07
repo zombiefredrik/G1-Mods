@@ -1,0 +1,31 @@
+{
+  "frame": "frame8",
+  "sub": 17,
+  "name": "Swarm",
+  "fullname": "Saw swarm oscillator",
+  "summary": "Seven sawtooths spread around one pitch, an overdrive and a highpass that follows the note. A slave oscillator: Pitch, Fine, Detune, HP, Drive, Level, and Clean for band-limited saws.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_swarm.py"
+  ],
+  "about": [
+    "A supersaw in one module: seven sawtooths, the middle one on the note and three on each side, further apart the more Detune is turned up (its steps grow with the square of the knob, so the first half is a slow beating and the last a wide chorus).",
+    "The sum is overdriven by Drive and then highpassed at a frequency that follows the note, from a quarter of it to ten times it: turned up, HP thins the swarm from below without the cutoff having to be tracked by hand.",
+    "After the SAW SWARM model of Mutable Instruments' Braids (MIT, Emilie Gillet).",
+    "It is a slave oscillator: Master takes a MasterOsc (or the note, with nothing plugged in) and Pitch and Fine set its ratio to it."
+  ],
+  "usage": [
+    "Plug a MasterOsc into Master and Out into a lowpass with a slow envelope: strings and pads from one oscillator.",
+    "An LFO or an envelope into Detune's CV makes the swarm open and close.",
+    "Clean off gives the saws as they are, with their aliasing, as Braids has them; on, they are band-limited."
+  ],
+  "notes": "From NM 3.03 Dirty's Swarm (type 123 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 186 words of code where the first had the seven saws written out twice. The CVs only add (a negative CV counts as none).",
+  "patch_notes": {
+    "swarm.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}

@@ -1,0 +1,43 @@
+	<module component-id="m119" width="255" height="62">
+		<name>CSaw</name>
+		<connector x="2" y="46" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="44" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="width cv" />
+		</connector>
+		<connector x="86" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="notch cv" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
+		<knob x="23" y="20" size="21">
+			<parameter component-id="p1" alt="pitch" />
+		</knob>
+		<label x="21" y="6">Pitch</label>
+		<knob x="64" y="20" size="21">
+			<parameter component-id="p2" alt="fine" />
+		</knob>
+		<label x="62" y="6">Fine</label>
+		<knob x="105" y="20" size="21">
+			<parameter component-id="p3" alt="width" />
+		</knob>
+		<label x="103" y="6">Width</label>
+		<knob x="146" y="20" size="21">
+			<parameter component-id="p4" alt="notch" />
+		</knob>
+		<label x="144" y="6">Notch</label>
+		<knob x="187" y="20" size="21">
+			<parameter component-id="p5" alt="level" />
+		</knob>
+		<label x="185" y="6">Level</label>
+		<knob x="228" y="20" size="21">
+			<parameter component-id="p6" alt="clean" />
+		</knob>
+		<label x="226" y="6">Clean</label>
+		<label x="17" y="48">Mst</label>
+		<label x="59" y="48">Wid</label>
+		<label x="101" y="48">Not</label>
+		<label x="130" y="48">notched saw</label>
+	</module>

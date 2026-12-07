@@ -1,0 +1,30 @@
+{
+  "frame": "frame8",
+  "sub": 16,
+  "name": "CSaw",
+  "fullname": "Notched saw oscillator",
+  "summary": "The \"ugly saw\": a sawtooth held at a level for a moment after each wrap, then overdriven. A slave oscillator: Pitch, Fine, Width, Notch, Level, and Clean to round its steps.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_csaw.py"
+  ],
+  "about": [
+    "A sawtooth with a flat step cut into the start of every period. Width is how long the step lasts (3 to 63 samples, never more than a quarter of the period, so it thins out as the pitch falls), Notch how deep it is held. An overdrive after it bends the whole wave, more the deeper the notch.",
+    "After the CSAW model of Mutable Instruments' Braids (MIT, Emilie Gillet), itself after the Yamaha CS-80's sawtooth.",
+    "It is a slave oscillator: Master takes a MasterOsc (or the note, with nothing plugged in) and Pitch and Fine set its ratio to it."
+  ],
+  "usage": [
+    "Plug a MasterOsc into Master, Out into a filter: a saw with more edge than OscA's.",
+    "Send an LFO or an envelope to Notch's CV: the tone moves like a pulse width, without thinning the low end.",
+    "Clean at 0 gives the steps as they are, with their aliasing: the model's own grit, louder as the pitch rises. Turned up it rounds them."
+  ],
+  "notes": "From NM 3.03 Dirty's CSaw (type 124 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 156 words of code. The CVs only add (a negative CV counts as none).",
+  "patch_notes": {
+    "csaw.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}

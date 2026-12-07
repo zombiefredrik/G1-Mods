@@ -1,0 +1,48 @@
+	<module component-id="m117" width="255" height="62">
+		<name>Swarm</name>
+		<connector x="2" y="46" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="44" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="detune cv" />
+		</connector>
+		<connector x="86" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="hp cv" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
+		<knob x="23" y="20" size="21">
+			<parameter component-id="p1" alt="pitch" />
+		</knob>
+		<label x="21" y="6">Pitch</label>
+		<knob x="60" y="20" size="21">
+			<parameter component-id="p2" alt="fine" />
+		</knob>
+		<label x="58" y="6">Fine</label>
+		<knob x="97" y="20" size="21">
+			<parameter component-id="p3" alt="detune" />
+		</knob>
+		<label x="95" y="6">Detune</label>
+		<knob x="134" y="20" size="21">
+			<parameter component-id="p4" alt="hp" />
+		</knob>
+		<label x="132" y="6">HP</label>
+		<knob x="171" y="20" size="21">
+			<parameter component-id="p5" alt="drive" />
+		</knob>
+		<label x="169" y="6">Drive</label>
+		<knob x="208" y="20" size="21">
+			<parameter component-id="p6" alt="level" />
+		</knob>
+		<label x="206" y="6">Level</label>
+		<button x="150" y="44" width="26" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p7" alt="clean" />
+			<btn index="0">Raw</btn>
+			<btn index="1">Cln</btn>
+		</button>
+		<label x="17" y="48">Mst</label>
+		<label x="59" y="48">Det</label>
+		<label x="101" y="48">HP</label>
+		<label x="184" y="48">saw swarm</label>
+	</module>
