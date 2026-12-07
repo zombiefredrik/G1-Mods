@@ -67,7 +67,7 @@ def main():
         near = lambda a, b: abs(a / b - 1) < 0.01
         report("both variants", near(l, fold) and near(r, tzfm) and "uploaded in 2 packets" in text,
                f"peaks {l:.4f} and {r:.4f} (alone: {fold:.4f}, {tzfm:.4f}), {re.search(r'uploaded in . packets', text).group(0)}")
-        for sub in (0, 9):
+        for sub in (0, 31):       # 31: a subtype no build has
             l, r, _ = record(rom, xml, both.replace(SUB, f"5 1 {sub} \n"), tmp)
             report(f"subtype {sub}", near(l, fold) and r < tzfm / 100, f"peaks {l:.4f} and {r:.6f}")
         _, _, text = record(rom, xml, both, tmp, env={"G1_FETCHCHECK": "1"})

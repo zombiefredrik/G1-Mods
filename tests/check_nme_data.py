@@ -42,12 +42,16 @@ def main():
         fresh = open(os.path.join(tmp, "mods-modules.xml"), encoding="utf-8").read()
     ok = xml == fresh
     print(f"NME's layer as make_nme_data.py --layer writes it now -> {'ok' if ok else 'STALE'}")
-    b = patch_rom.Build(rom)
-    for add in patch_rom.EXPERIMENTS["all"][1]:
-        add(b)
+    b = patch_rom.new_build(rom, patch_rom.EXPERIMENTS["all"][1])
     cases = encoder_cases()
+    frames = patch_rom.G.FRAMES or []
     for t, (maxima, inputs, outputs) in sorted(b.specs.items()):
-        m = re.search(r'\n  <module component-id="m%d" .*?\n  </module>' % t, xml, re.S)
+        if t in b.aliases:      # a module under a second name (registry.json, "aliases"): NME has it by its own type
+            print(f"type {t}: {b.aliases[t]} as a variant, an alias -> not in NME's data")
+            continue
+        # a frame's variant is in NME's data as frame * 1000 + subtype (make_nme_data.py)
+        index = t if t < 128 else frames[(t - 128) >> 5][0] * 1000 + ((t - 128) & 31) + 1
+        m = re.search(r'\n  <module component-id="m%d" .*?\n  </module>' % index, xml, re.S)
         if not m:
             print(f"type {t}: not in modules.xml -> WRONG")
             ok = False
@@ -57,6 +61,8 @@ def main():
                    for p in re.findall(r'<parameter [^>]*class="parameter"[^>]*/>', entry)]
         nme_in = len(re.findall(r'type="input"', entry))
         nme_out = len(re.findall(r'type="output"', entry))
+        if 'role="frame"' in entry:     # a frame's connectors are the most a variant may have, not the stub's
+            nme_in, nme_out = inputs, outputs
         good = (nme_max, nme_in, nme_out) == (maxima, inputs, outputs) and t not in cases
         print(f"type {t}: OS {maxima} {inputs} in {outputs} out, NME {nme_max} {nme_in} in {nme_out} out,"
               f" encoder {'its own case' if t in cases else 'from data'}"

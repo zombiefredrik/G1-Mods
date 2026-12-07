@@ -1,7 +1,6 @@
 {
   "_": "Type numbers, given for ever: a patch keeps a module's type, so a number once given is never given to another module. 'build' is the order the builder lays them out in (changing it changes the image, not what it does); 'nme' the order NME's data is written in.",
   "free": [
-    116,
     119
   ],
   "_quarantined": "93 was the Scope's, taken out of the repo on 2026-11-01 and kept in /mnt/SPEED/ARCHIVE/g1-mods-scope-cuarentena. It never shipped, but the number stays out of 'free' so it cannot land on another module if the Scope is ever brought back.",
@@ -37,6 +36,7 @@
     "note-out",
     "ctrl-send",
     "frame8",
+    "frame16",
     "fold",
     "tzfm",
     "strikefold",
@@ -58,6 +58,7 @@
     "mix1-1a",
     "ctrl-send",
     "frame8",
+    "frame16",
     "fold",
     "tzfm",
     "strikefold",
@@ -65,7 +66,8 @@
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
-    "109": "frame8"
+    "109": "frame8",
+    "116": "frame16"
   },
   "variants": {
     "frame8": {
@@ -73,6 +75,26 @@
       "2": "tzfm",
       "3": "strikefold",
       "4": "lpg"
+    },
+    "frame16": {}
+  },
+  "_aliases": "A demonstration (NOTES.md, 'Every module as a variant'): modules with a type of their own that are a frame's variants too, the same code under a second name. tests/check_aliases.py runs each one's own test on it.",
+  "aliases": {
+    "frame8": {
+      "5": "flipflop",
+      "6": "mix1-1a",
+      "7": "turing-machine",
+      "8": "scale-quantizer",
+      "9": "counter8",
+      "10": "mux8",
+      "11": "random",
+      "12": "bits",
+      "13": "level",
+      "14": "envelope",
+      "15": "osc-string"
+    },
+    "frame16": {
+      "1": "step-seq-5"
     }
   }
 }

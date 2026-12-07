@@ -158,6 +158,33 @@ def identify(src):
                      "(Clavia's updater, or the image)")
 
 
+def new_build(rom, types):
+    """A Build with these types (callables given the Build) added to it, the frames and the aliases with them."""
+    # escape frames: on when a frame or a variant is among the modules built (g1rom, "Escape frames")
+    mods = [a.__self__ for a in types if isinstance(getattr(a, "__self__", None), Module)]
+    if any(m.variant or "frame_params" in m.meta for m in mods):
+        reg = registry()
+        params = {f: json.load(open(os.path.join(MODULES, f, "module.json")))["frame_params"] for f in reg["frames"].values()}
+        G.set_frames([(int(t), params[f]) for t, f in reg["frames"].items()])
+    else:
+        G.set_frames(None)
+    b = Build(rom)
+    for add in types:
+        add(b)
+    b.aliases = {}          # an alias's internal type: the module's folder
+    if G.FRAMES:
+        # aliases (registry.json): modules with a type of their own that are a frame's variants as well
+        built = {m.folder: m for m in mods}
+        for f, subs in registry().get("aliases", {}).items():
+            if f in built:
+                for s, folder in sorted(subs.items(), key=lambda kv: int(kv[0])):
+                    if folder in built:
+                        t = G.variant_type(built[f].type, int(s))
+                        b.alias(built[folder].type, t)
+                        b.aliases[t] = folder
+    return b
+
+
 def patch(src, types, in_place=()):
     """What was brought (identify) with these types (callables given the Build) and in-place words; the new
     ROM as bytes (for the Micro, a ROM-shaped buffer holding its OS: g1update.from_rom turns it into the image).
@@ -178,17 +205,7 @@ def patch(src, types, in_place=()):
             raise BuildError(f"unexpected word at ${addr:06X}: {rom[o:o + 4].hex()}")
         rom[o:o + 4] = new.to_bytes(4, "big")
     if types:
-        # escape frames: on when a frame or a variant is among the modules built (g1rom, "Escape frames")
-        mods = [a.__self__ for a in types if isinstance(getattr(a, "__self__", None), Module)]
-        if any(m.variant or "frame_params" in m.meta for m in mods):
-            reg = registry()
-            params = {f: json.load(open(os.path.join(MODULES, f, "module.json")))["frame_params"] for f in reg["frames"].values()}
-            G.set_frames([(int(t), params[f]) for t, f in reg["frames"].items()])
-        else:
-            G.set_frames(None)
-        b = Build(bytes(rom))
-        for add in types:
-            add(b)
+        b = new_build(bytes(rom), types)
         blocks, (addr, old, new), installable = b.finish()
         for at, data in blocks:
             o = ram_to_rom(at)

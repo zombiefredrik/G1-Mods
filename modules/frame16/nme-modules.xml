@@ -1,0 +1,73 @@
+  <module component-id="m116" index="116" name="Frame16" fullname="Escape frame, 16 parameters (G1-Mods)" category="Audio (mods)" role="frame">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in 1" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="in 2" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="in 3" type="input" signal="audio" />
+    <connector component-id="c4" index="3" name="in 4" type="input" signal="audio" />
+    <connector component-id="c5" index="4" name="in 5" type="input" signal="audio" />
+    <connector component-id="c6" index="5" name="in 6" type="input" signal="audio" />
+    <connector component-id="c7" index="6" name="in 7" type="input" signal="audio" />
+    <connector component-id="c8" index="7" name="in 8" type="input" signal="audio" />
+    <connector component-id="c9" index="8" name="in 9" type="input" signal="audio" />
+    <connector component-id="c10" index="9" name="in 10" type="input" signal="audio" />
+    <connector component-id="c11" index="10" name="in 11" type="input" signal="audio" />
+    <connector component-id="c12" index="11" name="in 12" type="input" signal="audio" />
+    <connector component-id="c13" index="0" name="out 1" type="output" signal="audio" />
+    <connector component-id="c14" index="1" name="out 2" type="output" signal="audio" />
+    <connector component-id="c15" index="2" name="out 3" type="output" signal="audio" />
+    <connector component-id="c16" index="3" name="out 4" type="output" signal="audio" />
+    <connector component-id="c17" index="4" name="out 5" type="output" signal="audio" />
+    <connector component-id="c18" index="5" name="out 6" type="output" signal="audio" />
+    <connector component-id="c19" index="6" name="out 7" type="output" signal="audio" />
+    <connector component-id="c20" index="7" name="out 8" type="output" signal="audio" />
+    <connector component-id="c21" index="8" name="out 9" type="output" signal="audio" />
+    <connector component-id="c22" index="9" name="out 10" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" maxValue="255">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="p1" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="p2" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="p3" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="p4" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="p5" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="p6" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="p7" class="parameter" defaultValue="0" extension="m7" />
+    <parameter component-id="p8" index="7" name="p8" class="parameter" defaultValue="0" extension="m8" />
+    <parameter component-id="p9" index="8" name="p9" class="parameter" defaultValue="0" extension="m9" />
+    <parameter component-id="p10" index="9" name="p10" class="parameter" defaultValue="0" extension="m10" />
+    <parameter component-id="p11" index="10" name="p11" class="parameter" defaultValue="0" extension="m11" />
+    <parameter component-id="p12" index="11" name="p12" class="parameter" defaultValue="0" extension="m12" />
+    <parameter component-id="p13" index="12" name="p13" class="parameter" defaultValue="0" extension="m13" />
+    <parameter component-id="p14" index="13" name="p14" class="parameter" defaultValue="0" extension="m14" />
+    <parameter component-id="p15" index="14" name="p15" class="parameter" defaultValue="0" extension="m15" />
+    <parameter component-id="p16" index="15" name="p16" class="parameter" defaultValue="0" extension="m16" />
+    <parameter component-id="m1" index="0" name="morph:p1" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:p2" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:p3" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:p4" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:p5" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m6" index="5" name="morph:p6" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m7" index="6" name="morph:p7" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m8" index="7" name="morph:p8" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m9" index="8" name="morph:p9" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m10" index="9" name="morph:p10" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m11" index="10" name="morph:p11" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m12" index="11" name="morph:p12" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m13" index="12" name="morph:p13" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m14" index="13" name="morph:p14" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m15" index="14" name="morph:p15" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m16" index="15" name="morph:p16" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="0.4" />
+    <attribute name="x-mem" type="double" value="0.07" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.1" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c9b8d9" />
+  </module>

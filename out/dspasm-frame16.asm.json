@@ -1,0 +1,1 @@
+{"key": "b90ac6769c30a41777d6ffcd4df85e2b5f046960f61606c2d364d87a636803e3", "words": [4512512, 2097179, 5701632, 0, 5701632], "marks": {"out1": [2], "out0": [4]}, "src": ["move x:(r3)+,x0", "clr b", "move b,x:$0", "nop", "move b,x:$0"]}

@@ -332,7 +332,7 @@ def escape_code(frames):
         ("label", "set"), "b028 000e", ("bcc.s", 0x67, "next"), "1140 000e 7601",   # a new type: write it, changed
         ("label", "next"), ("dbra", 1, "mod"),
         "d2fc 03f0", ("dbra", 2, "tbl"),                                    # adda.w: the common pointers
-        "4a03", ("bcc.s", 0x67, "done"), "006c 00f1 0002",                  # ori.w #$00F1,(2,a4)
+        "4a03", ("bcc.s", 0x67, "done"), "006c 03f1 0002",                  # ori.w #$03F1,(2,a4)
         ("label", "done"), "4cdf 0f1f 4e75",
         ("label", "writer"),
         "182c 000e", ("bcc.s", 0x6A, "wok"),                                # move.b (14,a4),d4 / bpl.s
@@ -371,6 +371,7 @@ class Build:
         self.libs = {}          # a DSP library's source: (its address in P, its entries {name: address}, its words)
         self.lib_at = P_END     # the libraries grow down from the top of program memory
         self.variants = {}      # a frame's type: its highest subtype built
+        self.fields = {}        # type: the fields add_type gave it (alias)
 
     def rom_bytes(self, addr, n):
         return self.rom[ram_to_rom(addr):ram_to_rom(addr) + n]
@@ -382,6 +383,50 @@ class Build:
         self.at += len(data)
         assert self.at <= (TABLE_MOVED if FRAMES else FREE_END)
         return addr
+
+    def get(self, addr, n):
+        """n bytes of the package, put there earlier."""
+        for at, data in self.blocks:
+            if at <= addr and addr + n <= at + len(data):
+                return data[addr - at:addr - at + n]
+        raise KeyError(f"${addr:06X} is not in the package")
+
+    def alias(self, real, new_type):
+        """A type with a number of its own (real), as a frame's variant too (new_type, internal): the same
+        module under a second name, to show that any type runs as a variant, control rate and audio rate,
+        with LEDs, with parameters narrower than 7 bits. Nothing of it is built twice: the variant's entry is
+        the real type's, copied at boot, with what a frame asks of a variant put in: the frame's number of
+        parameters (the real ones first, with their names and maximums; in a patch each is 7 bits wide, as
+        the frame's, and the maximum still holds the value), one custom value and the record's size with
+        them, and a +$04 that answers as for no routine for the parameters past its own when the type has
+        the OS's (a donor's), which knows nothing of them.
+        Not for a type whose own 68k code asks for its type number (Note Out, CtrlSend)."""
+        frame = frame_of(new_type)
+        assert new_type >= 128 and frame, "an alias is a frame's variant"
+        f = self.fields[real]
+        maxima, n_in, n_out = self.specs[real]
+        n, total = len(maxima), frame[1]
+        assert n <= total and 0x28 in f and (not n or 0x1C in f), (real, n, total, sorted(f))
+        self.variants[frame[0]] = max(self.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
+        fields = {0x18: (total << 24) | (n_in << 16) | (n_out << 8)}
+        table = self.get(f[0x1C], 12 * n) if n else b""
+        assert [table[12 * i + 11] for i in range(n)] == list(maxima)
+        fields[0x1C] = self.put(table + param_table([("-", 127)] * (total - n)))
+        desc = bytearray(self.get(f[0x28], 0x30))
+        assert desc[0x0A:0x0C] == b"\0\0" and int.from_bytes(desc[0x24:0x26], "big") == record_words(n)
+        desc[0x0A:0x0C] = (1).to_bytes(2, "big")                                   # custom values: the subtype
+        desc[0x24:0x26] = ((0x24 + 8 * total + 1 + 1) // 2).to_bytes(2, "big")     # the record, with them
+        fields[0x28] = self.put(desc)
+        if 0x04 not in f:
+            fields[0x04] = self.put(m68k(
+                "226f 0004",                           # movea.l (4,sp),a1
+                "0c29", f"{n:04x}", "0004",            # cmpi.b #n,(4,a1)      which parameter
+                "6508",                                # bcs.s own
+                "203c 0010c49c 4e75",                  # move.l #$10C49C,d0 / rts: as for no routine
+                "2079", f"{entry(real) + 4:08x}",      # own: movea.l real's +$04,a0
+                "4ed0"))                               # jmp (a0)
+        self.specs[new_type] = ([127] * total, n_in, n_out)
+        self.add_type(new_type, real, fields)
 
     def library(self, path):
         """A DSP library's entries {name: address in P}; the first module that names it places it."""
@@ -423,6 +468,7 @@ class Build:
             data += off.to_bytes(2, "big") + val.to_bytes(4, "big")
         self.register.append(data + b"\xff\xff")
         self.types.append(new_type)
+        self.fields[new_type] = dict(fields)
 
     def redirect_call(self, at, old_target, new_target):
         """Points the OS's `jsr old_target.l` at `at` to new_target, a routine in the package that

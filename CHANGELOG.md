@@ -5,6 +5,23 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Fix] zombieFredrik, Claude: **a variant in a patch of several packets lost every module's parameters**: the
+  frames' relink set `$00F1` in the OS's change mask (compile, cables), and a patch whose parameter dump came
+  in an earlier packet than its custom values was compiled again without its parameters written again
+  (Mux8-1 as a variant: Sel ignored, the 4Output at its initial level). Now `$03F1`, with the parameter
+  bits. Found by `tests/check_aliases.py`, which passes with it.
+- [Tools] zombieFredrik, Claude: **every module as a variant** (NOTES.md): `Build.alias` makes a module with a
+  type of its own a frame's variant as well, sharing all of it (`modules/registry.json`, `aliases`: twelve
+  modules, 1,095 bytes packed), and `tests/check_aliases.py` runs each one's own test with its patches
+  rewritten to the frame. All twelve pass: control rate, LEDs, narrow parameters, a donor's routines, nine
+  outputs, eleven inputs, twelve parameters. For the last a **second frame, `frame16`** (type 116, sixteen
+  parameters): two frames in one build. Note Out and CtrlSend are not aliased (their 68k code asks for the
+  type number). A demonstration: no module's number changes. With it: `patch_rom.new_build` (the frames
+  and the aliases set up in one place), `tests/check_nme_data.py` knows frames (it built without them since
+  the frames came, and found a variant under frame * 1000 + subtype; it passes), `check_frame8.py` takes 31
+  as the subtype no build has (9 is the 8Counter's alias now), the frames' NME entries list twelve inputs
+  and ten outputs (the most a variant has). `tests/run_all.py`: all pass (the Micro's skipped: no image).
+
 - [Module] zombieFredrik, Claude: **LPG, a vactrol low pass gate, frame8's variant 4** (`modules/lpg/`): a lowpass
   and a VCA behind one vactrol (quick to open, slow to close, the tone gone before the loudness), a Ping input
   that strikes it, Decay, Level, VCA, Ring, Ping. NM 3.03 Dirty's LPG rewritten to this repository's

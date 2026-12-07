@@ -1303,9 +1303,11 @@ only bits 0 (compile: `$10B6AE`) and 1 count; a bank load dispatches the whole p
 
 `scan(slot, mask)` walks the slot's two tables of instance pointers (127 each, as the OS's own loop at
 `$122EE4`) and gives every frame or variant instance the type its custom value 0 asks for. If one
-changed it sets `$00F1` in the mask: bits 4-7 for a patch in packets (bit 7 alone compiles and leaves
-silence: the cables must be linked again), bit 0 for the live road. The OS then links the slot again with
-its own code.
+changed it sets `$03F1` in the mask: bits 4-7 for a patch in packets (bit 7 alone compiles and leaves
+silence: the cables must be linked again), bits 8-9 so the parameters are written again after that compile
+(without them a patch whose parameter dump came in an earlier packet than its custom values played with
+every module's parameters at their initial values: found with Mux8-1 as a variant, below; it was `$00F1`
+until then), bit 0 for the live road. The OS then links the slot again with its own code.
 
 **Checked** (the factory OS; `both.pch` plays the same on the 3.03b build): the frame twice in one patch
 of two packets, as Fold and as TZFM, each with the peak it has alone; subtype 0 and an unknown subtype
@@ -1422,4 +1424,35 @@ one a patch does not use still takes its words from every DSP; the Micro. **And 
 library and StrikeFold the package is 8,511 bytes packed, past the update's 8,108, so this build goes to
 the flash's sector 6 by itself and needs the update that erases it ("Room: the flash's sector 6"), which
 no real G1 has seen and NME's own Update Synth OS does not send.
+
+## Every module as a variant: aliases, and a second frame (2026-12-07, zombieFredrik)
+
+The frames were made with audio-rate modules of ours. Whether a control-rate module, LEDs, parameters
+narrower than 7 bits, nine outputs or eleven inputs survive being a variant was open. So the build can make
+a module with a type of its own a frame's variant **as well** (`modules/registry.json`, `aliases`;
+`Build.alias`): the variant's table entry is the real type's, copied at boot, with what a frame asks of a
+variant: the frame's number of parameters (the real ones first, their names and maximums kept), one custom
+value and the record's size with them, and, for a type that has the OS's own `+$04` (a donor's), one that
+answers as for no routine for the parameters past its own. Nothing of the module is built twice: twelve
+aliases and the second frame are 3,270 bytes of the package, 1,095 packed.
+
+`tests/check_aliases.py` then runs each module's **own test, unchanged**, with every patch rewritten on its
+way into g1patchtest: the module in it as the frame's type, the frame's number of parameters, the subtype in
+its custom value 0. All twelve pass:
+
+| Module | As | What it adds to what was known |
+|---|---|---|
+| FlipFlop, Level, Envelope, ScaleQuantizer, Random | 109 / 5, 13, 14, 8, 11 | control rate; an LED; parameters of 1, 2, 4 bits (in a patch they are 7 bits wide, as the frame's; the maximum still holds the value); a parameter changed live |
+| Mix1-1A | 109 / 6 | a type built on a donor's routines (`mixer3_variant`) |
+| TuringMachine, Bits, 8Counter | 109 / 7, 12, 9 | nine outputs, eleven inputs, rows of LEDs (the frame's stub has two outputs and no input: no limit comes from it) |
+| Mux8-1 | 109 / 10 | nine cables into one module: a patch in two packets, **which found the parameter bits missing in the mask** (above) |
+| Osc String | 109 / 15 | an audio-rate module of this repository |
+| StepSeq5 | 116 / 1 | twelve parameters: a **second frame**, `frame16` (type 116, sixteen parameters). Two frames in one build, each with its own variants |
+
+Not aliased: Note Out and CtrlSend. Their own 68k code asks an instance for its type number, so as a variant
+they would need that test to know the internal type too (a line each, not written).
+
+What this is not: a proposal to move these modules. Their numbers are given for ever and patches have them.
+It shows that a variant can be any module this builder makes, so a **new** module needs no number of its
+own: 109 and 116 hold up to 32 variants each (the internal types 128-255 are four frames of 32).
 
