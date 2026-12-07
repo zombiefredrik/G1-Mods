@@ -28,6 +28,18 @@ What they showed about the frames and the builder:
   (`$1C6000`-`$1D1000`, since the moved type table went below the panel functions' variations). The next
   module does not fit an `all`. Where the table goes, or what `all` is, is the next thing to decide.
 
+**`tests/run_all.py` on this branch: 30 of 34 pass, 4 do not**, for two reasons, neither in a module:
+
+- `check_panel.py` and `check_panel_frames.py`: `all+panel` no longer builds. The panel functions' 2,100
+  bytes do not fit the 354 the package has left (above). They pass on `frames-lab`.
+- `check_flipflop.py` and its alias in `check_aliases.py`, the case "RS, Clk unplugged": Q is high 4
+  samples (one control step) before the recorded In turns positive. **This is on `main` too** (fa1d4a8,
+  nothing of ours): the case passes there because the patch's LFO starts high, so In is high at sample 0
+  and nothing is tested. With the LFO's seventh parameter at 0 or 127 it starts low and the case fails the
+  same way; at 100 (In a little under zero at the start) Q is high from the first sample. Here the LFO
+  starts low without touching the patch: this `all` is big enough to be stored from `$15FFE0` on in the
+  rack ROM's image, which is also what the OS's RAM there starts as, and the LFO's start follows it.
+
 Not ported, and why: ChipArp and Source are control-rate (`control_type` does not take a frame yet); Divider
 has 36 parameters; Wave and Speak keep banks in the flash; the Reverb needs 2,754 words of X and Y.
 

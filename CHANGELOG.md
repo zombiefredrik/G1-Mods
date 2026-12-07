@@ -3,6 +3,16 @@
 Everything that changes in G1-Mods, newest first. Every change that goes into the repo gets its
 line here, in the same commit (see `CLAUDE.md`).
 
+## 2026-12-08
+
+- [Tests] zombieFredrik, Claude: **the whole suite on `more-modules`: 30 of 34 pass** (`EVALUATE.md` has the
+  four). Two need `all+panel`, which no longer builds: the package has 354 bytes of RAM left in a build with
+  frames. Two are `check_flipflop.py`'s "RS, Clk unplugged" (and its alias): Q high one control step before
+  the recorded In. Reproduced on `main` fa1d4a8 by starting the patch's LFO low (its seventh parameter at 0
+  or 127): there the case passes only because the LFO starts high. In this branch's `all` the LFO starts
+  low by itself, the packed package being long enough to lie where the rack ROM's image gives the OS's RAM
+  its first contents. Nothing changed for it: the test is main's, and so is the FlipFlop.
+
 ## 2026-12-07
 
 - [Docs] zombieFredrik, Claude: `EVALUATE.md` has a section on the branch `more-modules`: the eight modules, what
