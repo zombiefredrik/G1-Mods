@@ -25,6 +25,43 @@ MODULES_ENTRY = r'\n  <module component-id="m{t}" index="{t}" .*?\n  </module>'
 THEME_ENTRY = r'\n\t<module component-id="m{t}" .*?\n\t</module>'
 
 
+def editor_index(m):
+    """The index NME knows a module by: its type, or for a frame's variant frame * 1000 + subtype, which no
+    patch carries (NME writes the frame's type and puts the subtype in the module's custom value 0)."""
+    return m.variant[0] * 1000 + m.variant[1] if m.variant else m.type
+
+
+def entries(m):
+    """A module's two entries for NME, (modules.xml's, the theme's), each starting with a newline.
+    A frame's variant keeps its own entries as they would be for a module of its own, and gets here what
+    makes it a variant: its index and the frame's type and its subtype (frame="..." subtype="..."), the
+    frame's parameter count (its own parameters first, then unused ones, so a dump of it is the frame's as
+    it stands) and the custom parameter that holds the subtype."""
+    read = lambda f: "\n" + open(os.path.join(m.dir, f), encoding="utf-8").read().rstrip("\n")
+    mods, theme = read("nme-modules.xml"), read("nme-theme.xml")
+    if not m.variant:
+        return mods, theme
+    frame, sub = m.variant
+    index = editor_index(m)
+    mods, n = re.subn(r'<module component-id="m\d+" index="\d+" ',
+                      f'<module component-id="m{index}" index="{index}" frame="{frame}" subtype="{sub}" ', mods, 1)
+    assert n == 1, m.folder
+    theme, n = re.subn(r'<module component-id="m\d+" ', f'<module component-id="m{index}" ', theme, 1)
+    assert n == 1, m.folder
+    own = len(re.findall(r'<parameter [^>]*class="parameter"', mods))
+    frames = patch_rom.registry()["frames"]
+    total = patch_rom.Module(frames[str(frame)]).meta["frame_params"]
+    assert own <= total, f"{m.folder}: {own} parameters in a frame of {total}"
+    last = list(re.finditer(r'\n    <parameter [^>]*class="parameter"[^>]*/>', mods))[-1].end()
+    pads = "".join(f'\n    <parameter component-id="p{k + 1}" index="{k}" name="unused {k + 1}" class="parameter" defaultValue="0" />'
+                   for k in range(own, total))
+    mods = mods[:last] + pads + mods[last:]
+    custom = (f'\n    <!-- custom parameter(s) -->\n    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" '
+              f'defaultValue="{sub}" minValue="{sub}" maxValue="{sub}">\n      <attribute name="custom" type="boolean" value="yes" />\n    </parameter>')
+    at = mods.index("\n    <!-- parameter(s) -->")
+    return mods[:at] + custom + mods[at:], theme
+
+
 def place(text, pattern, donor, new, block):
     """Puts a whole entry right after the donor's, replacing an earlier one of the same type."""
     old = re.search(pattern.format(t=new), text, re.S)
@@ -44,15 +81,15 @@ LAYER_HEAD = ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
 
 def layer(dst):
     """NME's layer files: each module's entries, in the registry's nme order."""
-    mods = [m for m in (patch_rom.Module(f) for f in patch_rom.registry()["nme"]) if not m.variant]
-    entry = lambda m, f: open(os.path.join(m.dir, f), encoding="utf-8").read().rstrip("\n") + "\n"
+    mods = [patch_rom.Module(f) for f in patch_rom.registry()["nme"]]
+    both = [entries(m) for m in mods]
     with open(os.path.join(dst, "mods-modules.xml"), "w", encoding="utf-8") as out:
         out.write(LAYER_HEAD.format(file="modules.xml") + "<ModuleDescriptions>\n<body>\n"
-                  + "".join(entry(m, "nme-modules.xml") for m in mods) + "</body>\n</ModuleDescriptions>\n")
+                  + "".join(e[0].lstrip("\n") + "\n" for e in both) + "</body>\n</ModuleDescriptions>\n")
     with open(os.path.join(dst, "mods-theme.xml"), "w", encoding="utf-8") as out:
         out.write(LAYER_HEAD.format(file="classic-theme.xml") + "<modules>\n"
-                  + "".join(entry(m, "nme-theme.xml") for m in mods) + "</modules>\n")
-    print(f"written {dst}: mods-modules.xml, mods-theme.xml, types {[m.type for m in mods]}")
+                  + "".join(e[1].lstrip("\n") + "\n" for e in both) + "</modules>\n")
+    print(f"written {dst}: mods-modules.xml, mods-theme.xml, modules {[editor_index(m) for m in mods]}")
 
 
 def main():
@@ -66,12 +103,12 @@ def main():
     theme = open(os.path.join(src, "classic-theme.xml"), encoding="utf-8").read()
     added = []
     for m in patch_rom.modules("nme"):
-        if m.variant:       # a frame's variant: NME gets the frame (its variants as modules of their own: to do in NME)
-            continue
-        entry = lambda f: "\n" + open(os.path.join(m.dir, f), encoding="utf-8").read().rstrip("\n")
-        mods = place(mods, MODULES_ENTRY, m.meta["nme_after"], m.type, entry("nme-modules.xml"))
-        theme = place(theme, THEME_ENTRY, m.meta["nme_after"], m.type, entry("nme-theme.xml"))
-        added.append(m.type)
+        # a variant goes right after its frame, under the index NME knows it by
+        after = m.variant[0] if m.variant else m.meta["nme_after"]
+        e_mods, e_theme = entries(m)
+        mods = place(mods, MODULES_ENTRY, after, editor_index(m), e_mods)
+        theme = place(theme, THEME_ENTRY, after, editor_index(m), e_theme)
+        added.append(editor_index(m))
     open(os.path.join(dst, "modules.xml"), "w", encoding="utf-8").write(mods)
     open(os.path.join(dst, "classic-theme.xml"), "w", encoding="utf-8").write(theme)
     print(f"written {dst}: types {added}")

@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **a frame's variants reach NME as modules of their own**
+  (`make_nme_data.py`, `entries`): each variant's entries get the index NME knows it by (frame * 1000 +
+  subtype), `frame="..."` and `subtype="..."`, the frame's parameter count (its own first, then "unused
+  n") and the custom parameter that holds the subtype; the frame says `role="frame"`, so NME does not
+  offer it. NME's side is a branch of its own (Animatek-NME, "Escape frames: a frame's variants as
+  modules of their own"). Checked: the layer files written into that NME tree, its tests pass with them;
+  `g1patchtest` linked against it reads `frame8/both.pch` as two variants, sends it and it plays, and a
+  variant added live by its index puts TZFM's code in the DSP (the NewModule packet carries the subtype
+  among its custom values: no `$42` needed); `check_frame8.py` still passes with the older NME tree.
+
 - [Tools] zombieFredrik, Claude: **room for 73 KB of modules: the flash's sector 6** (NOTES.md, "Room: the
   flash's sector 6"). The update utility takes a destination in RAM as well as in the flash, and the number
   of sectors it erases is one instruction in its RAM copy (`moveq #6,d3`): two bytes sent before the image

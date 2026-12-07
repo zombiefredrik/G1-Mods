@@ -1315,8 +1315,14 @@ check passes on a build with the table moved. In the first build this was tried 
 the DSPs' program memory word for word against the same modules as plain types, four voices, a
 parameter changed live.
 
-**Not done**: NME (each variant a module of its own in the module bar, written as the frame's type and
-its subtype, `$42` sent right after `$30`); morphs and knobs on a variant; the panel's Edit mode; the
+**NME** (a branch of Animatek-NME, not merged): each variant is a module of its own there, under an index
+no patch carries (frame * 1000 + subtype), and goes to the synth and into a `.pch` as the frame's type with
+the subtype in its custom value 0; reading, NME parses once to learn the subtypes and once more with the
+variants in place. Adding one live needs no `$42`: NME's NewModule packet carries the module's custom
+values, and its section 91 goes through the same hook. `make_nme_data.py` writes the variants' entries.
+
+**Not done**: NME's window itself (the code and its tests, not the app on screen); morphs and knobs on a
+variant; the panel's Edit mode; the
 Micro (none of these addresses are looked up in its OS); a real G1. And the room: with the frame and
 two variants the package is 7,990 bytes packed, 118 short of the update's 8,108.
 
