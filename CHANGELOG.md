@@ -5,6 +5,19 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **Rings, frame8's variant 23** (`modules/rings/`): a modal resonator of
+  16 partials (two poles each) from NM 3.03 Dirty, in the manner of Mutable Instruments' Rings: an exciter
+  at In, the pitch from Master, Structure from a string to a bell, Brightness, Damping, Position, and CVs
+  for three of them. One partial's coefficients are worked out every fourth sample; the 16 resonators run
+  every sample. The first version read the coefficients from X and the state from Y in one instruction;
+  here each partial is five words in a row (c, y1, r^2, y2, g) that r2 walks, the resonators written out:
+  389 words of code, 128 of X. Checked in G1-Emu: `modules/rings/check_rings.py`, driven by a quiet saw an
+  octave under the note (`drive.pch`), so that every second harmonic is on a partial: the partials stand
+  32 to 44 dB above the harmonics between them; Pitch, Structure, Damping, Position, Level. Against the
+  first version in its own build with the same drive, four settings: the same peaks and RMS, the
+  harmonics within 50 dB of the strongest within 0.06 dB (0.8 dB where the output clips). Open, and the
+  same in the first version: Brightness 0 leaves the upper partials 11 dB down where their gain's law
+  says silent (not the CV: the same with it ignored).
 - [Modules] zombieFredrik, Claude: **Chip, frame8's variant 22** (`modules/chip/`): a chip tune oscillator
   in eight modes, from NM 3.03 Dirty: the NES's and Game Boy's pulse at four duties, 4-bit waves (eight in
   X), the 15-bit shift register's noise with its short mode, the stepped triangle; the SID's pulse, its

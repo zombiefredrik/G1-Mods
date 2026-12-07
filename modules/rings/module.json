@@ -1,0 +1,31 @@
+{
+  "frame": "frame8",
+  "sub": 23,
+  "name": "Rings",
+  "fullname": "Modal resonator",
+  "summary": "Sixteen tuned resonators that ring when struck: a string, a bar or a bell out of whatever goes into In. Pitch, Structure, Brightness, Damping, Position, Level, with CVs for three of them.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_rings.py"
+  ],
+  "about": [
+    "A resonator, not an oscillator: it makes no sound until something excites it. A click or a short burst of noise into In and it rings at its pitch, like a plucked string; a longer or louder sound and it is bowed or blown.",
+    "Structure moves the sixteen partials from a string's (all in tune) to a bell's (stretched apart). Brightness is how many of them sound, Damping how long they ring (the high ones always die first), Position where the string is struck, which takes every second, third or fourth partial out as it moves.",
+    "In the manner of Mutable Instruments' Rings, not from its code.",
+    "The pitch comes from Master (a MasterOsc; with nothing plugged in it is at E4, 329.6 Hz, whatever the note) times Pitch."
+  ],
+  "usage": [
+    "A Noise through a short envelope into In, a MasterOsc into Master: a plucked string that follows the keyboard.",
+    "Structure up and Damping high: bells and gongs.",
+    "Any audio into In with Damping low: a resonant body, a comb at the pitch."
+  ],
+  "notes": "From NM 3.03 Dirty's Rings (type 116 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions. The first kept the resonators' coefficients in X and their state in Y and read both at once; here each partial is five words in a row that r2 walks. 389 words of code (the 16 resonators written out), 128 of X.",
+  "patch_notes": {
+    "rings.pch": "A Noise through an envelope that a Keyboard's gate opens into In, a MasterOsc into Master, Out to both outputs."
+  }
+}
