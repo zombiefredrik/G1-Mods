@@ -92,7 +92,7 @@ def main():
         record(rom, xml, base.replace(BASE, "2 109 8 60 0 0 127 96 0 0 0 "), tmp, "--note", "-1", "--seconds", "0.3", env={"G1_DUMP": dump})
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import dspasm
-        lib = dspasm.assemble(os.path.join(ROOT, "lib", "fold.asm"))[0]
+        lib = dspasm.assemble(os.path.join(ROOT, "lib", "foldcore.asm"))[0]
         mem = [[int(x, 16) for x in re.findall(r"\b[0-9a-f]{6}\b", open(os.path.join(dump, f"dsp{k}_p.hex")).read())] for k in range(4)]
         # (and nothing else up there: the library is in a DSP once, not once a module that names it)
         there = [m[0x1000 - len(lib):] == list(lib) and all(w == 0x00000C for w in m[0xF00:0x1000 - len(lib)]) for m in mem]

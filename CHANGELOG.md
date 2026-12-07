@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Fix] zombieFredrik, Claude: **the folders' library is `lib/foldcore.asm`** (it was `lib/fold.asm`): the
+  assembler keeps a source's words in `out/` by the file's name, and the Fold module's source is `fold.asm`
+  too, so the two shared one file and whichever was built last sent the other back to the disassembler,
+  which a clone without G1-Emu built (and the web builder) does not have. Found by building in a fresh
+  clone next to G1-Emu's current `main`. Checked: the `all` build there, with no `dspdis`.
 - [Tools] zombieFredrik, Claude: **the 68k assembler for anyone**: `tools/m68k-cross/Dockerfile` builds the
   image `tools/m68kasm.sh` runs (`docker build -t digitakt-cross tools/m68k-cross`: Debian's
   `binutils-m68k-linux-gnu`, amd64), for those without Digitakt-Mods' image; and `m68kasm.sh` no longer

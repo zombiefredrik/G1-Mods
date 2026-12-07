@@ -11,7 +11,7 @@
 ;   (an oscillator's level reaches 3 at t = 0.81).
 ; A rising edge at Strike sets the envelope to 1, and it falls by Decay's gain every sample: a
 ; struck note opens all the way and comes down through the folds and the VCA into silence.
-; The fold, the rounding and the DC blocker are the library's (lib/fold.asm, fold_core), shared
+; The fold, the rounding and the DC blocker are the library's (lib/foldcore.asm, fold_core), shared
 ; with Fold.
 ; X data (17 words): [0] Fold, [1] Symm, [2] CV amt, [3] Out, [4] Decay's gain a sample (written
 ; by their routines), [5-9] the library's five words: 1 ($7FFFFF), 1/3, the DC blocker's factor,

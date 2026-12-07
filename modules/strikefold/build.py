@@ -5,7 +5,7 @@ import os
 from g1rom import Param, audio_type
 
 ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "strikefold.asm")
-LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "fold.asm")   # shared with Fold
+LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "foldcore.asm")   # shared with Fold
 
 
 def build(b, new_type):

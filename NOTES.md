@@ -1406,7 +1406,7 @@ common is paid for every time. A **library** is code they call instead. Tried in
 - One file, one library: `Build.library` knows it by its real path, however a module spells its way
   there (two spellings made two copies, 60 words, until a check counted what was up there).
 
-`lib/fold.asm`, `fold_core` (30 words): the fold, the rounded tips and the DC blocker. **Fold** calls it
+`lib/foldcore.asm`, `fold_core` (30 words): the fold, the rounded tips and the DC blocker. **Fold** calls it
 and is 35 words where it was 61; **StrikeFold** (frame8's variant 3: a VCA below the folds, a saturating
 top, a Strike input, after the DPO's Fold) calls it and is 79. In a DSP once: 30 words, whatever the
 number of instances and voices.

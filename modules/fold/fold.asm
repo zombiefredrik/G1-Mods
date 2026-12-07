@@ -6,7 +6,7 @@
 ; folded once into -1..1 (tri(y) = 2 |((y + 1) / 2) mod 2| - 1, the wrap done by taking the
 ; accumulator's low 24 bits), its tips rounded (1.5 y - 0.5 y^3), and a one-pole DC blocker
 ; (about 30 Hz) takes out what Symm adds.
-; The fold, the rounding and the DC blocker are the library's (lib/fold.asm, fold_core), shared
+; The fold, the rounding and the DC blocker are the library's (lib/foldcore.asm, fold_core), shared
 ; with StrikeFold.
 ; X data (10 words): [0] Fold, [1] Symm, [2] CV amt, [3] Out (fractions, written by their
 ; routines), [4-8] the library's five words: 1 ($7FFFFF), 1/3, the DC blocker's factor, its
