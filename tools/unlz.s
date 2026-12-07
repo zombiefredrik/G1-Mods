@@ -1,42 +1,56 @@
 | unlz: unpacks the package at boot (tools/lz.py packs it). Called by the bootstrap with
 |   a0 = the packed bytes (in the flash), a1 = where they go (RUN), a2 = a1 + unpacked length.
-| Format: a flags byte, then eight items, its bits low first: 1 = a literal byte; 0 = a match of
-| two bytes, big endian, (distance - 1) << 4 | (length - 3): copy `length` bytes from `distance`
-| bytes back in what is already unpacked (3-18 bytes, 1-4096 back; they may overlap).
+| Format (tools/lz.py): bytes with the control bits among them; a control byte is taken where the
+| first of its bits is needed and gives them high first. Bit 0: a literal, the next byte. Bit 1: a
+| match: G(high), the byte low, G(length - 1); distance - 1 = (high - 1) << 8 | low; copy `length`
+| bytes (2 and up) from `distance` bytes back in what is already unpacked (they may overlap).
+| G(n): n's bits below its top one, each after a 1 bit, then a 0 bit.
+| d1 holds the control bits left, above a 1 that marks their end: it is empty when a shift leaves 0.
 | Position independent; d0-d1/a0-a1 are the caller's to lose, the rest is kept.
-| Assembled with tools/m68kasm.sh into tools/unlz.m68k, which g1rom.py puts into the bootstrap.
+| tools/unlz.m68k is this, assembled by hand on 2026-12-07 and checked by disassembly (objdump);
+| not yet through tools/m68kasm.sh, which should give the same 74 bytes.
 
 unlz:
-        movem.l %d2-%d3/%a3,-(%sp)
-flags:
+        movem.l %d2/%a3,-(%sp)
+        moveq   #-128,%d1               | no control bits yet
+loop:
         cmpa.l  %a2,%a1
         bcc.s   done
-        move.b  (%a0)+,%d1
-        moveq   #7,%d2
-item:
-        cmpa.l  %a2,%a1
-        bcc.s   done
-        lsr.b   #1,%d1
-        bcc.s   match
-        move.b  (%a0)+,(%a1)+
-        dbra    %d2,item
-        bra.s   flags
+        bsr.s   getbit
+        bcs.s   match
+        move.b  (%a0)+,(%a1)+           | a literal
+        bra.s   loop
 match:
-        move.b  (%a0)+,%d0
-        lsl.w   #8,%d0
-        move.b  (%a0)+,%d0
-        moveq   #15,%d3
-        and.w   %d0,%d3
-        lsr.w   #4,%d0
+        bsr.s   gamma                   | high
+        move.w  %d0,%d2
+        subq.w  #1,%d2
+        lsl.w   #8,%d2
+        move.b  (%a0)+,%d2              | d2 = distance - 1
+        bsr.s   gamma                   | d0 = length - 1
         movea.l %a1,%a3
-        suba.w  %d0,%a3
+        suba.w  %d2,%a3
         subq.l  #1,%a3
-        addq.w  #2,%d3
 copy:
         move.b  (%a3)+,(%a1)+
-        dbra    %d3,copy
-        dbra    %d2,item
-        bra.s   flags
+        dbra    %d0,copy
+        bra.s   loop
 done:
-        movem.l (%sp)+,%d2-%d3/%a3
+        movem.l (%sp)+,%d2/%a3
+        rts
+gamma:                                  | d0 = G
+        moveq   #1,%d0
+more:
+        bsr.s   getbit
+        bcc.s   gdone
+        bsr.s   getbit
+        addx.w  %d0,%d0
+        bra.s   more
+gdone:
+        rts
+getbit:                                 | the carry (and X) = the next control bit
+        add.b   %d1,%d1
+        bne.s   got
+        move.b  (%a0)+,%d1              | the next control byte
+        addx.b  %d1,%d1                 | its top bit out, the mark in below
+got:
         rts

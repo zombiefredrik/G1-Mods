@@ -1456,3 +1456,42 @@ What this is not: a proposal to move these modules. Their numbers are given for 
 It shows that a variant can be any module this builder makes, so a **new** module needs no number of its
 own: 109 and 116 hold up to 32 variants each (the internal types 128-255 are four frames of 32).
 
+## The package's packing, again (2026-12-07, zombieFredrik)
+
+With two frames, four variants of ours, a library and twelve aliases on top of the fourteen modules the
+package was 27,384 bytes, 10,311 packed: past the update's room (8,046 packed on the 3.03b), so in sector 6.
+Where the bytes were, by what leaving each part out saved: the modules' DSP code, X data, descriptors and
+tables 4,382; the registration code 1,592; the parameter routines 889; Note Out's and CtrlSend's own 68k
+532; the aliases 242. The same bytes through zlib were 8,000: **the packer was the first thing to change,
+not the modules.** A DSP library is no answer here: it saves a DSP's program words, and in the package only
+what two modules have in common (Fold and StrikeFold: 30 words, 120 bytes).
+
+- **`tools/lz.py`, a second format** (`tools/unlz.s`, 74 bytes where it was 66). The first one's matches
+  were 3-18 bytes from at most 4,096 back, two bytes each, found greedily; the package is 25 KB of modules
+  that are alike and further apart than that. Now: control bits among the bytes (a control byte taken where
+  its first bit is needed), a literal `0` + byte, a match `1` + G(high) + low byte + G(length - 1) with
+  G an interleaved Elias gamma code, so a two-byte match 256 back is 11 bits and the whole package is in
+  reach; and the parse is the cheapest for those costs, worked back from the end. A package is packed once
+  (kept in `out/` by its hash; 2 s). `unlz.m68k` was assembled by hand and checked by disassembly:
+  `m68kasm.sh` should give the same 74 bytes from `unlz.s`.
+- **The registration as a table** (`Build._types`): a type's own code was 26 bytes and 10 a field, a third
+  of it addresses, which do not pack. Now one routine (84 bytes) and a record a type: the type, its donor,
+  a word saying which of the entry's twelve longs are its own, and those longs.
+
+On the 3.03b, the `all` build:
+
+| | with the aliases | without them |
+|---|---|---|
+| as it was | 10,311, sector 6 | 9,216, sector 6 (before frame16) |
+| the new packing | 8,303, sector 6 | **7,697, fits** |
+| and the registration table | **7,556, fits** | **7,144, fits** |
+
+Checked: `tests/run_all.py` on the build with both (24 tests, the twelve aliases with them; the Micro's
+skipped). And with the RAM full of noise before the boot, as a real G1's is (a bench option we added
+locally, `G1_RAMNOISE=seed`, to offer to G1-Emu: it is what "The first real G1" asked for): Clavia's OS
+and this build boot and play at four seeds; our frames and library alone give the same samples' levels and
+pitches at every seed (`both.pch`). The tables the frames' `scan` walks are the OS's own: with noise in
+RAM every one of their 127 pointers is in RAM and even, the unused ones at one record whose type the OS
+has set to 0, so `scan` reads no pointer the OS's own loop does not.
+Left: the parameter routines as a table too (889 bytes of the packed package are theirs).
+

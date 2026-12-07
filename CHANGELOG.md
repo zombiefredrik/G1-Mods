@@ -5,6 +5,13 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **a second packing for the package** (`tools/lz.py`, `tools/unlz.s`, 74
+  bytes): matches from anywhere in the package and of any length, with gamma codes, and the cheapest parse
+  instead of a greedy one. The `all` build on the 3.03b: 10,311 bytes packed to 8,303; without the twelve
+  aliases 7,697, which **fits a plain update again** (8,046), no sector 6. `unlz.m68k` assembled by hand and
+  checked by disassembly, not yet through `m68kasm.sh`. Checked in G1-Emu: the package unpacks at boot and
+  `tests/run_all.py` passes; with noise in the RAM before the boot too (a local bench option,
+  `G1_RAMNOISE`), four seeds.
 - [Fix] zombieFredrik, Claude: **a variant in a patch of several packets lost every module's parameters**: the
   frames' relink set `$00F1` in the OS's change mask (compile, cables), and a patch whose parameter dump came
   in an earlier packet than its custom values was compiled again without its parameters written again
