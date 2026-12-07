@@ -1,0 +1,28 @@
+{
+  "type": 116,
+  "name": "TZFM",
+  "fullname": "Through-zero FM oscillator",
+  "summary": "A sine with linear FM that goes through zero, a slave oscillator: Pitch, Fine, Index, a CV for the index, Feedback.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 115,
+  "micro": false,
+  "tests": [
+    "check_tzfm.py"
+  ],
+  "about": [
+    "A sine oscillator made to be modulated. Its FM is linear and goes through zero: with enough index the frequency turns negative and the phase runs backwards, which keeps the pitch where an FM slave's drifts. The G1's own FM slave is linear without through-zero and without feedback.",
+    "It is a slave oscillator: Master takes a MasterOsc (or the note, with nothing plugged in) and Pitch and Fine set its ratio to it. Feedback sends its own output back into its phase, a sine on its way to a saw."
+  ],
+  "usage": [
+    "Plug a MasterOsc into Master and another oscillator into FM, and raise Index.",
+    "Set Pitch to a ratio of the modulator's (+12, +19, +24) for harmonic sounds, in between for bells.",
+    "Send an envelope to CV and turn CV amt up: the brightness follows it."
+  ],
+  "notes": "Written first for another build of the G1 (NM 3.03 Dirty) and written again here in G1-Mods' own way: 64 words of code. Its knob laws are 68k routines, so the DSP only multiplies. Not on the Micro: the master input's connection routine has not been looked up in its OS.",
+  "patch_notes": {
+    "tzfm.pch": "A MasterOsc into Master, an OscA into FM, Out to both outputs."
+  }
+}

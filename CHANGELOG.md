@@ -5,6 +5,22 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **TZFM, a through-zero FM oscillator, type 116** (`modules/tzfm/`): a sine
+  that is a slave oscillator (Master, with Pitch and Fine as a ratio to it), linear FM through zero with
+  Index and a CV for it, and Feedback. The first module with a **master input**: `connection_routine` and
+  `audio_type` take `masters=`, the inputs connected with the OS's `$124228` ($124248 in the 3.03b, the
+  same code) as the OscSlv's are, so the word reads the master's increment, or the note's with nothing
+  plugged in. Not looked up in the Micro's OS: `"micro": false`. Its **knob laws are 68k transforms**
+  (Pitch: 2^((v - 64) / 12) as 8.16 by a 12-entry table and a shift; Fine: 2^((v - 64) / 1200) / 2 by a
+  quadratic), so the DSP only multiplies: 64 words, where the first version in its own build had 101. With
+  it the package is 19,944 bytes, 7,504 packed: it fits an OS update, with 604 bytes left. Checked in
+  G1-Emu: `modules/tzfm/check_tzfm.py` (the master's note within 0.1 cent, an octave up and down and a
+  fifth, Fine +-26 cents within 0.03, a sine 63 dB clean, Feedback's second harmonic, FM spreading the
+  spectrum, an oscillator's level), on the factory OS; it plays the same on the 3.03b build (-54.1 dBFS,
+  262 Hz with `tzfm.pch`); against the first version in its own build: the same peaks, the spectrum
+  within 0.01 dB at five settings and Feedback alone within 0.001 dB. The other checks run again: Fold,
+  Osc String, `tests/check_insert.py` pass. Not on a real G1.
+
 - [Modules] zombieFredrik, Claude: **Fold, a wavefolder, type 119** (`modules/fold/`): Serge-style, In and a CV
   for the fold, Fold, Symm, CV amt and Out; the input driven up to 16 times, folded back into -1..1, the
   tips rounded, a DC blocker after it. The second audio-rate module, and the first from outside: written

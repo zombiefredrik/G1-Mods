@@ -103,8 +103,11 @@ MICRO_ADDR = {
 # same code there; so are the type table ($1C3B20, 31 of 31 uses), the slots ($1AB9A8, 94 of 94) and the MIDI
 # OUT queue ($15E2F2, 4 of 4), with the same offsets inside them (NOTES.md, "The 3.03b update as the base").
 RACK303B_SHIFT = 0x20
-RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE,
+RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228,
                                    0x100EE0, 0x10219E}   # the panel functions' hook (system/panel)
+# $124228: a master input's connection (a slave oscillator's: the master's increment, or the note's when
+# nothing is plugged in), next to $124202; same code $20 up in the 3.03b. Not looked up in the Micro's OS
+# yet, so a module with a master input says "micro": false.
 # The OS addresses inside the assembled routines (noteout_poll.m68k, ctrlsend_poll.m68k): OS_FIRST, READ_X,
 # the MIDI OUT queue, and the slots' module pointers (SLOTS + COMMON, one immediate).
 RACK303B_CODE_CONSTANTS = (0x1156BE, 0x10C32E, 0x15E2D2, 0x1AB988 + 0x467A,
@@ -480,22 +483,32 @@ def bits_routine(x_word, mask):
                 "4e75")               # rts
 
 
-def connection_routine(inputs, outputs, part=1, led=None, meter=None):
+def connection_routine(inputs, outputs, part=1, led=None, meter=None, masters=()):
     """A type's +$0C: patches each input's address into its code words ({input: [words]}) with
     $124202, and every output's ([(output, word)]) with $1243DA, like Clavia's (CompareAB's,
-    ClkDivFix's). part: 0 audio, 1 control. Branches are word-sized, resolved here."""
+    ClkDivFix's). part: 0 audio, 1 control. Branches are word-sized, resolved here.
+    masters: the inputs that are a slave oscillator's master input, connected with $124228
+    ($FF, 0, the connection, a3, the word) as the OscSlv's are: unplugged, the word reads the
+    note's own increment."""
     head = m68k("48e7 0030",      # movem.l a2-a3,-(sp)
                 "246f 000c",      # movea.l (12,sp),a2   the connection
                 "266f 0010",      # movea.l (16,sp),a3
                 "7000",           # moveq #0,d0
                 "102a 0005")      # move.b (5,a2),d0     which input, or -1: the outputs
     end = m68k("4cdf 0c00", "4e75")  # movem.l (sp)+,a2-a3 / rts
-    cases = [(i, b"".join(m68k("3f3c", f"{w:04x}",       # move.w #word,-(sp)
-                               "2f0b 2f0a",              # move.l a3,-(sp) / move.l a2,-(sp)
-                               "3f3c", f"{part:04x}",    # move.w #part,-(sp)
-                               "4eb9 00124202",          # jsr $124202
-                               "4fef 000c") for w in ws))  # lea (12,sp),sp
-             for i, ws in sorted(inputs.items())]
+    def one(i, w):
+        if i in masters:
+            return m68k("3f3c", f"{w:04x}",      # move.w #word,-(sp)
+                        "2f0b 2f0a",             # move.l a3,-(sp) / move.l a2,-(sp)
+                        "4267 3f3c 00ff",        # clr.w -(sp) / move.w #$FF,-(sp)
+                        "4eb9 00124228",         # jsr $124228
+                        "4fef 000e")             # lea (14,sp),sp
+        return m68k("3f3c", f"{w:04x}",          # move.w #word,-(sp)
+                    "2f0b 2f0a",                 # move.l a3,-(sp) / move.l a2,-(sp)
+                    "3f3c", f"{part:04x}",       # move.w #part,-(sp)
+                    "4eb9 00124202",             # jsr $124202
+                    "4fef 000c")                 # lea (12,sp),sp
+    cases = [(i, b"".join(one(i, w) for w in ws)) for i, ws in sorted(inputs.items())]
     outs = b"".join(m68k("3f3c", f"{w:04x}", "3f3c", f"{o:04x}",  # word, output
                          "2f0a", "3f3c", f"{part:04x}",           # a2, part
                          "4eb9 001243da", "4fef 000a") for o, w in outputs)
@@ -702,12 +715,13 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     b.add_type(new_type, 69, fields)
 
 
-def audio_type(b, new_type, asm, x_init, params=(), x_words=None):
+def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=()):
     """An audio-rate type, as control_type is a control-rate one: its DSP code runs every sample
     (the type's audio part; no control part). The descriptor is the Mixer (3)'s (audio only) with
     our counts; the parameters go to the audio X words (write_audio_x_routine). x_words, when
     larger than x_init, reserves more X (a buffer the code clears itself): the loader copies that
-    many words from the X data, so past x_init it copies whatever follows, never used."""
+    many words from the X data, so past x_init it copies whatever follows, never used.
+    masters: the inputs that are master inputs (connection_routine)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import dspasm
     path = asm if os.path.isabs(asm) else os.path.join(
@@ -727,7 +741,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None):
                 for p in params])
         fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params]))
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],
-                                            part=0))
+                                            part=0, masters=masters))
     x_at = b.put(words(*x_init))
     p_at = b.put(words(*code))
     desc = bytearray(b.rom_bytes(osa(0x149382), 0x30))         # the Mixer (3)'s: audio only
