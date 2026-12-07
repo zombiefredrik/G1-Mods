@@ -1,0 +1,31 @@
+{
+  "frame": "frame8",
+  "sub": 22,
+  "name": "Chip",
+  "fullname": "Chip tune oscillator",
+  "summary": "The NES's, the Game Boy's and the SID's waves in one oscillator: duty pulses, 4-bit wavetables, shift-register noise, the stepped triangle, PWM and the SID's hollow combined waves. A slave oscillator.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_chip.py"
+  ],
+  "about": [
+    "Eight ways the old sound chips made a wave. Mode 0: the NES's and Game Boy's pulse at four duties. 1: the Game Boy's wave channel, 32 steps of 4 bits, eight waves to choose from. 2: the NES's noise, a shift register clocked by the pitch, with its short metallic mode in the upper half of Shape. 3: the NES's stepped triangle. 4: the SID's pulse with a continuous width. 5 and 6: the SID's pulse combined with its saw and with its triangle. 7: the SID's noise.",
+    "Nothing is band-limited: the steps and the aliasing are the sound.",
+    "The combined waveforms are a guess at the mechanism (the wave ANDed with itself shifted a bit), not measurements of a real SID.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are) and Pitch and Fine set its ratio to it."
+  ],
+  "usage": [
+    "Mode 0, an LFO or an envelope into Shape's CV: the duty jumps between the four, the NES's arpeggio shimmer.",
+    "Mode 4 with a slow LFO into Shape's CV: the SID's PWM pad.",
+    "Mode 2 with a short envelope on a VCA: hi-hats (Shape low) and metallic hits (Shape 64 and up)."
+  ],
+  "notes": "From NM 3.03 Dirty's Chip (type 93 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 212 words of code, 100 of X with its eight waves.",
+  "patch_notes": {
+    "chip.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}

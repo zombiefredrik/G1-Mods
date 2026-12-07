@@ -65,6 +65,7 @@ connects to a 3.09.
 | 109 / 19 | Acid | The TB-303's filter after Open303: a four-stage ladder with the 303's resonance; Cutoff, Reso, KBT, Drive. |
 | 109 / 20 | CZ | Casio's phase distortion after the uPD933: seven waves, two taking turns, six windows, DCW; a slave oscillator. |
 | 109 / 21 | Triple | Three oscillators of one shape (saw, square, triangle, sine), two of them at an interval each, after Braids' TRIPLE models; a slave oscillator. |
+| 109 / 22 | Chip | A chip tune oscillator in eight modes: the NES's and Game Boy's pulse, wave, noise and triangle, the SID's PWM, combined waves and noise; a slave oscillator. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the

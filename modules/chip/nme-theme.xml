@@ -1,0 +1,35 @@
+	<module component-id="m110" width="255" height="62">
+		<name>Chip</name>
+		<connector x="2" y="46" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="44" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="shape cv" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+		<knob x="34" y="20" size="21">
+			<parameter component-id="p1" alt="pitch" />
+		</knob>
+		<label x="32" y="6">Pitch</label>
+		<knob x="78" y="20" size="21">
+			<parameter component-id="p2" alt="fine" />
+		</knob>
+		<label x="76" y="6">Fine</label>
+		<knob x="122" y="20" size="21">
+			<parameter component-id="p3" alt="mode" />
+		</knob>
+		<label x="120" y="6">Mode</label>
+		<knob x="166" y="20" size="21">
+			<parameter component-id="p4" alt="shape" />
+		</knob>
+		<label x="164" y="6">Shape</label>
+		<knob x="210" y="20" size="21">
+			<parameter component-id="p5" alt="level" />
+		</knob>
+		<label x="208" y="6">Level</label>
+		<label x="17" y="48">Mst</label>
+		<label x="59" y="48">Shp</label>
+		<label x="130" y="48">chip tune</label>
+	</module>

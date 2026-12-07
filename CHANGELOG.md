@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **Chip, frame8's variant 22** (`modules/chip/`): a chip tune oscillator
+  in eight modes, from NM 3.03 Dirty: the NES's and Game Boy's pulse at four duties, 4-bit waves (eight in
+  X), the 15-bit shift register's noise with its short mode, the stepped triangle; the SID's pulse, its
+  two combined waves (a guess at the mechanism, said so) and its 23-bit noise. 212 words of code, 100 of
+  X. Checked in G1-Emu: `modules/chip/check_chip.py` (the duties to the per cent, the SID pulse's width,
+  16 levels and 30 changes a period for the triangle, the short noise repeating every 93 steps, 256
+  levels of SID noise; pitch, Fine, Level); against the first version in its own build, every mode at two
+  shapes: the same peaks and the same RMS.
 - [Modules] zombieFredrik, Claude: **Triple, frame8's variant 21** (`modules/triple/`): three oscillators of
   one shape, the second and third at an interval each from Braids' table of 65 (Mutable Instruments, MIT),
   from NM 3.03 Dirty. The pitches add as octaves, so the DSP works each increment out (a shift and a cubic
