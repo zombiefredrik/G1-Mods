@@ -15,15 +15,15 @@
   ],
   "about": [
     "Music from one line of arithmetic: a counter t runs, a formula of t gives a number, and its low eight bits are the sample. Sixteen formulas, the classics among them (the Sierpinski harmony, the \"42 melody\", the crowd), each with a constant A and a shift B to turn.",
-    "Master is the metronome: t advances at the master's pitch times 2^Rate, so a MasterOsc transposes the whole piece with the keyboard. With nothing plugged in it runs at E4's 330 Hz times 2^Rate, whatever the note (42 kHz with Rate at its top). Bytebeat's own 8 kHz is C4 on a MasterOsc with Rate at its sixth step (80-95).",
+    "Master is the metronome: t advances at the master's pitch times 2^Rate, so a MasterOsc transposes the whole piece with the keyboard. With nothing plugged in it runs at E4's 330 Hz times 2^Rate, whatever the note (42 kHz at Rate 7). Bytebeat's own 8 kHz is C4 on a MasterOsc at Rate 5.",
     "The formulas are from viznut's 2011 collection and those that followed."
   ],
   "usage": [
-    "Out to the outputs, Formula on its second step, A at 42, B two thirds up: the \"42 melody\".",
+    "Out to the outputs, Formula 1, A 42, B 10: the \"42 melody\".",
     "An LFO or a sequencer into CV moves A: the piece changes key or pattern in time.",
     "A clock into Reset starts the piece again on each beat: short loops out of long formulas."
   ],
-  "notes": "From NM 3.03 Dirty's Byte (type 121 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 294 words of code. The knobs are 7 bits wide as every parameter of a frame: Formula and B step every 8, Rate every 16.",
+  "notes": "From NM 3.03 Dirty's Byte (type 121 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 294 words of code.",
   "patch_notes": {
     "byte.pch": "A MasterOsc into Master, Out to both outputs: the 42 melody, its tempo the note's pitch times 16."
   }

@@ -35,5 +35,5 @@ def build(b, new_type):
                 0, 0, 0, 0, 0, 0, 0, 0, 0x060000, 0x032000, 0x7FFFFF, 0x600000, 27),
                [Param("Pitch", 127, 0, ratio), Param("Fine", 127, 1, cents), Param("Detune", 127, 2, frac),
                 Param("HP", 127, 3, frac), Param("Drive", 127, 4, frac), Param("Level", 127, 5, frac),
-                Param("Clean", 127, 6, frac)],
+                Param("Clean", 1, 6, frac)],
                masters=(0,))

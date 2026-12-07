@@ -1,0 +1,43 @@
+	<module component-id="m112" width="255" height="62">
+		<name>CZ</name>
+		<connector x="2" y="46" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="44" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="dcw cv" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+		<knob x="14" y="20" size="21">
+			<parameter component-id="p1" alt="pitch" />
+		</knob>
+		<label x="12" y="6">Pitch</label>
+		<knob x="49" y="20" size="21">
+			<parameter component-id="p2" alt="fine" />
+		</knob>
+		<label x="47" y="6">Fine</label>
+		<knob x="84" y="20" size="21">
+			<parameter component-id="p3" alt="wave a" />
+		</knob>
+		<label x="82" y="6">WaveA</label>
+		<knob x="119" y="20" size="21">
+			<parameter component-id="p4" alt="wave b" />
+		</knob>
+		<label x="117" y="6">WaveB</label>
+		<knob x="154" y="20" size="21">
+			<parameter component-id="p5" alt="window" />
+		</knob>
+		<label x="152" y="6">Wind</label>
+		<knob x="189" y="20" size="21">
+			<parameter component-id="p6" alt="dcw" />
+		</knob>
+		<label x="187" y="6">DCW</label>
+		<knob x="224" y="20" size="21">
+			<parameter component-id="p7" alt="level" />
+		</knob>
+		<label x="222" y="6">Level</label>
+		<label x="17" y="48">Mst</label>
+		<label x="59" y="48">DCW</label>
+		<label x="120" y="48">phase distortion</label>
+	</module>

@@ -1,0 +1,31 @@
+{
+  "frame": "frame8",
+  "sub": 20,
+  "name": "CZ",
+  "fullname": "Phase distortion oscillator",
+  "summary": "Casio's phase distortion: a sine read through a bent phase. Seven waves, two of them taking turns, six windows, and DCW as the brightness. A slave oscillator.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_cz.py"
+  ],
+  "about": [
+    "The oscillator of the CZ-101 and its family: one cosine, read faster in one part of the period and slower in the rest. DCW is how far the phase is bent: at 0 every wave is a sine, at the top it is a saw, a square, a pulse. Sweeping it with an envelope is the CZ's filter sweep, without a filter.",
+    "Wave A and Wave B take turns, a period each, as the CZ's \"1 + 2\" lines do (Wave B 0 is \"as A\"). The Reso wave runs the cosine at up to seventeen times the note, synced to it; with a window over it that is the CZ's resonance.",
+    "After the uPD933's phase generator as MAME has it (Devin Acker, BSD-3). The chip's limit on the DCW at high pitches is kept; so is its lack of any anti-aliasing.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are) and Pitch and Fine set its ratio to it."
+  ],
+  "usage": [
+    "A MasterOsc into Master, an envelope into DCW's CV with the DCW knob low: a filter sweep on a saw (Wave A 0) or a square (1).",
+    "Wave A 5 (Reso) with Window 1 or 2 and the same envelope: the CZ's resonant sweep.",
+    "Wave A 0 and Wave B 3: a saw and a pulse alternating, an octave below either."
+  ],
+  "notes": "From NM 3.03 Dirty's CZ (type 41 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 256 words of code.",
+  "patch_notes": {
+    "cz.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}

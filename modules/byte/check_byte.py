@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (patch_rom.py)
 EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
-BASE = "2 109 8 12 68 42 84 0 0 0 0 "
+BASE = "2 109 8 1 4 42 10 0 0 0 0 "
 MASTER = "0 2 2 0 4 0 1 \n"         # the MasterOsc's cable in byte.pch
 C4 = 440 * 2 ** (-9 / 12)
 M = 0xFFFFFF
@@ -108,7 +108,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def play(form, rate, a, b, note=60, patch=base):
-            return record(rom, xml, patch.replace(BASE, f"2 109 8 {form * 8} {rate} {a} {b} 0 0 0 0 "), tmp, note)
+            return record(rom, xml, patch.replace(BASE, f"2 109 8 {form} {rate} {a} {b} 0 0 0 0 "), tmp, note)
 
         # the scale: the saw's lowest and highest samples are the values 0 and 255
         saw = play(8, 0, 1, 0)
@@ -120,11 +120,11 @@ def main():
                f"{len(set(saw))} values, the top one {level:.4f} (an oscillator's: 0.125)")
         bad = []
         for n in range(16):
-            for rate, a, b in ((68, 42, 84), (40, 10, 50)):
+            for rate, a, b in ((4, 42, 10), (2, 10, 6)):
                 got = [value(s) for s in steps(play(n, rate, a, b))]
                 want, last = [], None
                 for t in range(1 << 17):
-                    v = formula(n, t, a, b >> 3)
+                    v = formula(n, t, a, b)
                     if v != last:
                         want.append(v)
                         last = v
@@ -137,9 +137,9 @@ def main():
                 if not good:
                     bad.append(f"{n} (Rate {rate}, A {a}, B {b})")
         report("the sixteen formulas", not bad, "as worked out here, at two settings each" if not bad else "not as worked out: " + ", ".join(bad))
-        rates = {r: (len(steps(play(8, r * 16, 1, 0))) - 1) for r in (0, 2, 4)}
+        rates = {r: (len(steps(play(8, r, 1, 0))) - 1) for r in (0, 2, 4)}
         good = all(abs(n / (C4 * 2 ** r) - 1) < 0.01 for r, n in rates.items())
-        report("Rate", good, ", ".join(f"Rate {r * 16}: {n} steps a second ({C4 * 2 ** r:.0f})" for r, n in rates.items()))
+        report("Rate", good, ", ".join(f"Rate {r}: {n} steps a second ({C4 * 2 ** r:.0f})" for r, n in rates.items()))
         up = len(steps(play(8, 0, 1, 0, note=72))) - 1
         report("Master", abs(up / rates[0] / 2 - 1) < 0.01, f"an octave up: {up} steps a second ({rates[0]} at C4)")
         alone = [len(steps(play(8, 0, 1, 0, note=n, patch=base.replace(MASTER, "")))) - 1 for n in (60, 72)]

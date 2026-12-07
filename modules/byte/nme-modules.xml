@@ -7,14 +7,14 @@
     <connector component-id="c3" index="2" name="master" type="input" signal="master-slave" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="formula" class="parameter" defaultValue="12" extension="m1" />
-    <parameter component-id="p2" index="1" name="rate" class="parameter" defaultValue="68" extension="m2" />
+    <parameter component-id="p1" index="0" name="formula" class="parameter" maxValue="15" defaultValue="1" extension="m1" />
+    <parameter component-id="p2" index="1" name="rate" class="parameter" maxValue="7" defaultValue="4" extension="m2" />
     <parameter component-id="p3" index="2" name="a" class="parameter" defaultValue="42" extension="m3" />
-    <parameter component-id="p4" index="3" name="b" class="parameter" defaultValue="84" extension="m4" />
-    <parameter component-id="m1" index="0" name="morph:formula" class="morph" role="morph"  minValue="-127" maxValue="127"/>
-    <parameter component-id="m2" index="1" name="morph:rate" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="p4" index="3" name="b" class="parameter" maxValue="15" defaultValue="10" extension="m4" />
+    <parameter component-id="m1" index="0" name="morph:formula" class="morph" role="morph"  minValue="-15" maxValue="15" />
+    <parameter component-id="m2" index="1" name="morph:rate" class="morph" role="morph"  minValue="-7" maxValue="7" />
     <parameter component-id="m3" index="2" name="morph:a" class="morph" role="morph"  minValue="-127" maxValue="127"/>
-    <parameter component-id="m4" index="3" name="morph:b" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:b" class="morph" role="morph"  minValue="-15" maxValue="15" />
     <!-- custom attributes -->
     <attribute name="cycles" type="double" value="2.0" />
     <attribute name="x-mem" type="double" value="0.09375" />

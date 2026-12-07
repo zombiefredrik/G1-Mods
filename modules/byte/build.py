@@ -9,15 +9,12 @@ ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "byte.asm")
 
 def build(b, new_type):
     """Byte: bytebeat, a counter and sixteen one-line formulas. CV, Reset and Master in, Out;
-    Formula, Rate, A, B. The knobs reach the DSP as whole numbers: their routines shift the
-    value down to the formula's number (16 of them over the knob), Rate's octaves (8) and B's
-    shift (16); A goes as it is."""
+    Formula (0-15), Rate (0-7 octaves), A (0-127), B (0-15). The knobs reach the DSP as the whole
+    numbers they are."""
     whole = "2002"                  # move.l d2,d0
-    by8 = "2002 e688"               # move.l d2,d0 / lsr.l #3,d0: 0..15
-    by16 = "2002 e888"              # move.l d2,d0 / lsr.l #4,d0: 0..7
     audio_type(b, new_type, ASM,
-               (12 >> 3, 68 >> 4, 42, 84 >> 3, 0, 0, 0, 0, 0, 0, 0,
+               (1, 4, 42, 10, 0, 0, 0, 0, 0, 0, 0,
                 0x7F, 0xFF, 0x80, 0x0CCCCD, 0x066666, 0x000400, 0x155555, 19),
-               [Param("Formula", 127, 0, by8), Param("Rate", 127, 1, by16), Param("A", 127, 2, whole),
-                Param("B", 127, 3, by8)],
+               [Param("Formula", 15, 0, whole), Param("Rate", 7, 1, whole), Param("A", 127, 2, whole),
+                Param("B", 15, 3, whole)],
                masters=(2,))

@@ -1036,10 +1036,12 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
         assert p.x_word < len(x_init) and p.table is None
     # A frame or one of its variants: the instance is made as the frame, so each has the frame's number of
     # parameters (its own first; the rest answer as any parameter without a routine does) and one custom
-    # value, the subtype. All 7 bits wide: a parameter dump's fields follow the type in the stream, the frame.
+    # value, the subtype. In a patch all are 7 bits wide (a parameter dump's fields follow the type in the
+    # stream, the frame); a parameter's own maximum, when it is less, is in its table as any type's is, and
+    # holds the value there (the aliases' do: a FlipFlop's Type, 0 or 1, as a variant).
     frame = frame_of(new_type)
     n_params, n_custom = (frame[1], 1) if frame else (len(params), 0)
-    assert len(params) <= n_params and (not frame or all(p.maximum == 127 for p in params))
+    assert len(params) <= n_params and all(p.maximum <= 127 for p in params)
     if new_type >= 128:
         b.variants[frame[0]] = max(b.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
     fields = {}
@@ -1069,7 +1071,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     fields[0x24] = b.put(words(x_at, x_at, p_at, x_at, x_at, p_at) + bytes.fromhex("feff"))
     fields[0x08] = osa(0x136EFE)
     fields[0x18] = (n_params << 24) | (len(inputs) << 16) | (len(outputs) << 8)
-    b.specs[new_type] = ([127] * n_params if frame else [p.maximum for p in params], len(inputs), len(outputs))
+    b.specs[new_type] = ([p.maximum for p in params] + [127] * (n_params - len(params)), len(inputs), len(outputs))
     b.add_type(new_type, 19, fields)
 
 

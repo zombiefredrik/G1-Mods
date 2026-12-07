@@ -5,6 +5,20 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **CZ, frame8's variant 20** (`modules/cz/`): Casio's phase distortion
+  after the uPD933 as MAME has it (Devin Acker, BSD-3), from NM 3.03 Dirty: a cosine read through a bent
+  phase, seven waves (two taking turns a period each), six windows, DCW with a CV; a slave oscillator. 256
+  words. Checked in G1-Emu: `modules/cz/check_cz.py` (a sine at DCW 0 for every wave; at DCW 127 a saw
+  and a square within 3 dB of 1/k; the Reso wave's strongest harmonic at 1 + 16 DCW; Wave B an octave
+  under; the windows' power; pitch, Fine, Level); against the first version in its own build, 17 settings
+  (every wave, Wave B, every window): the same peaks, the RMS within 0.2 %.
+- [Tools] zombieFredrik, Claude: **a variant's parameter may have a maximum of its own** (`audio_type`): the
+  rule was 0-127 for every parameter of a frame's variant; what a frame asks is that a patch carries each
+  as 7 bits, and a parameter's maximum is in its table as any type's (the aliases showed it: a FlipFlop's
+  Type as a variant). So a selector is a selector: CZ's waves and window, Byte's Formula (0-15), Rate
+  (0-7) and B (0-15), which were shifted down from 0-127 a few hours ago, and Swarm's Clean (0 or 1).
+  Checked: `check_byte.py`, `check_cz.py`, `check_swarm.py`, `tests/check_nme_data.py` (the OS's maxima
+  against NME's for every variant).
 - [Modules] zombieFredrik, Claude: **Acid, frame8's variant 19** (`modules/acid/`): the TB-303's filter after
   Open303's TeeBeeFilter (Robin Schmidt, MIT), from NM 3.03 Dirty: four coupled stages with a highpass in
   the feedback, the cutoff and the resonance turned into the ladder's coefficients on the DSP every sample
