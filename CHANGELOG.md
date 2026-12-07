@@ -5,6 +5,18 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **the 68k assembler for anyone**: `tools/m68k-cross/Dockerfile` builds the
+  image `tools/m68kasm.sh` runs (`docker build -t digitakt-cross tools/m68k-cross`: Debian's
+  `binutils-m68k-linux-gnu`, amd64), for those without Digitakt-Mods' image; and `m68kasm.sh` no longer
+  needs GNU's `realpath -m`, so it runs on macOS. Checked on an Apple silicon Mac (OrbStack): `unlz.s`,
+  `noteout_poll.s` (TYPE=60) and `ctrlsend_poll.s` (TYPE=122) through the script give the committed
+  `.m68k` files byte for byte (binutils 2.40; Homebrew's `m68k-elf-as` 2.47 gives them too).
+- [Tools] zombieFredrik, Claude: **the new types are registered by one routine and a table** (`Build._types`;
+  NOTES.md, "The package's packing, again"): a record a type (the type, its donor, which of the entry's
+  longs are its own, those longs) where each type had 26 bytes of code and 10 a field. The `all` build on
+  the 3.03b, aliases and all: 8,303 bytes packed to 7,556. Checked: `tests/run_all.py`, all pass (the
+  Micro's skipped); the routine by disassembly.
+
 - [Tools] zombieFredrik, Claude: **a second packing for the package** (`tools/lz.py`, `tools/unlz.s`, 74
   bytes): matches from anywhere in the package and of any length, with gamma codes, and the cheapest parse
   instead of a greedy one. The `all` build on the 3.03b: 10,311 bytes packed to 8,303; without the twelve
