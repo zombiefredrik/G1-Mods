@@ -1264,8 +1264,8 @@ and are given here `$20` lower).
   needs an entry. Right after the table (`$1C5300`) the OS keeps variables (`$1C5300`, `$1C5344`..
   `$1C538A`, `$1C578C`), so the table cannot grow where it is: it is **moved**. Every reference to it is
   a `movea.l #imm,An` with the immediate inside the table: 183 of them (74 on entry 0's fields, 109
-  constructors). `Build._frames` rewrites them to `TABLE_MOVED` (256 entries, the top of the package's
-  own room). A build without a frame leaves the table and the OS as they were.
+  constructors). `Build._frames` rewrites them to `TABLE_MOVED` (256 entries at `$1D1000`, right
+  below the panel functions' variations; "Frames and the panel functions in one build"). A build without a frame leaves the table and the OS as they were.
 
 **A frame** is a type number from the registry (`frames`: 109 is `frame8`) with a parameter count. An
 instance's custom value 0 is its **subtype**: 1..n are the frame's variants (`variants` in the registry,
@@ -1475,26 +1475,42 @@ what two modules have in common (Fold and StrikeFold: 30 words, 120 bytes).
   (kept in `out/` by its hash; 2 s). `unlz.m68k` is `unlz.s` through GNU as (`m68k-elf-as -mcpu=cpu32`
   from Homebrew's `m68k-elf-binutils`, the assembler `m68kasm.sh` runs in Docker: it gives the committed
   bytes of the first `unlz.s`, of `noteout_poll.s` and of `ctrlsend_poll.s` too).
-- **The registration as a table** (`Build._types`): a type's own code was 26 bytes and 10 a field, a third
-  of it addresses, which do not pack. Now one routine (84 bytes) and a record a type: the type, its donor,
-  a word saying which of the entry's twelve longs are its own, and those longs.
+- **The registration as a table**: this stack had one of its own for a few hours (a record a type, with a
+  word saying which of the entry's twelve longs are its own). `main` got `register_routine` the same day
+  (fa1d4a8), so ours is gone and the stack uses main's. What the frames ask of it: an internal type is not
+  marked registered (the OS's table of registered types has 128 bytes), two instructions that are there in
+  a build with frames only, so a build without them has main's bytes; and what else runs at boot (the
+  libraries' upload) is code called after it (`Build.boot`).
 
-On the 3.03b, the `all` build:
+On the 3.03b, where the packed package has 8,046 bytes before sector 6 (8,054 with main's `unlz.s`):
 
-| | with the aliases | without them |
-|---|---|---|
-| as it was | 10,311, sector 6 | 9,216, sector 6 (before frame16) |
-| the new packing | 8,303, sector 6 | **7,697, fits** |
-| and the registration table | **7,556, fits** | **7,144, fits** |
+| | bytes | main's packing | this one |
+|---|---|---|---|
+| main's `all` (the fourteen modules) | 16,758 | 6,158 | 5,226 |
+| main's `all+panel` | 18,850 | 7,981 | 6,841 |
+| here: the fourteen, the panel and frame8, no variant | 19,544 | | 7,212 |
+| and LPG | 21,376 | | 7,843 |
+| or Fold and StrikeFold (and the library) | 22,042 | | 7,869 |
+| `all+panel`: both frames, the four variants | 25,678 | | 8,906, sector 6 |
+| `all`: the same without the panel | 23,578 | | **7,282, fits** |
+| `all` with the twelve aliases | 25,934 | | **7,737, fits** |
 
-Checked: `tests/run_all.py` on the build with both (24 tests, the twelve aliases with them; the Micro's
-skipped). And with the RAM full of noise before the boot, as a real G1's is (a bench option we added
-locally, `G1_RAMNOISE=seed`, to offer to G1-Emu: it is what "The first real G1" asked for): Clavia's OS
-and this build boot and play at four seeds; our frames and library alone give the same samples' levels and
+(main's two with this packing: main's package through this `lz.py`.) With the panel functions in, the room is
+the limit again: main's own `all+panel` is 65 bytes from it, and with this packing there is room for the
+frames and one or two of our modules, not for all four. 68k code packs worst of all that is in the package:
+the panel's 2,092 bytes cost 1,620 packed.
+
+Checked: `tests/run_all.py` (26 tests, the twelve aliases with them; the Micro's skipped). With the RAM
+full of noise before the boot, as a real G1's is (`G1_RAMNOISE`; these runs were on the stack before it moved
+onto fa1d4a8, with an option of that name of our own in the bench, made before we saw G1-Emu's): Clavia's OS
+and the build boot and play at four seeds; our frames and library alone give the same samples' levels and
 pitches at every seed (`both.pch`). The tables the frames' `scan` walks are the OS's own: with noise in
 RAM every one of their 127 pointers is in RAM and even, the unused ones at one record whose type the OS
 has set to 0, so `scan` reads no pointer the OS's own loop does not.
-Left: the parameter routines as a table too (889 bytes of the packed package are theirs).
+Left, measured on `all+panel` (8,906 packed, 860 past the room): the per-parameter 68k routines are 5,042
+bytes of the package and 894 of it packed, the upper bound of what a table for them gives; the
+registration table with a mask and with words for the addresses inside the package, 195. Both together
+would bring `all+panel` to the edge of the room, not clear of it.
 
 ## A type's seven routines, and r0 (2026-12-07, zombieFredrik; from NM 3.03 Dirty)
 
@@ -1524,4 +1540,27 @@ elsewhere; a trace of the host ports showed every write correctly addressed, and
 somewhere else. With r0 untouched the same pitch change moves exactly the master's two words. So: **never
 r0 in a module** (r1, r2, r5 are free; r3 and r4 are the chain's X and Y pointers, r6 the kernel's save
 pointer). `dspasm.py` could refuse it.
+
+## Frames and the panel functions in one build (2026-12-07, zombieFredrik)
+
+`main` got the panel functions (`system/panel`) while this stack was on 3b302d8. Put on top of them, three
+things of the frames were wrong with the panel in the same build, none of them in a build with one of the
+two alone:
+
+- **The moved type table was in the variations' RAM.** It sat at `$1E5000`-`$1E8000`, "the top of the
+  package's room"; the variations are 20 blocks of 4,096 bytes from `$1D4000`, to `$1E8000`. Slot D's
+  third variation, its fourth and its base were the table: storing one would have written over the entries
+  of the types 0-255. The table is at `$1D1000` now, ending where the variations start
+  (`system/panel/build.py` checks it), and the package of a build with frames has `$1C6000`-`$1D1000`,
+  45 KB (the largest so far is 28).
+- **The panel read the OS's own table**, by two addresses in its code (a type's parameter count at +`$18`,
+  its parameters' names and maximums at +`$1C`). With frames that table is the copy nothing registers
+  into: the panel did not see a new type's entry, and a variant's type, 128 or more, was read past the
+  table's end. `relocate_code` points those two (`TABLE_CODE_CONSTANTS`) into the moved table in a build with
+  frames.
+- **The random walks a bit a type in `curves.bin`, 128 bits.** For an internal type it read on into the
+  entries. `rand1` leaves a type of 128 or more alone (`panel.s`, two instructions, 8 bytes; `panel.m68k`
+  again through `tools/m68kasm.sh`, and Homebrew's `m68k-elf-as` gives the same bytes; before the change
+  both gave main's `panel.m68k`). So a variant is stored and recalled with a variation, and no random
+  moves it: curves for the variants are not there (a second bitmap, for the internal types, would do).
 

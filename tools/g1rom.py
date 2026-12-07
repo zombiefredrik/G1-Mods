@@ -126,6 +126,8 @@ RACK303B_CODE_CONSTANTS = (0x1156BE, 0x10C32E, 0x15E2D2, 0x1AB988 + 0x467A,
                            0x1C3ABE, 0x10D8D8, 0x1107E8, 0x1AB988 + 0x4C66, 0x1AB988 + 0x5D64, 0x1C3B00 + 0x18,
                            # and their names and maximums (+$1C), for the random
                            0x1C3B00 + 0x1C)
+# Those of them inside the type table (system/panel's: a type's parameter count and its parameters' names).
+TABLE_CODE_CONSTANTS = (0x1C3B00 + 0x18, 0x1C3B00 + 0x1C)
 
 
 def osa(addr):
@@ -144,12 +146,15 @@ VERSION_MARK = (osa(0x10B288), 0x157C0003, 0x157C0000 | MODS_VERSION_LOW)   # mo
 
 def relocate_code(code):
     """An assembled routine (in the rack ROM's addresses) for the target: on the 3.03b, every long that is one
-    of RACK303B_CODE_CONSTANTS moves $20 up. The Micro does not take these routines."""
-    if TARGET != "rack303b":
-        return bytes(code)
+    of RACK303B_CODE_CONSTANTS moves $20 up; in a build with escape frames, those that point into the type table
+    (TABLE_CODE_CONSTANTS) point into the moved one. The Micro does not take these routines."""
     code = bytearray(code)
-    for c in RACK303B_CODE_CONSTANTS:
-        old, new = c.to_bytes(4, "big"), (c + RACK303B_SHIFT).to_bytes(4, "big")
+    moves = [(c, c + RACK303B_SHIFT) for c in RACK303B_CODE_CONSTANTS] if TARGET == "rack303b" else []
+    if FRAMES:      # the type table is elsewhere in a build with escape frames: a routine that reads it reads that one
+        moves = [m for m in moves if m[0] not in TABLE_CODE_CONSTANTS]
+        moves += [(c, c - 0x1C3B00 + TABLE_MOVED) for c in TABLE_CODE_CONSTANTS]
+    for c, to in moves:
+        old, new = c.to_bytes(4, "big"), to.to_bytes(4, "big")
         i = code.find(old)
         while i >= 0:
             code[i:i + 4] = new
@@ -187,7 +192,8 @@ FREE_TYPES = (6, 41, 42, 55, 56, 60, 93, 101, 109, 116, 119, 120, 121, 122, 123,
 # `movea.l #imm,An` whose immediate lies in the table (183 of them) gets the new base.
 # FRAMES: [(frame type, its parameters)], in the order of their indexes; None without frames.
 FRAMES = None
-TABLE_MOVED = 0x1E5000          # 256 * 48 bytes, the top of the package's own room
+TABLE_MOVED = 0x1D1000          # 256 * 48 bytes, to $1D4000: where the panel functions' variations start
+                                # (system/panel, VARS), so the package's own room ends here in a build with frames
 ESC_READER, ESC_SITE_91 = 0x11D86A, 0x11B00E          # the section 91 reader, and the handler's jsr to it
 ESC_SITE_LIVE = (0x11B000, "7400 1403 3002")           # the end of sub-command $42: moveq #0,d2 / move.b d3,d2 / move.w d2,d0
 ESC_SITE_INIT = (0x103E78, "4cdf 0c0c 4e75")           # the end of the instance initialiser $103E0C: movem.l (sp)+,d2-d3/a2-a3 / rts

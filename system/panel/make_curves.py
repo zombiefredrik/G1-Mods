@@ -13,6 +13,7 @@ byte's top bit) set when something of it moves, then an entry for each of those 
 the number of parameters (up to the last that moves), then a nibble a parameter, the first in the high nibble: 0 never moved, 1 Linear, 2 FineLow, 3 FineHigh, 4 Centered.
 Only needed when NME's modules.xml or these rules change; tests check it is up to date.
 """
+import json
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -68,6 +69,10 @@ def curve(module_name, name, span):
 def types(data):
     """{type: (name, category, [(parameter name, curve)] by index)} from NME's modules.xml and our layer."""
     out = {}
+    # An escape frame (modules/registry.json, "frames") is a type no module runs as: its variants are internal
+    # types (128-255), which the random leaves alone (panel.s, rand1). Nothing of the frame itself moves.
+    registry = os.path.join(HERE, "..", "..", "modules", "registry.json")
+    frames = {int(t) for t in json.load(open(registry)).get("frames", {})} if os.path.exists(registry) else set()
     for f in ("modules.xml", "mods-modules.xml"):
         for m in ET.parse(os.path.join(data, f)).getroot().iter():
             if m.tag.rsplit("}", 1)[-1] != "module":
@@ -83,6 +88,8 @@ def types(data):
                 span = int(p.get("maxValue", 127)) - int(p.get("minValue", 0))
                 c = FIXED if m.get("category") in LEFT_OUT else curve(m.get("name"), p.get("name"), span)
                 if m.get("category").endswith("(mods)") and (span <= 1 or p.get("name").lower() in MODS_SETUP):
+                    c = FIXED
+                if int(m.get("index")) in frames:
                     c = FIXED
                 params[int(p.get("index"))] = (p.get("name"), c)
             assert sorted(params) == list(range(len(params))), m.get("name")

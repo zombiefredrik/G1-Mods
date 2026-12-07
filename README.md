@@ -62,7 +62,8 @@ connects to a 3.09.
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the
-catalogue grows by families: one type, several panels in NME.
+catalogue grows by families: one type, several panels in NME. (On this lab branch 109 and 116 are taken as
+escape frames, placeholder numbers: `EVALUATE.md`.)
 
 ## Panel functions
 

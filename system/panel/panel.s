@@ -417,6 +417,8 @@ apply1:                                 | one module: every parameter that diffe
 | d4/d5 its index and section, d6 the slot. Each parameter its curve lets move does so one time
 | in five. Z set: the walk goes on.
 rand1:
+        cmpi.w  #128,%d3                | an escape frame's variant (an internal type, 128-255): curves.bin
+        bcc     10f                     | has a bit for each of the 128 types a patch carries, none for these
         movem.l %d2-%d7/%a1-%a5,-(%sp)
         lea     curves(%pc),%a0         | a bit a type, then the entries of those whose bit is set
         lea     16(%a0),%a5
@@ -479,7 +481,7 @@ rand1:
 8:      cmp.w   %d7,%d3
         bcs.s   2b
 9:      movem.l (%sp)+,%d2-%d7/%a1-%a5
-        moveq   #0,%d0
+10:     moveq   #0,%d0
         rts
 
 | d0 the value (0-d1), d1 the maximum, d2 the curve (1-4): the new value, as NME's mutateValue

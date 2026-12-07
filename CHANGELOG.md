@@ -5,6 +5,31 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Tools] zombieFredrik, Claude: **the lab stack on `main` fa1d4a8, and the frames with the panel functions**
+  (NOTES.md, "Frames and the panel functions in one build"; `EVALUATE.md`). `main` registers the types from a
+  table now, as this stack did: ours is gone, the stack uses `register_routine`, which in a
+  build with frames (only there) does not mark an internal type as registered; what else runs at boot (the
+  libraries' upload) is `Build.boot`, called after it. Three faults of the frames next to the panel
+  functions, found by `system/panel/check_panel.py` on the `all+panel` build and by reading `panel.s`: the
+  moved type table was inside the variations' RAM (`$1E5000`; now `$1D1000`, ending where they start, and
+  `system/panel/build.py` checks it); the panel read the OS's own type table, not the moved one
+  (`relocate_code`, `TABLE_CODE_CONSTANTS`); the random read `curves.bin` past its 128 types for a variant
+  (`panel.s`, `rand1`: a type of 128 or more is left alone, 8 bytes; `panel.m68k` reassembled, and the
+  unchanged source gives main's bytes). `make_curves.py` keeps a frame's own type out, so `curves.bin` is
+  the same from NME's data with or without the variants' layer. `check_panel.py`: one of its "as Clavia's"
+  cases reads the display 450 ms after a press, while Clavia's own OS shows either of two states there by a
+  few ms of boot time (0 voices at 6,000 ms of boot, 1 at 6,050); a bigger package boots a little later, so
+  the case now also passes when Clavia's shows the same at 50, 100 or 200 ms more. New:
+  `tests/check_panel_frames.py` (a variation with two variants in the patch, three randoms and back, the
+  moved table untouched). On the 3.03b `all+panel` with everything of this stack is 8,906 bytes packed,
+  past the update's 8,046: sector 6; the fourteen, the panel, frame8 and LPG are 7,843, and main's own
+  `all+panel` 6,841 with this packing (7,981 with main's). Checked in G1-Emu: `system/panel/check_panel.py`
+  (PANEL OK on `all+panel` with the frames in; before these changes its pitch recall and its randoms
+  failed), `tests/check_panel_frames.py` (it fails on the stack as it was: no parameters seen for a variant, no random),
+  and `tests/run_all.py` in a fresh three-folder setup on G1-Emu's `main` (5bc2afa) and NME's (7bfdc3f) with
+  the variants' branch: ALL OK, 26 tests, the twelve aliases (the Micro's skipped; `check_frame8.py`'s live
+  subtype left out there, and passed on a bench with `--custom-at`). A build without frames gives main's
+  package byte for byte (the fourteen modules on the 3.03b, by hash). Not on a real G1.
 - [Docs] zombieFredrik, Claude: **NOTES.md, "A type's seven routines, and r0"**: what each routine of a
   type's entry does (`+$00` a value's law on the 68k, `+$04` the write, `+$08`, `+$0C` the connections,
   `+$10`, `+$14`, `+$20` the display), and why a module must never use r0 (the kernel's two-step host write
@@ -21,12 +46,6 @@ line here, in the same commit (see `CLAUDE.md`).
   needs GNU's `realpath -m`, so it runs on macOS. Checked on an Apple silicon Mac (OrbStack): `unlz.s`,
   `noteout_poll.s` (TYPE=60) and `ctrlsend_poll.s` (TYPE=122) through the script give the committed
   `.m68k` files byte for byte (binutils 2.40; Homebrew's `m68k-elf-as` 2.47 gives them too).
-- [Tools] zombieFredrik, Claude: **the new types are registered by one routine and a table** (`Build._types`;
-  NOTES.md, "The package's packing, again"): a record a type (the type, its donor, which of the entry's
-  longs are its own, those longs) where each type had 26 bytes of code and 10 a field. The `all` build on
-  the 3.03b, aliases and all: 8,303 bytes packed to 7,556. Checked: `tests/run_all.py`, all pass (the
-  Micro's skipped); the routine by disassembly.
-
 - [Tools] zombieFredrik, Claude: **a second packing for the package** (`tools/lz.py`, `tools/unlz.s`, 74
   bytes): matches from anywhere in the package and of any length, with gamma codes, and the cheapest parse
   instead of a greedy one. The `all` build on the 3.03b: 10,311 bytes packed to 8,303; without the twelve

@@ -1,7 +1,7 @@
 # A lab branch to try: frames, shared DSP code, a smaller package
 
 From zombieFredrik (NM 3.03 Dirty), with Claude. **Not a pull request**: a stack of commits on top of
-`main` (3b302d8) to run in G1-Emu and judge. Each layer stands on the ones under it and can be taken
+`main` (fa1d4a8, the panel functions) to run in G1-Emu and judge. Each layer stands on the ones under it and can be taken
 without the ones above. Nothing here has run on a real G1.
 
 ## Try it
@@ -12,9 +12,10 @@ Three folders side by side, as usual:
 |---|---|
 | `G1-Mods` | this branch |
 | `Nomad2026` | branch `escape-frames` of the NME fork (five commits on 7bfdc3f): variants as modules of their own |
-| `G1-Emu` | your `main` as it is (run on 5bc2afa) |
+| `G1-Emu` | your `main` as it is (run on 5bc2afa; fa75174 changes no source) |
 
-    python3 tests/run_all.py          # every module's test, then the cross checks and tests/check_aliases.py
+    python3 tests/run_all.py          # every module's test, system/panel's, the cross checks, tests/check_aliases.py
+                                      # and tests/check_panel_frames.py (the panel functions with variants in the patch)
     ./run-g1emu.sh                    # then NME from that branch: Fold, TZFM, StrikeFold, LPG in the palette
 
 Patches to play: `modules/lpg/lpg.pch`, `modules/strikefold/strikefold.pch`, `modules/frame8/both.pch`.
@@ -30,10 +31,15 @@ Patches to play: `modules/lpg/lpg.pch`, `modules/strikefold/strikefold.pch`, `mo
 | DSP libraries | code several modules call, once in each DSP; Fold on it, and StrikeFold | "Shared code: DSP libraries" |
 | LPG | a vactrol low pass gate, frame8's variant 4 | |
 | Every module as a variant | twelve of your modules as variants too (aliases, the same code), played by their own tests; a second frame of 16 parameters; a fault of the frames found and fixed (parameters lost after a relink) | "Every module as a variant" |
-| A second packing; registration as a table | the `all` build with all of the above: 10,311 bytes packed down to 7,556, inside a plain update again | "The package's packing, again" |
+| A second packing | another format for `tools/lz.py` and `tools/unlz.s`. Your `all+panel` on the 3.03b: 7,981 bytes packed with main's, 6,841 with this one, of 8,046 | "The package's packing, again" |
 | The 68k assembler for anyone | a Dockerfile for `m68kasm.sh`'s image; the script on macOS | |
 | lib/foldcore.asm | two sources with one file name shared one file of assembled words | |
 | (NOTES only) | the entry's seven routines, and why a module must not use r0: the notes you asked for | "A type's seven routines, and r0" |
+| Frames and the panel functions | the two in one build: the moved type table out of the variations' RAM, the panel's code reading the moved table, the random leaving variants alone | "Frames and the panel functions in one build" |
+
+The stack had a registration table of its own. Yours came with fa1d4a8, so ours is gone:
+the stack uses `register_routine`, which in a build with frames (only there) does not mark an internal type
+as registered.
 
 ## What we would like your view on
 
@@ -42,9 +48,30 @@ Patches to play: `modules/lpg/lpg.pch`, `modules/strikefold/strikefold.pch`, `mo
    in a patch file and in a patch stored in the synth, with no map. Do you want them, for new modules?
 2. **Which numbers, which sizes.** 109 (8 parameters) and 116 (16) are placeholders. A frame's parameter
    count is for ever, as a type's.
-3. **The packing** (`tools/lz.py`, `tools/unlz.s`): two files, no other change. Take it alone?
-4. **The registration table** (`Build._types`, in `add_type`'s place).
-5. **Libraries**: the top of each DSP's program memory, the allocator's budget lowered by their size.
+3. **The packing** (`tools/lz.py`, `tools/unlz.s`, 74 bytes where yours is 66): two files, no other change, and
+   the layer that stands alone. `all+panel` is 65 bytes from the update's room with main's packing; this one
+   gives back 1,140. Take it alone?
+4. **Libraries**: the top of each DSP's program memory, the allocator's budget lowered by their size.
+5. **The panel functions and a variant.** The random does not move a variant's parameters: `curves.bin` has a
+   bit a type, 128 of them. Variants would need curves of their own (a second bitmap for the internal types).
+
+## What fits
+
+On the 3.03b the packed package has 8,046 bytes before sector 6:
+
+| Build | Bytes | Packed |
+|---|---|---|
+| main's `all+panel`, main's packing | 18,850 | 7,981 |
+| the same, this packing | 18,858 | 6,848 |
+| and frame8, no variant | 19,544 | 7,212 |
+| and LPG | 21,376 | 7,843 |
+| or Fold and StrikeFold (the library) | 22,042 | 7,869 |
+| everything here, `all+panel` | 25,678 | 8,906: sector 6 |
+| everything but the panel, `all` | 23,578 | 7,282 |
+
+So with the panel functions in, not all four of our modules fit a plain update: a build chooses, as you said
+it would. (`all` here also builds twelve of your modules a second time as variants, to test the frames:
+7,737. Leave them out with an `aliases`-less `modules/registry.json`.)
 
 ## Known limits
 
@@ -52,7 +79,12 @@ Patches to play: `modules/lpg/lpg.pch`, `modules/strikefold/strikefold.pch`, `mo
 - Frames: Note Out and CtrlSend are not variants (their 68k asks for the type number). `control_type`
   itself does not take a frame yet: the aliases show what it has to set.
 - Morphs and assigned knobs on a variant: not tried. The panel's Edit mode on a variant: not tried.
+- The panel functions on a variant: a variation stores and recalls it; the random leaves it alone.
+- `all+panel` with everything here does not fit a plain update (above): it builds for sector 6, which no real
+  G1 has taken from us.
 - NME: a frame shows in the MCP's `list_module_types`; a variant's unused parameters show in lists.
+- The web builder (`web/`): untouched. Its bundle does not carry `lib/`, and it does not know that a variant
+  needs its frame.
 - The Micro: none of it (`"micro": false`, and the frames refuse that target).
 - `check_frame8.py`'s live subtype needs `--custom-at` in `g1patchtest`, which G1-Emu does not have: that
   step says "left out" on your bench. We have it as a small patch for G1-Emu, with an OS update through

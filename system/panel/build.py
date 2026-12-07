@@ -11,6 +11,9 @@ VARS = 0x1D4000                           # the variations' RAM (panel.s): the p
 
 
 def build(b):
+    import g1rom
     from g1rom import relocate_code
+    # In a build with escape frames the moved type table sits right below the variations.
+    assert not g1rom.FRAMES or g1rom.TABLE_MOVED + 256 * 0x30 <= VARS, "the moved type table runs into the variations"
     b.redirect_call(KEYS_CALL, OS_KEYS, b.put(relocate_code(open(CODE, "rb").read())))
     assert b.at <= VARS, f"the package (to ${b.at:06X}) runs into the variations at ${VARS:06X}"
