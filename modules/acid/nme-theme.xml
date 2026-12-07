@@ -1,0 +1,31 @@
+	<module component-id="m113" width="255" height="62">
+		<name>Acid</name>
+		<connector x="2" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="in" />
+		</connector>
+		<connector x="44" y="46" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="cv" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+		<knob x="64" y="20" size="21">
+			<parameter component-id="p1" alt="cutoff" />
+		</knob>
+		<label x="60" y="6">Cutoff</label>
+		<knob x="115" y="20" size="21">
+			<parameter component-id="p2" alt="reso" />
+		</knob>
+		<label x="113" y="6">Reso</label>
+		<knob x="166" y="20" size="21">
+			<parameter component-id="p3" alt="kbt" />
+		</knob>
+		<label x="166" y="6">KBT</label>
+		<knob x="217" y="20" size="21">
+			<parameter component-id="p4" alt="drive" />
+		</knob>
+		<label x="215" y="6">Drive</label>
+		<label x="17" y="48">In</label>
+		<label x="59" y="48">CV</label>
+		<label x="140" y="48">acid filter</label>
+	</module>

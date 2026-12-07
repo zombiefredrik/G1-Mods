@@ -62,6 +62,7 @@ connects to a 3.09.
 | 109 / 16 | CSaw | A sawtooth with a notch after each wrap and an overdrive, after Braids' CSAW; a slave oscillator. |
 | 109 / 17 | Swarm | Seven detuned sawtooths, an overdrive and a highpass that follows the note, after Braids' SAW SWARM; a slave oscillator. |
 | 109 / 18 | Byte | Bytebeat: a counter and sixteen one-line formulas, eight bits out; Master sets the tempo. |
+| 109 / 19 | Acid | The TB-303's filter after Open303: a four-stage ladder with the 303's resonance; Cutoff, Reso, KBT, Drive. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the

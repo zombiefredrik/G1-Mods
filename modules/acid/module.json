@@ -1,0 +1,30 @@
+{
+  "frame": "frame8",
+  "sub": 19,
+  "name": "Acid",
+  "fullname": "Acid filter",
+  "summary": "The TB-303's filter: a four-stage ladder with the 303's resonance and a highpass in its feedback. Cutoff, Reso, KBT and Drive; a pitch CV for the cutoff.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_acid.py"
+  ],
+  "about": [
+    "The lowpass of the TB-303: four stages that are not quite a Moog ladder, with a highpass in the feedback path, so the resonance thins out towards the bass instead of taking it away. Its four stages load each other, so with Reso at 0 it is a soft, early rolloff (9 dB down at 2.8 kHz with Cutoff fully open): Cutoff says where the resonance sits, not where the highs end. Reso follows the 303's own curve and goes a little past it: near the top the filter sings by itself.",
+    "Drive pushes the input into a soft clip in front of the ladder, up to eight times.",
+    "After the TeeBeeFilter of Open303 (Robin Schmidt, MIT), its TB_303 mode, which follows the analysis by mystran and kunn."
+  ],
+  "usage": [
+    "A saw or a pulse into In, an envelope with a short decay into CV with KBT up: the 303's squelch. Accent is a second, shorter envelope added to the first.",
+    "KBT at 127 and a keyboard's note into CV: the cutoff follows the pitch, an octave an octave.",
+    "Reso at the top and nothing at In: a sine at the cutoff."
+  ],
+  "notes": "From NM 3.03 Dirty's Acid (type 55 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 215 words of code, no branch. The coefficients are worked out every sample (a division of 24 steps among them): it is not a cheap module.",
+  "patch_notes": {
+    "acid.pch": "An OscA (a saw) into In and a Keyboard's note into CV; Out to output 1, the saw as it is to output 2."
+  }
+}

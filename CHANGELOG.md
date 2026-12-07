@@ -5,6 +5,18 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **Acid, frame8's variant 19** (`modules/acid/`): the TB-303's filter after
+  Open303's TeeBeeFilter (Robin Schmidt, MIT), from NM 3.03 Dirty: four coupled stages with a highpass in
+  the feedback, the cutoff and the resonance turned into the ladder's coefficients on the DSP every sample
+  (a 2^x, a division of 24 steps, a polynomial of the fifth order). 215 words, no branch; its 31 constants
+  in X, named in `build.py`. The resonance's curve, which the first version had as a 68k routine, is three
+  multiplies on the DSP here. Checked in G1-Emu: `modules/acid/check_acid.py`, the filter's gain taken as
+  output 1 against the dry saw on output 2 (the resonance lifts the harmonic at 100 Hz * 2^(7.644 Cutoff /
+  127) by 18 to 29 dB at three cutoffs; KBT 127 follows a Keyboard's note an octave an octave; Cutoff 30
+  takes 55 dB between the first and the eighth harmonic; Drive). Measured there and said in its text: with
+  Reso 0 and Cutoff fully open the gain is already 9.6 dB down at 2.8 kHz, the ladder's own slow rolloff.
+  Against the first version in its own build, seven settings: the same peaks and harmonics 1-8 within
+  0.06 dB, except at full Cutoff, Reso and Drive, where it self-oscillates and the peak is 2.6 % apart.
 - [Modules] zombieFredrik, Claude: **Byte, frame8's variant 18** (`modules/byte/`): bytebeat, from NM 3.03
   Dirty: a counter t that a Master input clocks (its pitch times 2^Rate) and sixteen one-line formulas of t
   with a constant A and a shift B, the low 8 bits out; a CV adds to A, a Reset starts t again. 294 words of
