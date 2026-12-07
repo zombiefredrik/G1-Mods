@@ -4,6 +4,9 @@ From zombieFredrik (NM 3.03 Dirty), with Claude. **Not a pull request**: a stack
 `main` (fa1d4a8, the panel functions) to run in G1-Emu and judge. Each layer stands on the ones under it and can be taken
 without the ones above. Nothing here has run on a real G1.
 
+The one layer that needs nothing else is also a branch of its own, **`packer-only`**: the second packing, one
+commit directly on `main`. If only one thing of this is of use now, it is that one (below, "What fits").
+
 ## Try it
 
 Three folders side by side, as usual:
@@ -11,7 +14,7 @@ Three folders side by side, as usual:
 | Folder | What |
 |---|---|
 | `G1-Mods` | this branch |
-| `Nomad2026` | branch `escape-frames` of the NME fork (five commits on 7bfdc3f): variants as modules of their own |
+| `Nomad2026` | branch `escape-frames` of `zombiefredrik/Animatek-NME` (five commits on 7bfdc3f): variants as modules of their own |
 | `G1-Emu` | your `main` as it is (run on 5bc2afa; fa75174 changes no source) |
 
     python3 tests/run_all.py          # every module's test, system/panel's, the cross checks, tests/check_aliases.py

@@ -5,6 +5,8 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Docs] zombieFredrik, Claude: `EVALUATE.md` names the branch `packer-only` (the second packing alone on
+  `main`) and where the NME branch is.
 - [Tools] zombieFredrik, Claude: **the lab stack on `main` fa1d4a8, and the frames with the panel functions**
   (NOTES.md, "Frames and the panel functions in one build"; `EVALUATE.md`). `main` registers the types from a
   table now, as this stack did: ours is gone, the stack uses `register_routine`, which in a
