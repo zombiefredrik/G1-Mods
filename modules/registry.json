@@ -45,7 +45,8 @@
     "swarm",
     "byte",
     "acid",
-    "cz"
+    "cz",
+    "triple"
   ],
   "nme": [
     "flipflop",
@@ -72,7 +73,8 @@
     "swarm",
     "byte",
     "acid",
-    "cz"
+    "cz",
+    "triple"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
@@ -89,7 +91,8 @@
       "17": "swarm",
       "18": "byte",
       "19": "acid",
-      "20": "cz"
+      "20": "cz",
+      "21": "triple"
     },
     "frame16": {}
   },

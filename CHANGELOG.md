@@ -5,6 +5,15 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **Triple, frame8's variant 21** (`modules/triple/`): three oscillators of
+  one shape, the second and third at an interval each from Braids' table of 65 (Mutable Instruments, MIT),
+  from NM 3.03 Dirty. The pitches add as octaves, so the DSP works each increment out (a shift and a cubic
+  for 2^f), three times; saw and square band-limited by a differentiated parabola when Clean is on. The
+  largest of the ports: 433 words of code and 113 of X, the tables reached through r2. Checked in G1-Emu:
+  `modules/triple/check_triple.py` (the note within 0.1 cent; each shape by its second and third
+  harmonics; the intervals two octaves up, two down and the table's fifth; Level; Clean from -17 to -24
+  dB); against the first version in its own build, 11 settings (every shape with and without Clean): the
+  same peaks, the RMS within 0.5 %.
 - [Modules] zombieFredrik, Claude: **CZ, frame8's variant 20** (`modules/cz/`): Casio's phase distortion
   after the uPD933 as MAME has it (Devin Acker, BSD-3), from NM 3.03 Dirty: a cosine read through a bent
   phase, seven waves (two taking turns a period each), six windows, DCW with a CV; a slave oscillator. 256

@@ -1,0 +1,30 @@
+{
+  "frame": "frame8",
+  "sub": 21,
+  "name": "Triple",
+  "fullname": "Triple oscillator",
+  "summary": "Three oscillators of one shape (saw, square, triangle or sine), the second and third at an interval each: chords and detuned stacks from one module. A slave oscillator.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_triple.py"
+  ],
+  "about": [
+    "Three oscillators in one: the first at the note, the other two at an interval each, from two octaves below to two above. Around the middle of an interval knob the steps are small detunes (a chorus of three); further out they are semitones, so a turn of two knobs makes a chord: fifths, octaves, a minor or major triad.",
+    "After the TRIPLE SAW, SQUARE, TRIANGLE and SINE models of Mutable Instruments' Braids (MIT, Emilie Gillet) and its table of intervals. Here all four shapes are one module, and all run at the full sample rate.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are)."
+  ],
+  "usage": [
+    "Int2 and Int3 a step either side of the middle: a thick detuned saw.",
+    "Int2 at a fifth up and Int3 an octave up, Shape 1: a power chord that follows the keyboard.",
+    "An envelope or a sequencer into an interval's CV: the chord changes while the root stays."
+  ],
+  "notes": "From NM 3.03 Dirty's Triple (type 125 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions. 433 words of code, the oscillator three times over, and 113 words of X with the intervals' table: the largest of these modules.",
+  "patch_notes": {
+    "triple.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}
