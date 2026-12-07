@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Docs] zombieFredrik, Claude: **NOTES.md, "A type's seven routines, and r0"**: what each routine of a
+  type's entry does (`+$00` a value's law on the 68k, `+$04` the write, `+$08`, `+$0C` the connections,
+  `+$10`, `+$14`, `+$20` the display), and why a module must never use r0 (the kernel's two-step host write
+  keeps its address there, unsaved). Asked for by Javier. And `EVALUATE.md`: what this lab branch holds, how
+  to try it and what to decide.
 - [Fix] zombieFredrik, Claude: **the folders' library is `lib/foldcore.asm`** (it was `lib/fold.asm`): the
   assembler keeps a source's words in `out/` by the file's name, and the Fold module's source is `fold.asm`
   too, so the two shared one file and whichever was built last sent the other back to the disassembler,

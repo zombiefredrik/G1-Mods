@@ -1496,3 +1496,32 @@ RAM every one of their 127 pointers is in RAM and even, the unused ones at one r
 has set to 0, so `scan` reads no pointer the OS's own loop does not.
 Left: the parameter routines as a table too (889 bytes of the packed package are theirs).
 
+## A type's seven routines, and r0 (2026-12-07, zombieFredrik; from NM 3.03 Dirty)
+
+Read in the OS and checked by writing types whose every routine is ours (seventeen of them in NM 3.03
+Dirty). Addresses are the factory OS's, as everywhere here.
+
+**The entry's routines.** Besides what this file has (`+$18` the counts, `+$1C` the parameter table, `+$24`
+the block, `+$28` the descriptor, `+$2C` the Edit mode's order), an entry has seven routine pointers. Roles
+from the Clip's (`$135A94`...) and the OscSineBank's (its constructor at `$12C8E6`):
+
+| At | Arguments (stack) | What it does |
+|---|---|---|
+| `+$00` | (record, value.w) | a parameter's value to the 24-bit word the DSP gets, in `d0`. The record's byte 4 is the parameter. The OscSineBank's coarse and fine call `$1108A6` / `$10DB1A` with the instance for the ratio as 8.16: **a knob's law lives here**, on the 68k, and the DSP code only multiplies |
+| `+$04` | (record, out) | fills a write request through `$10C4B0` (an X word), `$10C5DC` (a Y word) or `$10C546` (a P word) at the type's offset + the parameter, and answers the routine that sends it, `$10C248`: the address with host command `$BF`, the word with `$B5`. Run for every parameter when a patch is linked and at each change |
+| `+$08` | (record, value) | "this parameter changed, so work that one out again" (coarse and fine); 0: nothing |
+| `+$0C` | (flag.w, cable, dsp) | the connection routine: the cable's byte 5 is the connector (`$FF`: an output) and gives the code word to patch; inputs through `$124202`, master inputs through `$124228` (with a default), outputs through `$1243DA`; all end in `$12458C` |
+| `+$10` | | a parameter's knob and morph law (`$1153E0` plain, `$115602` with a table byte); the usual one answers `$1156B0` |
+| `+$14` | (record, out) | the parameter paired with this one on the panel (coarse and fine); 0: none |
+| `+$20` | (index.b, value.w, instance) | the value as the display shows it: `$118372` plain, `$118508` semitones... |
+
+**r0 is the DSP kernel's.** The kernel's host commands are two interrupts: `$BF` sets **r0** from the word
+sent, `$B5` writes the next word to `X:(r0)`. Nothing saves r0, because Clavia's modules never touch it. A
+module that uses r0 as a pointer works until the 68k writes a parameter while that module runs: the write
+that interrupts it between the two steps lands wherever the module left r0. We saw it as "turning a knob on
+one module changes another" and as a MasterOsc's pitch change (74 writes, a glide) silencing an oscillator
+elsewhere; a trace of the host ports showed every write correctly addressed, and the DSP's memory changed
+somewhere else. With r0 untouched the same pitch change moves exactly the master's two words. So: **never
+r0 in a module** (r1, r2, r5 are free; r3 and r4 are the chain's X and Y pointers, r6 the kernel's save
+pointer). `dspasm.py` could refuse it.
+
