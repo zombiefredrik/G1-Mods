@@ -1,0 +1,27 @@
+{
+  "type": 119,
+  "name": "Fold",
+  "fullname": "Wavefolder",
+  "summary": "A Serge-style wavefolder: Fold, Symm, a CV input for the fold, Out.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "tests": [
+    "check_fold.py"
+  ],
+  "about": [
+    "A wavefolder, after the Serge's: the input is driven up to 16 times and what goes past the top is folded back, so a sine grows new harmonics as Fold rises. The G1's WaveWrap wraps and its Shaper bends; nothing in it folds.",
+    "Symm adds an offset before the fold, for even harmonics; a DC blocker takes that offset out again. The tips of the fold are rounded, so it sings and does not buzz."
+  ],
+  "usage": [
+    "Put a sine or a triangle into In and raise Fold: the sound opens as a filter would, from the other side.",
+    "Send an envelope or an LFO to CV and turn CV amt up: the fold follows it.",
+    "Turn Symm for a hollower, more nasal colour."
+  ],
+  "notes": "Written first for another build of the G1 (github.com/zombiefredrik, NM 3.03 Dirty) and written again here in G1-Mods' own way: its data in X, one-word instructions. 61 words of code.",
+  "patch_notes": {
+    "fold.pch": "An OscA through the Fold to both outputs."
+  }
+}

@@ -5,6 +5,18 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-07
 
+- [Modules] zombieFredrik, Claude: **Fold, a wavefolder, type 119** (`modules/fold/`): Serge-style, In and a CV
+  for the fold, Fold, Symm, CV amt and Out; the input driven up to 16 times, folded back into -1..1, the
+  tips rounded, a DC blocker after it. The second audio-rate module, and the first from outside: written
+  first for another G1 build (its own assembler, a scratch area in Y, two-word instructions) and written
+  again here in G1-Mods' way, its data in X and one-word instructions: 61 words where the first had 99.
+  With it the package is 18,596 bytes, 6,964 packed (it was 17,530 and 6,589): it still fits an OS
+  update. Checked in G1-Emu: `modules/fold/check_fold.py` (the sine through at Fold 0, the folds'
+  crossings and harmonics, Out as a fraction, Symm's second harmonic, no DC), on the factory OS; it plays
+  the same on the 3.03b build (-43.4 dBFS, 832 Hz with `fold.pch`); against the first version in its own
+  build, five settings: the same peaks and harmonics 1-7 within 0.01 dB. `tests/check_insert.py` passes;
+  `tests/check_nme_data.py` not run (it needs NME 0.25's layer files, not at hand). Not on a real G1.
+
 - [Web] Claude: **the panel functions in the web builder** (Javier). Step 3 of the builder is a
   tick of their own (on by default, off on the Micro) with the keys' table, in English and
   Spanish; the page builds with `+panel` as `tools/patch_rom.py` does, and the panel alone also
