@@ -3,13 +3,18 @@
 
     modules/kick/check_kick.py
 
-kick.pch: a Keyboard's gate into Trig, Out to both outputs; a note at 0.1 s strikes it. Each case
-is compared with the model the module is written after, Plaits' AnalogBassDrum, here in floats
-at 96 kHz with the knobs' laws of build.py: the peak, the level 100, 300 and 600 ms after the
-strike (each within 6 %), and the pitch counted over 200 ms from 50 ms on (within 5 Hz of the
-model's count, which goes in steps of 5).
+kick.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
+note at 0.1 s strikes it. Each case is compared with the model the module is written after,
+Plaits' AnalogBassDrum, here in floats at 96 kHz with the knobs' laws of build.py: the peak, the
+level 100, 300 and 600 ms after the strike (each within 6 %), and the pitch counted over 200 ms
+from 50 ms on (within 5 Hz of the model's count, which goes in steps of 5).
 - The patch as it is; Tune 60; Decay 30 and 127; Punch and Bend at 0 (the plain decaying sine at
   Tune's own pitch) and at 127; Accent 0 and 127; Tone 0 and 127; Level 64.
+- The Pitch input: a Constant an octave up (24, unipolar: half a semitone a step) and an octave
+  down (52, bipolar: a semitone a step from 64), against the model at twice and half the pitch.
+- The Accent input: the knob at 0 and a Constant at 127 (a full control level: the hardest hit),
+  and the knob at 40 with a Constant at 64.
+- kick.pch as it is, the note E3: an octave under Tune's pitch (the Keyboard's Note is 0 at E4).
 - No note: nothing comes out.
 G1-Emu's output is half the module's (6 dB down), as for every module.
 Exit code 0 when all hold.
@@ -37,11 +42,13 @@ def diode(x):
     return 0.7 * x / (1.0 + abs(x))
 
 
-def model(n, tune, decay, tone, punch, bend, accent, level):
+def model(n, tune, decay, tone, punch, bend, accent, level, octaves=0.0, accent_in=0.0):
     """Plaits' AnalogBassDrum (analog_bass_drum.h, Emilie Gillet, MIT) without its sustain mode, its times
-    kept in seconds and its level as at 48 kHz; the knobs as build.py turns them into its parameters."""
-    f0_hz = 20.6017 * 2 ** (tune / 24)
-    decay, tone, accent = decay / 127, tone / 127, accent / 127
+    kept in seconds and its level as at 48 kHz; the knobs as build.py turns them into its parameters, the
+    Pitch input in octaves and the Accent input as a control level (1/4 is the knob's whole range)."""
+    f0_hz = min(20.6017 * 2 ** (tune / 24) * 2.0 ** octaves, 840.0)
+    decay, tone = decay / 127, tone / 127
+    accent = min(1.0, accent / 127 + 4.0 * max(0.0, accent_in))
     attack_fm, self_fm = punch / 128, bend / 128
     k_trig, k_fm = int(1.0e-3 * FS), int(6.0e-3 * FS)
     k_pulse_decay, k_pulse_filter, k_retrig = 0.2e-3 * FS, 0.1e-3 * FS, 0.05 * FS
@@ -120,8 +127,11 @@ def main():
                     os.path.join(EMU, "Roms", "NORD-MODULAR-RACK-VER-3.03.BIN"), rom], check=True)
     subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "make_nme_data.py"),
                     os.path.join(ROOT, "..", "Nomad2026", "data"), os.path.dirname(xml)], check=True)
-    base = open(os.path.join(HERE, "kick.pch")).read()
-    assert BASE in base
+    shipped = open(os.path.join(HERE, "kick.pch")).read()
+    assert BASE in shipped
+    cables = "0 1 1 0 3 2 1 \n0 1 2 0 3 0 1 \n"            # the Keyboard's velocity and Note
+    assert cables in shipped
+    base = shipped.replace(cables, "")
     ok = True
 
     def report(what, good, detail):
@@ -129,20 +139,32 @@ def main():
         print(f"{what}: {detail} -> {'ok' if good else 'WRONG'}")
         ok &= good
 
+    def with_constants(patch, pitch=None, accent=None):
+        """The patch with a Constant (value, unipolar) into Pitch (module 4) and into Accent (module 5)."""
+        for index, to, c in ((4, 2, pitch), (5, 1, accent)):
+            if c is None:
+                continue
+            patch = patch.replace("3 1 0 0 \n[/ModuleDump]", f"3 1 0 0 \n{index} 43 0 {16 + 2 * index} \n[/ModuleDump]", 1)
+            patch = patch.replace("0 2 1 0 1 0 1 \n", f"0 2 1 0 1 0 1 \n0 1 {to} 0 {index} 0 1 \n", 1)
+            patch = patch.replace("2 4 3 127 0 0 \n", f"2 4 3 127 0 0 \n{index} 43 2 {c[0]} {c[1]} \n", 1)
+            patch = patch.replace("3 Keyboard\n", f"3 Keyboard\n{index} Constant\n", 1)
+            assert f"{index} 43 2 {c[0]} {c[1]} " in patch and f"0 1 {to} 0 {index} 0 1 " in patch and f"{index} Constant" in patch
+        return patch
+
     with tempfile.TemporaryDirectory() as tmp:
-        def case(what, **knobs):
+        def case(what, patch=None, note="60", octaves=0.0, accent_in=0.0, levels=True, **knobs):
             v = dict(tune=36, decay=80, tone=64, punch=64, bend=64, accent=100, level=100)
             v.update(knobs)
             line = f"1 109 8 {v['tune']} {v['decay']} {v['tone']} {v['punch']} {v['bend']} {v['accent']} {v['level']} 0 "
-            got = measure(record(rom, xml, base.replace(BASE, line), tmp, "--note", "60", "--note-at", "0.1", "--seconds", "1"))
-            ref, hz = model(int(0.85 * FS), **v)
+            got = measure(record(rom, xml, (patch or base).replace(BASE, line), tmp, "--note", note, "--note-at", "0.1", "--seconds", "1"))
+            ref, hz = model(int(0.85 * FS), octaves=octaves, accent_in=accent_in, **v)
             want = measure([x / 2 for x in ref])
             if got is None:
                 report(what, False, "nothing came out")
                 return None
             near = lambda a, b: abs(a - b) <= 0.06 * b + 2e-5
-            good = near(got[0], want[0]) and abs(got[1] - want[1]) <= 5 and all(near(a, b) for a, b in zip(got[2:], want[2:]))
-            report(what, good, f"Tune's {hz:.1f} Hz: peak {got[0]:.4f} (the model {want[0]:.4f}), {got[1]} Hz ({want[1]}), "
+            good = abs(got[1] - want[1]) <= 5 and (not levels or near(got[0], want[0]) and all(near(a, b) for a, b in zip(got[2:], want[2:])))
+            report(what, good, f"{hz:.1f} Hz: peak {got[0]:.4f} (the model {want[0]:.4f}), {got[1]} Hz ({want[1]}), "
                                f"at 100, 300, 600 ms {got[2]:.4f} {got[3]:.4f} {got[4]:.5f} ({want[2]:.4f} {want[3]:.4f} {want[4]:.5f})")
             return got
 
@@ -159,7 +181,12 @@ def main():
             report("the knobs do what they say", long_[3] > 20 * short[3] and plain[1] in (55, 60) and hard[0] > 2 * soft[0],
                    f"300 ms after the strike Decay 127 is {long_[3] / max(short[3], 1e-9):.0f} times Decay 30; without Punch and Bend "
                    f"the pitch is {plain[1]} Hz; Accent 127 peaks {hard[0] / soft[0]:.1f} times Accent 0")
-        still = record(rom, xml, base, tmp, "--note", "-1", "--seconds", "0.5")
+        case("Pitch an octave up", with_constants(base, pitch=(24, 1)), octaves=1.0)
+        case("Pitch an octave down", with_constants(base, pitch=(52, 0)), octaves=-1.0)
+        case("Accent 0, a full level at the Accent input", with_constants(base, accent=(127, 1)), accent=0, accent_in=127 / 128 / 4)
+        case("Accent 40, half a level at the input", with_constants(base, accent=(64, 1)), accent=40, accent_in=64 / 128 / 4)
+        case("kick.pch itself, the note E3", shipped, note="52", octaves=-1.0, levels=False)
+        still = record(rom, xml, shipped, tmp, "--note", "-1", "--seconds", "0.5")
         report("no note", max(abs(v) for v in still) < 1e-5, f"peak {max(abs(v) for v in still):.6f}")
 
     print("OK" if ok else "FAILED")

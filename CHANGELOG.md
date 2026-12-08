@@ -5,6 +5,17 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **the Kick has an Accent and a Pitch input.** Accent: what the input
+  holds at the trigger is added to the knob (a full control level is the knob's whole range), so a
+  sequencer's second row or a keyboard's velocity accents step by step. Pitch: moves Tune's pitch as a
+  note does (a semitone is `$8000`), five octaves down to six up and at most 840 Hz: 2^octaves is a cubic
+  for the fraction and a table of eleven whole octaves, on the DSP. The model scales its input by
+  0.001 / f0 so that the strike is as loud at any pitch; here that product (g times the input) is made
+  directly, pi / 2000 (1 + m) times the pulse, so no division follows the pitch. 296 words of code, 68 of
+  X. `kick.pch` is a Keyboard into all three. `check_kick.py`: the eleven settings as before, and the
+  Pitch input an octave up and down (Constants), the Accent input at a full and at half a level with the
+  knob at 0 and at 40, and the patch itself at E3: against the model, all within 1 % and the pitch as
+  counted.
 - [Modules] zombieFredrik, Claude: **Kick, frame8's variant 24** (`modules/kick/`): a bass drum after the
   TR-808's circuit, new here (not from NM 3.03 Dirty), written after the "808 bass drum model, revisited" of
   Mutable Instruments' Plaits (`analog_bass_drum.h`, Emilie Gillet, MIT; its notice is in the module's
