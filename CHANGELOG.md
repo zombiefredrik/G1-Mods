@@ -17,8 +17,10 @@ line here, in the same commit (see `CLAUDE.md`).
   `Build.put_flash`) stays in the flash from `$340000` and is read there. `all` with the twelve aliases:
   27,934 bytes in RAM and 16,768 in the flash, where the package was 44,702 in RAM; **`all+panel` builds
   again** (30,034 of the 45,056). Checked in G1-Emu with `G1MODS_PACKOS=1 G1_BOOTMS=4000`:
-  `check_circles.py` and `check_frame8.py` pass (the boot takes about a second longer: the bench's 1,500 ms
-  is too short). Never on a real G1.
+  **`tests/run_all.py`: ALL OK**, 34 tests, the four that did not pass on `more-modules` among them (the
+  boot takes about a second longer: the bench's 1,500 ms is too short). Not for a real G1 as it is: data
+  left in the flash is read without the guard the OS has around its own reads (an erase the store leaves
+  running makes the chip unreadable; G1-Emu erases at once and cannot show it).
 - [Modules] zombieFredrik, Claude: **Rings is Circles** (`modules/circles/`, frame8's variant 23 as before):
   Mutable Instruments asks that a module's name is not kept by another's work, and this one, a resonator in
   the manner of theirs and not from its code, had it. The folder, the files, the name in NME's data and in
