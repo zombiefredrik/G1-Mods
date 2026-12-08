@@ -1,7 +1,7 @@
 {
   "frame": "frame8",
   "sub": 23,
-  "name": "Rings",
+  "name": "Circles",
   "fullname": "Modal resonator",
   "summary": "Sixteen tuned resonators that ring when struck: a string, a bar or a bell out of whatever goes into In. Pitch, Structure, Brightness, Damping, Position, Level, with CVs for three of them.",
   "kind": "audio",
@@ -11,7 +11,7 @@
   "nme_after": 118,
   "micro": false,
   "tests": [
-    "check_rings.py"
+    "check_circles.py"
   ],
   "about": [
     "A resonator, not an oscillator: it makes no sound until something excites it. A click or a short burst of noise into In and it rings at its pitch, like a plucked string; a longer or louder sound and it is bowed or blown.",
@@ -26,6 +26,6 @@
   ],
   "notes": "From NM 3.03 Dirty's Rings (type 116 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions. The first kept the resonators' coefficients in X and their state in Y and read both at once; here each partial is five words in a row that r2 walks. 389 words of code (the 16 resonators written out), 128 of X.",
   "patch_notes": {
-    "rings.pch": "A Noise through an envelope that a Keyboard's gate opens into In, a MasterOsc into Master, Out to both outputs."
+    "circles.pch": "A Noise through an envelope that a Keyboard's gate opens into In, a MasterOsc into Master, Out to both outputs."
   }
 }

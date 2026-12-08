@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Checks the Rings (frame8's variant 23) in G1-Emu with the G1-Mods ROM.
+"""Checks the Circles (frame8's variant 23) in G1-Emu with the G1-Mods ROM.
 
-    modules/rings/check_rings.py
+    modules/circles/check_circles.py
 
 drive.pch: an OscA's saw an octave under the note, through a Mixer that turns it down, into In; a
 MasterOsc into Master; Out on outputs 1 and 2; the note is C4. So the saw's harmonics k = 1, 2,

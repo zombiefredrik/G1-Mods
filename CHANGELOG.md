@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Rings is Circles** (`modules/circles/`, frame8's variant 23 as before):
+  Mutable Instruments asks that a module's name is not kept by another's work, and this one, a resonator in
+  the manner of theirs and not from its code, had it. The folder, the files, the name in NME's data and in
+  the two patches; a patch stores the frame's type and the subtype, not the name, so nothing made with it
+  changes. `check_circles.py` passes as `check_rings.py` did.
 - [Modules] zombieFredrik, Claude: **a `LICENSE` in each of our twelve modules' folders** (Fold, TZFM,
   StrikeFold, LPG, CSaw, Swarm, Byte, Acid, CZ, Triple, Chip, Rings): the MIT text their `module.json` names,
   and, for the six written after someone else's code, that work's own copyright line and licence text: Braids

@@ -13,7 +13,7 @@ On top of `frames-lab`, eight modules ported from NM 3.03 Dirty as frame8's vari
 test and each compared with its first version in the other build (the changelog has the numbers): **CSaw**
 and **Swarm** (Braids' CSAW and SAW SWARM), **Byte** (bytebeat, sixteen formulas), **Acid** (the TB-303's
 filter after Open303), **CZ** (Casio's phase distortion), **Triple** (three oscillators at intervals),
-**Chip** (NES, Game Boy and SID waves), **Rings** (a modal resonator of 16 partials). For NME: branch
+**Chip** (NES, Game Boy and SID waves), **Circles** (a modal resonator of 16 partials). For NME: branch
 `more-modules` of `zombiefredrik/Animatek-NME`, the same five commits and the layer written again.
 
 What they showed about the frames and the builder:
@@ -43,8 +43,9 @@ What they showed about the frames and the builder:
 **Licences.** Our modules are MIT (`module.json`), and each folder has its `LICENSE`. Six are written after
 someone else's code, in DSP56300 assembler, and carry that work's own notice there: CSaw, Swarm and Triple
 (Braids), LPG (Plaits' LPGEnvelope), both Emilie Gillet's, MIT; Acid (Open303, Robin Schmidt, MIT); CZ (MAME's
-`upd933.cpp`, Devin Acker, BSD-3-Clause). All GPL-compatible. Rings is not from Mutable's code; Mutable asks
-that a derivative does not keep a module's name, so its name is open.
+`upd933.cpp`, Devin Acker, BSD-3-Clause). All GPL-compatible. The resonator is not from Mutable's code, only in the
+manner of its Rings; it was pushed under that name first and is Circles since, as Mutable asks that a module's
+name is not kept.
 
 Not ported, and why: ChipArp and Source are control-rate (`control_type` does not take a frame yet); Divider
 has 36 parameters; Wave and Speak keep banks in the flash; the Reverb needs 2,754 words of X and Y.

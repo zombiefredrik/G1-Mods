@@ -1,4 +1,4 @@
-; Rings (G1-Mods, frame8's variant 23): a modal resonator of 16 partials, in the manner of Mutable
+; Circles (G1-Mods, frame8's variant 23): a modal resonator of 16 partials, in the manner of Mutable
 ; Instruments' Rings (not its code: the partials' laws here are our own).
 ;   inputs 0 Master, 1 Struct CV, 2 Bright CV, 3 Damp CV, 4 In        output 0 Out
 ;   parameters 0 Pitch, 1 Structure, 2 Brightness, 3 Damping, 4 Position, 5 Level

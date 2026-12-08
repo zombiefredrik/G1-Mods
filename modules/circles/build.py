@@ -1,10 +1,10 @@
-"""rings: how the module is built into the OS. tools/patch_rom.py calls build(b, type)
+"""circles: how the module is built into the OS. tools/patch_rom.py calls build(b, type)
 with the type module.json gives it."""
 import os
 
 from g1rom import Param, audio_type
 
-ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rings.asm")
+ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "circles.asm")
 
 # X words 18-28
 CONSTANTS = (
@@ -25,7 +25,7 @@ PARTIALS = tuple(min(n * 0x080000, 0x7FFFFF) for n in range(1, 17))
 
 
 def build(b, new_type):
-    """Rings: a modal resonator of 16 partials. Master, three CVs and In (the exciter) in, Out;
+    """Circles: a modal resonator of 16 partials. Master, three CVs and In (the exciter) in, Out;
     Pitch, Structure, Brightness, Damping, Position, Level. Pitch's law is worked out on the 68k
     when the knob moves, as the TZFM's is; the rest go as fractions."""
     # Pitch: the ratio 2^((v - 64) / 12) as 8.16. The semitones split into octaves and a rest
