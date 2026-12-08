@@ -217,8 +217,22 @@ FREE_TYPES = (6, 41, 42, 55, 56, 60, 93, 101, 109, 116, 119, 120, 121, 122, 123,
 # `movea.l #imm,An` whose immediate lies in the table (183 of them) gets the new base.
 # FRAMES: [(frame type, its parameters)], in the order of their indexes; None without frames.
 FRAMES = None
-TABLE_MOVED = 0x1D1000          # 256 * 48 bytes, to $1D4000: where the panel functions' variations start
-                                # (system/panel, VARS), so the package's own room ends here in a build with frames
+# The moved table is 256 * 48 bytes. With the panel functions in the build it lies right below their
+# variations ($1D4000-$1E8000), which leaves the package $1C6000-$1D1000, 45,056 bytes. Without them nothing
+# uses that RAM, and the table lies at the top of what the OS leaves alone: the package then has
+# $1C6000-$1E5000, 126,976 bytes (set_table; patch_rom.py says which it is. The default is the place below
+# the variations, which is right for any build).
+TABLE_BELOW_VARIATIONS, TABLE_AT_TOP = 0x1D1000, 0x1E5000
+TABLE_MOVED = TABLE_BELOW_VARIATIONS
+
+
+def set_table(panel):
+    """Where a build with escape frames puts the type table: below the panel functions' variations, or,
+    in a build without them, at the top of the free RAM."""
+    global TABLE_MOVED
+    TABLE_MOVED = TABLE_BELOW_VARIATIONS if panel else TABLE_AT_TOP
+    assert TABLE_MOVED + 256 * 0x30 <= FREE_END
+
 ESC_READER, ESC_SITE_91 = 0x11D86A, 0x11B00E          # the section 91 reader, and the handler's jsr to it
 ESC_SITE_LIVE = (0x11B000, "7400 1403 3002")           # the end of sub-command $42: moveq #0,d2 / move.b d3,d2 / move.w d2,d0
 ESC_SITE_INIT = (0x103E78, "4cdf 0c0c 4e75")           # the end of the instance initialiser $103E0C: movem.l (sp)+,d2-d3/a2-a3 / rts

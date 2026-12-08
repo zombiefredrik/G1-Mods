@@ -280,6 +280,7 @@ def main():
         EXPERIMENTS[name] = (name, [mods[n].add for n in name.split(",")], [])
     try:
         types, in_place = EXPERIMENTS[name][1:]
+        G.set_table(panel)                # the frames' type table: below the panel's variations, or without them at the top
         rom = patch(brought, list(types) + ([system_part("panel")] if panel else []), in_place)
     except BuildError as e:
         sys.exit(str(e))

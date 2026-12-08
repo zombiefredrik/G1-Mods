@@ -5,6 +5,15 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Lab] zombieFredrik, Claude: **the frames' type table lies at the top of the free RAM in a build without
+  the panel functions** (`g1rom.set_table`, called by `patch_rom.py`; `$1E5000`, where it was before the
+  variations took `$1D4000`-`$1E8000`). The package then has `$1C6000`-`$1E5000`, 126,976 bytes, where it has
+  45,056 below the variations; with the panel functions the table is where it was. A patch stores no
+  address: nothing else follows. Checked: `check_frame8.py` and `check_circles.py` without the panel,
+  `check_panel.py` and `check_panel_frames.py` with it (`G1MODS_PACKOS=data`); `check_aliases.py` fails as
+  before in the FlipFlop's "RS, Clk unplugged" and nowhere else.
+- [Lab] zombieFredrik, Claude: `tests/run_all.py` with `G1MODS_PACKOS=data G1_BOOTMS=4000`, the erases
+  waiting: **ALL OK, 35 tests** (`check_erase.py` among them; the Micro's skipped).
 - [Lab] zombieFredrik, Claude: **data left in the flash, and the patch store's erase** (`G1MODS_PACKOS=data`).
   The store has an erase that waits for its end (`$1258FA` in the 3.03b, the format's) and one it starts and
   leaves running (`$1259E8`), called from 13 places when a store has to make room. While an erase runs the
