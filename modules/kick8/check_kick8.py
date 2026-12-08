@@ -5,8 +5,8 @@
 
 kick8.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
 note at 0.1 s strikes it. Each case is compared with the model the module is written after,
-Plaits' AnalogBassDrum, here in floats at the 24 kHz the module runs it at (its output stepped
-up to 96 kHz as the module's is), with the knobs' laws of build.py: the peak, the
+Plaits' AnalogBassDrum, here in floats at the 24 kHz the module runs it at (each value held
+for four samples, as the module's is), with the knobs' laws of build.py: the peak, the
 level 100, 300 and 600 ms after the strike (each within 6 %), and the pitch counted over 200 ms
 from 50 ms on (within 5 Hz of the model's count, which goes in steps of 5).
 - The patch as it is; Tune 60; Decay 30 and 127; Punch and Bend at 0 (the plain decaying sine at
@@ -94,10 +94,9 @@ def model(n, tune, decay, tone, punch, bend, accent, level, octaves=0.0, accent_
         s2 = g * bp + lp_out
         tone_lp += (pulse * leak + bp - tone_lp) * tone_f
         out.append(0.25 * tone_lp * level / 128)
-    up, last = [], 0.0          # the output goes to each new value in four equal steps
+    up = []                     # the output holds each value for its four samples
     for v in out:
-        up += [last + (v - last) * k / 4 for k in (1, 2, 3, 4)]
-        last = v
+        up += [v] * 4
     return up, f0_hz
 
 

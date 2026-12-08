@@ -6,7 +6,7 @@
 snare8.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
 note at 0.1 s strikes it. Each case is compared with the model the module is written after,
 Plaits' AnalogSnareDrum (its first two modes), here in floats at the 24 kHz the module runs it at
-(its output stepped up to 96 kHz as the module's is), with the knobs' laws of build.py and what
+(each value held for four samples, as the module's is), with the knobs' laws of build.py and what
 the module does of its own (the header of snare8.asm): the peak, the level over the first 20 ms,
 50 to 100 ms and 200 to 300 ms after the strike, and the upward zero crossings from 20 to 120 ms.
 - Without the noise (Snappy 0) the two are the same signal: each figure within 6 %, the crossings
@@ -89,10 +89,9 @@ def model(n, tune, decay, tone, snappy, accent, level, octaves=0.0, accent_in=0.
         n1 = gn * hp + bp
         n2 = n2 + 2 * gn * bp
         out.append(0.25 * (bp + shell * (1.0 - sn)) * level / 128)
-    up, last = [], 0.0          # the output goes to each new value in four equal steps
+    up = []                     # the output holds each value for its four samples
     for v in out:
-        up += [last + (v - last) * k / 4 for k in (1, 2, 3, 4)]
-        last = v
+        up += [v] * 4
     return up, hz
 
 

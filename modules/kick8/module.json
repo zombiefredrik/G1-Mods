@@ -26,7 +26,7 @@
     "Decay at 127 and Tune from the middle up: a long, tuned bass note a trigger. Punch and Bend at 0 give a plain decaying sine.",
     "Tune high and Decay short: toms and claves."
   ],
-  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Everything in X behind r3, one-word instructions. The model runs at 24 kHz, a quarter of the G1's rate, a quarter of its step each sample, and the output goes to each new value in four steps; each turn reads its words through r2, in the order they lie in, most of them beside an instruction that computes. 119 cycles on its dearest sample, where the same model at 96 kHz was 490. Its click is a little duller for it, and a trigger must last four samples.",
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Everything in X behind r3, one-word instructions. The model runs at 24 kHz, a quarter of the G1's rate, a quarter of its step each sample, and the output holds each value for its four samples; each turn reads its words through r2, in the order they lie in, most of them beside an instruction that computes. 119 cycles on its dearest sample, where the same model at 96 kHz was 490. Its click is a little duller for it, and a trigger must last four samples.",
   "patch_notes": {
     "kick8.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."
   }

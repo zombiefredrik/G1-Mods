@@ -21,6 +21,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Kick8 and Snare8 hold their output: 114 and 112 cycles where 119 and
+  117.** They stepped to each of the model's values in four equal parts, which cost every sample a read,
+  an addition and a write more than holding it; Hat8, Kick9 and Snare9 already held. What a held value
+  folds over lies 24 kHz up for a bass drum's wave (inaudible), and for the snare is the kind of top its
+  noise has anyway. Their tests' models hold too; both pass (20 cases each).
 - [Modules] zombieFredrik, Claude: **Hat9 (frame8's variant 29): a closed and an open hi-hat as two-bit
   samples in the module's own X data, played as pulses.** Fredrik's question, with a TR-909 hi-hat ROM in
   hand: how few bits and how low a rate does a hat bear? By ear and by measure: at one bit the loudness
@@ -38,7 +43,7 @@ line here, in the same commit (see `CLAUDE.md`).
   the 3,072 and 9,216 samples of the two recordings every sign is the bank's (the data arrives as it was
   written) and every size the model's within the output's steps; eleven cases and the knobs. It also
   shows the way out of the synth: 0.4951 of a module's output (half, by the output module's 127 of
-  128), in steps of 32 of 24 bits. About 50 cycles a sample on average and 104 on its dearest: it was 123
+  128), in steps of 32 of 24 bits. 58 cycles a sample on average and 104 on its dearest: it was 123
   as first written (a strike, or a sample that needed a new word and a new level at once), and what need
   not happen at once now waits a turn (a strike's pointers and rate; a level's fetching), with the
   sample's own state read through the pointer. `drumgen.py`: a word's

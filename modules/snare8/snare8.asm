@@ -4,7 +4,7 @@
 ;   inputs 0 Trig, 1 Accent, 2 Pitch       output 0 Out
 ;   parameters 0 Tune, 1 Decay, 2 Tone, 3 Snappy, 4 Accent, 5 Level
 ; As Kick8, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
-; sample, and the output goes in four equal steps to each new value. The turns, in order:
+; sample, and the output holds each value for its four samples. The turns, in order:
 ;   A  the pulse (1 ms, its height the strike's), its edges, and the first mode: a state variable
 ;      filter at the pitch that the edges strike, its damping Decay's
 ;   B  Trig (looked at here: a trigger must last four samples), the second mode, an octave up
@@ -24,7 +24,7 @@
 ; A turn reads its words through r2, in the order they lie in, most of them beside an
 ; instruction that computes; a word of another turn is read by its displacement and must lie
 ; within 63 words.
-; X data (79 words):
+; X data (78 words):
 ; [0] whose turn it was, [1] the pulse's height, [2] 1 - 1.9/2.9: the pulse's decay,
 ; [3] the pitch F0', [4] what an accent adds to the height (Accent),
 ; [5] a plain strike's height, 5.1 / 16, [6] 1, [7] Trig's last value,
@@ -38,13 +38,13 @@
 ; [31] its (r + g) / 2, [32] the other state, [33] its 1 - h, [34] its g,
 ; [35] the pulse's leak past the modes, [36] the first mode's output and leak, [37] 9/16,
 ; [38] 27/256, [39] the noise filter's states:, [40] its (r + g) / 4, [41] the other state,
-; [42] its h, [43] its g / 2, [44] Snappy, [45] Level, [46] the output, [47] its step,
-; [48] pi / 4, [49] q / 2^18 (Decay), [50] 2^-12, [51] pi / 4 again, [52] 2^-12 again,
-; [53] a trigger waiting, [54] which slow job was last, [55] 1/6, [56] $00ffff, [57] the cubic's,
-; [58] four, [59] coefficients,, [60] 2^f / 2, [61] F0 (Tune), [62] 0.28: 840 Hz, [63] Tone,
-; [64] 4.5 / 8, [65] 1.5 / 8, [66] 0.15 / 8, [67] 0.6, [68] the noise filter's g / 2:,
-; [69] three, [70] coefficients / 2,, [71] its (r + g) / 4:, [72] four, [73] coeffi-,
-; [74] cients,, [75] its h:, [76] four, [77] coefficients, [78] / 2.
+; [42] its h, [43] its g / 2, [44] Snappy, [45] Level, [46] the output, [47] pi / 4,
+; [48] q / 2^18 (Decay), [49] 2^-12, [50] pi / 4 again, [51] 2^-12 again, [52] a trigger waiting,
+; [53] which slow job was last, [54] 1/6, [55] $00ffff, [56] the cubic's, [57] four,
+; [58] coefficients,, [59] 2^f / 2, [60] F0 (Tune), [61] 0.28: 840 Hz, [62] Tone, [63] 4.5 / 8,
+; [64] 1.5 / 8, [65] 0.15 / 8, [66] 0.6, [67] the noise filter's g / 2:, [68] three,
+; [69] coefficients / 2,, [70] its (r + g) / 4:, [71] four, [72] coeffi-, [73] cients,,
+; [74] its h:, [75] four, [76] coefficients, [77] / 2.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
@@ -68,7 +68,7 @@
     tfr y1,a
     tst a
     ble nohit               ;       Trig is low
-    move y1,x:(r3+$35)          ;       a trigger, for turn D
+    move y1,x:(r3+$34)          ;       a trigger, for turn D
 nohit:
     move x:(r2)+,a
     move x:(r2)+,x0
@@ -241,19 +241,16 @@ phc:
     mac -y1,x1,a
     add y0,a
     add y0,a                ;       the model's level / 4
-; --- the output: by Level, reached in four steps
+; --- the output: by Level, held for the model's step
     move a,x0
     move x:(r2)+,y1
     mpy x0,y1,a
-    move x:(r2)+,b
-    sub b,a
-    asr #$2,a,a
     move a,x:(r2)+
 hop:
     bra join
 ; === D's slow jobs for the two modes
 jr0:
-    lua (r3+$30),r2
+    lua (r3+$2f),r2
     move x:(r3+$3),y1
     move x:(r2)+,x1
     mpy y1,x1,a x:(r2)+,x0
@@ -282,13 +279,13 @@ jr0:
     move a,x:(r3+$1f)
     bra join
 jr1:
-    lua (r3+$33),r2
+    lua (r3+$32),r2
     move x:(r3+$3),y1
     move x:(r2)+,x1
     mpy y1,x1,a x:(r2)+,x0 ;       g = pi F / 4: the second mode is an octave up
     move a,y0
     move y0,x:(r3+$d)
-    move x:(r3+$31),x1
+    move x:(r3+$30),x1
     mpy y1,x1,a             ;       ... and a quarter of the q
     asl a
     add x0,a                ;       (1 + q f) / 4096 (and the carry is clear for the division)
@@ -312,13 +309,13 @@ jr1:
     bra join
 ; === D: a strike, or a slow job
 phd:
-    lua (r3+$35),r2
+    lua (r3+$34),r2
     move x:(r2)+,a
     tst a
     beq jobs
 ; --- the strike: the pulse starts, its height and the noise envelope's from the Accent input
     clr a
-    move a,x:(r3+$35)
+    move a,x:(r3+$34)
     add #<$18,a             ;       24 steps: 1 ms of pulse
     move a1,x:(r3+$17)
     move x:$0,x0            ; @in1  Accent, as it is now
@@ -448,12 +445,9 @@ jn:
     mac -x0,y1,a
     move a,x:(r3+$23)          ;       0.1 s (2 - s)
 join:
-; --- every sample: the output a step nearer the model's last value
+; --- every sample: the output as the model left it
     move x:(r3+$2e),b
-    move x:(r3+$2f),x0
-    add x0,b
-    move b,x:(r3+$2e)
     lua (r3+$3f),r3
-    lua (r3+$10),r3
+    lua (r3+$f),r3
     nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out

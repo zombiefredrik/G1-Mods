@@ -51,8 +51,8 @@ def build(b, new_type):
     frac = "2002 7210 e3a0"               # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
     # the X words by name, in kick8.asm's order (its header): each turn's words as its pointer meets them
     names = ("PH PR PULSE CPF PLP C044 FR CPF2 FLP C174 AFM C0716 C1284 SFM SM SF0 PI4 QS C212 S1 S2 SPULSE C02 RT "
-             "CK SBP LPW TT LEAK TL LEVEL OUTV OUTD GATE C16 LO HI MASK KC3 KC2 KC1 KC0 F0 FMAX HT CPD C07 RT0 CRT "
-             "NFM ONE H CHB").split()
+             "CK SBP LPW TT LEAK TL LEVEL OUTV GATE C16 LO HI MASK KC3 KC2 KC1 KC0 F0 FMAX HT CPD C07 RT0 CRT NFM "
+             "ONE H CHB").split()
     at = {n: i for i, n in enumerate(names)}
     x_init = [0] * len(names)
     values = dict(

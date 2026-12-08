@@ -56,9 +56,9 @@ def build(b, new_type):
     noise = f"2003 c0fc {round(2 * 0.77 / 4 / 128 * 2 ** 23):04x}"           # move.l d3,d0 / mulu.w #,d0: Snappy * 0.385
     # the X words by name, in snare8.asm's order (its header): each turn's words as its pointer meets them
     names = ("PH HT CPD SF0 H CHB ONE GATE EXC1 S11 RGH1 S21 T1 G1 GA1 GA0 XS CLCG NS NEDC ENV SNG NZ PR PULSE CPF "
-             "PLP C006 C026 EXC0 S10 RGH0 S20 T0 G0 LEAKW V0 C916 C27 N1 RGQ N2 HN GNH SN LEVEL OUTV OUTD PI4 QS "
-             "C212 PI4B C212B PEND JOB C16 MASK KC3 KC2 KC1 KC0 F0 FMAX TONE CGB CGA CGC C06 NG2 NG1 NG0 NR3 NR2 "
-             "NR1 NR0 NH3 NH2 NH1 NH0").split()
+             "PLP C006 C026 EXC0 S10 RGH0 S20 T0 G0 LEAKW V0 C916 C27 N1 RGQ N2 HN GNH SN LEVEL OUTV PI4 QS C212 "
+             "PI4B C212B PEND JOB C16 MASK KC3 KC2 KC1 KC0 F0 FMAX TONE CGB CGA CGC C06 NG2 NG1 NG0 NR3 NR2 NR1 "
+             "NR0 NH3 NH2 NH1 NH0").split()
     at = {n: i for i, n in enumerate(names)}
     x_init = [0] * len(names)
     values = dict(
