@@ -5,6 +5,22 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Kick9 (frame8's variant 27): a bass drum of the TR-909's kind, 114
+  cycles.** Fredrik, with the three 808 drums playing: rather the 909. From Plaits' SyntheticBassDrum (MIT,
+  "inadvertently 909-ish" in its author's words; its notice in the module's `LICENSE`): an oscillator
+  whose pitch an envelope pulls (Punch, Bend), a VCA that bends one side of the wave (3 s / (2 + |s|), a
+  division of 14 steps on the gain), a click (a slope through a resonant low-pass at 5 kHz) and a breath
+  of noise, a tone filter. Trig, Accent, Pitch as the Kick; Tune, Decay, Tone, Punch, Bend, Dirt, Accent,
+  Level (all eight of a frame8's parameters). Built as the Kick is, the model at 24 kHz in four turns, the
+  output held as the Hat's (what that folds over is 50 dB under a wave this low). The sine is a
+  polynomial of the phase's triangle (t (1.5706 - 0.6432 t^2 + 0.0727 t^4)); the phase wraps in a1. In
+  floats the model at 24 kHz is Plaits' at 48 kHz in level, pitch and decay within a few per cent; its
+  click is softer (the first 3 ms peak 0.62 where 0.76). Ours and not Plaits': the dirty wave is the
+  triangle (no second division), the attack noise is about 0 and has no high-pass, a plain strike is 0.6
+  of a full one where Plaits' is 0.3 (the VCA's bend is the sound, so a strike without an accent has to
+  reach it). `check_kick9.py`: twenty-one cases against the model in floats, each figure within 8 %
+  (they are within 4 %). Measured in the bench: 101.4 cycles a sample on average, 114 told to the OS; 300
+  words of code, 63 of X. The Kick's Tune and Tone tables are this one's too (`put_once`).
 - [Modules] zombieFredrik, Claude: **Hat (frame8's variant 26): a hi-hat after the TR-808's circuit, 90
   cycles.** From Plaits' 808 hi-hat (MIT, its notice in the module's `LICENSE`): six square oscillators, a
   resonant band-pass, the swing VCA (x / (1 + |x|), a division of 14 steps) and a high-pass; not its

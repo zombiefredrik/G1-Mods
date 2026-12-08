@@ -1,0 +1,35 @@
+  <module component-id="m119" index="119" name="Kick9" fullname="Bass drum, 909 kind (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="36" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p3" index="2" name="tone" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="punch" class="parameter" defaultValue="76" extension="m4" />
+    <parameter component-id="p5" index="4" name="bend" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="dirt" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="accent" class="parameter" defaultValue="100" extension="m7" />
+    <parameter component-id="p8" index="7" name="level" class="parameter" defaultValue="100" extension="m8" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:tone" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:punch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:bend" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:dirt" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m8" index="7" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="4.5" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>

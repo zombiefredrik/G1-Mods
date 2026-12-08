@@ -70,6 +70,7 @@ connects to a 3.09.
 | 109 / 24 | Kick | A bass drum after the TR-808's circuit, from Plaits' model: Trig; Tune, Decay, Tone, Punch, Bend, Accent, Level. |
 | 109 / 25 | Snare | A snare drum after the TR-808's circuit, from Plaits' model: Trig, Accent, Pitch; Tune, Decay, Tone, Snappy, Accent, Level. |
 | 109 / 26 | Hat | A hi-hat after the TR-808's circuit, from Plaits' model: Trig, Accent, Open; Tune, Decay, Tone, Noise, Accent, Level. |
+| 109 / 27 | Kick9 | A bass drum of the TR-909's kind, from Plaits' synthetic bass drum: Trig, Accent, Pitch; Tune, Decay, Tone, Punch, Bend, Dirt, Accent, Level. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the
