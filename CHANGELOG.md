@@ -21,6 +21,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Hat9's turn T does one thing at a time: 98 cycles on its dearest
+  sample where 104.** The next word of samples was fetched by the sample that needed it (the dearest
+  sample: a new sample, a new word and the pulse at once); turn T now fetches it when the word being
+  played is at its end, and on a turn does one of three things: that, or the next level, or the level
+  and the envelope moving. Its dearest sample is now a strike's. The test's model does the same and
+  every sample still agrees (eleven cases).
 - [Modules] zombieFredrik, Claude: **the drums' turns put in a cheaper order: Kick8 110, Kick9 103, Hat8
   87, Snare9 115 cycles** (they were 114, 114, 90 and 119). Nothing computed differently; what a module
   is charged is its dearest way from word 0 to its end, and three things on that way are a matter of

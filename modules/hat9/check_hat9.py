@@ -60,15 +60,10 @@ def model(bank, n, tune, decay, opened_knob, bright, accent, level, opened=False
             new = a >= ONE // 2
             phase = a - ONE // 2 if new else a
             if new:
-                stop = False
-                a = nbit
-                if a == 0:
-                    if left == 0:
-                        val, pcnt, stop = 0, 0, True
-                    else:
-                        left, sr, ptr, a = left - 1, words[ptr], ptr + 1, 12
-                if not stop:
-                    nbit = a - 1
+                if nbit == 0:                            # no sample: the end, or the turn before the first word
+                    val, pcnt = 0, 0
+                else:
+                    nbit -= 1
                     s = sr & 0xC00000
                     sample = (s - (1 << 24) if s & 0x800000 else s) + 0x200000
                     sr = (sr << 2) & 0xFFFFFF
@@ -78,9 +73,11 @@ def model(bank, n, tune, decay, opened_knob, bright, accent, level, opened=False
                     lcnt = a
                     val = top(mpy(level << 16, top(mpy(den, top(mpy(sample, lev) >> 1)))))
                     pcnt = duty
-        else:                                            # turn T
-            if due:
-                target, lptr, due = levels[lptr], lptr + 1, False
+        elif nbit == 0 and left:                         # turn T does one thing: the next word of samples,
+            left, sr, ptr, nbit = left - 1, words[ptr], ptr + 1, 12
+        elif due:                                        # or the next level,
+            target, lptr, due = levels[lptr], lptr + 1, False
+        else:                                            # or the level and the envelope move
             lev = top((lev << 24) + (((target - lev) << 24) >> 9))
             den = top((den << 24) - mpy(dce, den))
         out.append(val if pcnt > 0 else 0)

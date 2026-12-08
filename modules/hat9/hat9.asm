@@ -10,15 +10,16 @@
 ; it an envelope of ours falls as Decay (closed) or Open (open) says. A recording has its own
 ; rate (the closed one's is 16 kHz, the open one's 12 kHz in the bank made here); Tune scales it.
 ; Two turns take the samples in pairs:
-;   E  the phase moves by a step; when it passes half, the next sample: from the word being
-;      played, or the next word, or the end; and the pulse's value, the sample by level,
-;      envelope and Level, for Bright's count of samples
+;   E  the phase moves by a step; when it passes half, the next sample of the word being played
+;      (none: the end); and the pulse's value, the sample by level, envelope and Level, for
+;      Bright's count of samples
 ;   T  Trig (looked at here: a trigger must last two samples): a strike sets the envelope, higher
 ;      with the Accent input by the Accent knob's share, and picks the closed or the open
-;      recording by the Open input; the turn after sets its pointers and rate; else the next
-;      level if one is due (every 256 samples), and the level and the envelope move.
+;      recording by the Open input; the turn after sets its pointers and rate; else one thing:
+;      the next word of samples if the last is played, or the next level if one is due (every
+;      256 samples), or the level and the envelope move.
 ; The dearest sample is what a module is charged, so what need not happen at once is put off
-; a turn: a strike's second half, and a level's fetching.
+; a turn, and turn T does one thing at a time.
 ; Every sample the pulse is the output while its count lasts, and nothing after: a short pulse
 ; keeps what a low rate folds over, which is a hat's top (held values lose it).
 ; The samples and the levels lie after these words; a pointer is the word's own address.
@@ -89,9 +90,28 @@ sset:
     move a,x:(r3+$a)
     move a,x:(r3+$1b)
     bra join
-; --- the next level if a sample asked for it; the level through its low-pass, the envelope of
-;     ours a step down
+; --- one thing a turn: the next word of samples when the last is played, or the next level when
+;     one is due, or the level through its low-pass and the envelope of ours a step down
 nohit:
+    move x:(r3+$1b),a
+    tst a
+    bne level
+    move x:(r3+$a),a
+    tst a
+    beq level               ;       the recording is at its end
+    sub #<$1,a
+    move a1,x:(r3+$a)
+    move x:(r3+$9),a
+    move a1,r1
+    clr a
+    add #<$c,a              ;       twelve samples a word
+    move x:(r1)+,x0
+    move x0,x:(r3+$1c)
+    move a1,x:(r3+$1b)
+    move r1,b
+    move b1,x:(r3+$9)
+    bra join
+level:
     move x:(r2)+,a
     tst a
     beq smooth
@@ -104,6 +124,7 @@ nohit:
     move x0,x:(r3+$17)
     move r1,b
     move b1,x:(r3+$b)
+    bra join
 smooth:
     move x:(r2)+,a
     move x:(r3+$1e),b
@@ -164,21 +185,7 @@ turne:
     blt join                ;       no new sample yet
     move x:(r2),a
     tst a
-    bne have
-    move x:(r3+$a),a           ;       the word is played: the next one, or the end
-    tst a
-    beq stop
-    sub #<$1,a
-    move a1,x:(r3+$a)
-    move x:(r3+$9),a
-    move a1,r1
-    clr a
-    add #<$c,a              ;       twelve samples a word
-    move x:(r1)+,x0
-    move x0,x:(r3+$1c)
-    move r1,b
-    move b1,x:(r3+$9)
-have:
+    beq stop                ;       no sample: the end, or a turn before the first word
     sub #<$1,a
     move a1,x:(r2)+
     move x:(r2),b            ;       the sample: the word's top two bits, plus a quarter
