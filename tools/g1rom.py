@@ -59,6 +59,12 @@ UNLZ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "unlz.m68k"
 # $70000: the old layout, in two runs the OS leaves alone until after the registration. Such a
 # build cannot go into a real G1 (g1update.py refuses its image).
 EMU_STAGES = ((0x166574, 0x16B078), (0x16B07A, 0x16FB7E))   # the OS writes $16B078 and $16FB7E
+# G1MODS_PACKOS=1: the OS itself is stored packed (tools/packos.py), which frees 248 KB of the six sectors an
+# update erases. The package then lies there as it is, at PKG_FLASH, and the bootstrap copies it to RUN; and
+# what a module only has read (its DSP words, its X data) is not in the package at all: it stays in the
+# flash from DATA_FLASH on and is read where it lies (Build.put_flash). Flash addresses, not the image's.
+PACKOS = os.environ.get("G1MODS_PACKOS") == "1"
+PKG_FLASH, DATA_FLASH, DATA_FLASH_END = 0x330000, 0x340000, 0x360000
 FREE = RUN = 0x1C6000      # where the package runs: every address in it is a RUN address
 FREE_END = 0x1E8000        # (the OS leaves $1C57F0-$1EFECF alone; 32 KB kept below its stacks)
 LIST_LAST_JSR = 0x10DF1E  # the registration list's last jsr (type 17's, $143350)
@@ -378,6 +384,9 @@ class Build:
         self.lib_at = P_END     # the libraries grow down from the top of program memory
         self.variants = {}      # a frame's type: its highest subtype built
         self.fields = {}        # type: the fields add_type gave it (alias)
+        self.flash_at = DATA_FLASH
+        self.flash_blocks = []  # (flash address, bytes): data left in the flash (PACKOS)
+        self.stored = None      # finish: [(flash address, bytes)] to store after the packed OS (PACKOS)
 
     def rom_bytes(self, addr, n):
         return self.rom[ram_to_rom(addr):ram_to_rom(addr) + n]
@@ -390,9 +399,21 @@ class Build:
         assert self.at <= (TABLE_MOVED if FRAMES else FREE_END)
         return addr
 
+    def put_flash(self, data):
+        """Data that is only read (DSP words, X data): in the package, or with a packed OS (PACKOS) left in
+        the flash, where the OS reads it as it reads the package's."""
+        if not (PACKOS and TARGET != "micro"):
+            return self.put(data)
+        data = bytes(data) + b"\0" * (len(data) & 1)
+        addr = self.flash_at
+        self.flash_blocks.append((addr, data))
+        self.flash_at += len(data)
+        assert self.flash_at <= DATA_FLASH_END
+        return addr
+
     def get(self, addr, n):
         """n bytes of the package, put there earlier."""
-        for at, data in self.blocks:
+        for at, data in self.blocks + self.flash_blocks:
             if at <= addr and addr + n <= at + len(data):
                 return data[addr - at:addr - at + n]
         raise KeyError(f"${addr:06X} is not in the package")
@@ -451,7 +472,7 @@ class Build:
         """The libraries' part of the build: their words into the package, the routine that sends them to
         every DSP into the registration, and their size off the allocator's two checks of a DSP's P words."""
         code = [w for at, _, ws in sorted(self.libs.values()) for w in ws]     # from the lowest address up
-        data = self.put(words(*code))
+        data = self.put_flash(words(*code))
         self.boot.append(library_upload(self.lib_at, data, len(code)))
         for site in P_BUDGET_SITES:
             self.edits.append((osa(site), bytes.fromhex(f"0c80{P_BUDGET:08x}"), bytes.fromhex(f"0c80{P_BUDGET - len(code):08x}")))
@@ -520,6 +541,16 @@ class Build:
         done = m68k("4eb9", f"{reg:08x}",                # jsr registration
                     "4e75")                              # rts
         sector6 = os.environ.get("G1MODS_SECTOR6") == "1" and TARGET != "micro"
+        if PACKOS and TARGET != "micro":
+            assert len(package) <= DATA_FLASH - PKG_FLASH
+            boot = call + m68k("41f9", f"{PKG_FLASH:08x}",           # lea the package (flash),a0
+                               "43f9", f"{RUN:08x}",                 # lea RUN,a1
+                               "203c", f"{len(package):08x}",        # move.l #length,d0
+                               "12d8 5380 66fa") + done              # move.b (a0)+,(a1)+ / subq.l #1,d0 / bne
+            boot += bytes.fromhex("4e71") * ((BOOT_LEN - len(boot)) // 2)   # nop
+            assert len(boot) == BOOT_LEN
+            self.stored = [(PKG_FLASH, package)] + self.flash_blocks
+            return [(BOOT, boot)], self._hook(BOOT), True
         if len(package) <= ROOM and not sector6:
             boot = call + copy_routine(FLASH_OS + STAGE - 0x100000, package) + done
             boot += bytes.fromhex("4e71") * ((BOOT_LEN - len(boot)) // 2)   # nop
@@ -615,7 +646,7 @@ def mixer3_variant(b, new_type, code=None, code_patch=None, x_words=None, y_word
         assert at > 0 and conn[-2:] == bytes.fromhex("4e75")
         conn[at + 2:at + 4] = (len(code) - 1).to_bytes(2, "big")
         fields[0x0C] = b.put(conn)
-        code_at = b.put(words(*code))
+        code_at = b.put_flash(words(*code))
     block = bytearray(b.rom_bytes(src, 0x8A))
     new = b.at
     for i, off in enumerate((0x44, 0x4C, 0x50)):       # +$24's pointers into the block
@@ -985,8 +1016,8 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
                 else b.put(bits_routine(*bits)) if bits is not None else None)
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],
                                             led=led_at, meter=meter_at))
-    x_at = b.put(words(*x_init))
-    p_at = b.put(words(*code))
+    x_at = b.put_flash(words(*x_init))
+    p_at = b.put_flash(words(*code))
     # the descriptor: ClkDiv's (control part only), with every field we know of set here, and
     # the ones we do not know zero in it, as checked
     desc = bytearray(b.rom_bytes(osa(0x14ADBC), 0x30))
@@ -1052,8 +1083,8 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
         fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],
                                             part=0, masters=masters))
-    x_at = b.put(words(*x_init))
-    p_at = b.put(words(*code))
+    x_at = b.put_flash(words(*x_init))
+    p_at = b.put_flash(words(*code))
     desc = bytearray(b.rom_bytes(osa(0x149382), 0x30))         # the Mixer (3)'s: audio only
     known = {0x02, 0x08, 0x0E, 0x12, 0x14, 0x16, 0x24}     # (+$0A, the custom values, is 0 in it)
     assert all(desc[o:o + 2] == b"\0\0" for o in range(0, 0x30, 2) if o not in known)

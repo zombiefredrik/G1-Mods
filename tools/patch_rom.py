@@ -25,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import g1rom as G  # noqa: E402  (the target, the package's place and its room change with what is brought)
 import g1update  # noqa: E402
+import packos  # noqa: E402
 from g1rom import Build, Param, audio_type, ram_to_rom  # noqa: E402,F401
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -226,6 +227,16 @@ def patch(src, types, in_place=()):
             if rom[o - 2:o] != b"\x4e\xb9" or rom[o:o + 4] != old:
                 raise BuildError(f"unexpected call at ${addr - 2:06X}: {rom[o - 2:o + 4].hex()}")
             rom[o:o + 4] = new
+        if b.stored:    # the OS packed (tools/packos.py), the package and the modules' data after it in the flash
+            start, o = ram_to_rom(0x100000), ram_to_rom(G.STAGE)
+            (boot_at, boot), = blocks
+            flash = packos.compose(bytes(rom[start:o]), b.stored, after=(boot_at, boot))
+            rom[start:] = flash + b"\xff" * (len(rom) - start - len(flash))
+            data = sum(len(d) for _, d in b.flash_blocks)
+            print(f"new types {b.types}: the OS packed (room for it to ${G.PKG_FLASH:06X}); "
+                  f"the package {b.at - G.RUN} bytes at ${G.PKG_FLASH:06X}, copied to ${G.RUN:06X}; "
+                  f"{data} bytes of data left in the flash from ${G.DATA_FLASH:06X}")
+            return bytes(rom)
         packed = installable and blocks[0][0] in (G.STAGE, G.SECTOR6) and len(blocks[0][1]) < b.at - G.RUN
         six = installable and blocks[0][0] == G.SECTOR6
         where = (f"stored at ${blocks[0][0]:06X}{' packed, ' + str(len(blocks[0][1])) + ' bytes' if packed else ''}"

@@ -5,6 +5,20 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Lab] zombieFredrik, Claude: **the OS stored packed, and the modules' data left in the flash**
+  (`G1MODS_PACKOS=1`, lab only, off by default: a build without it is byte for byte what it was). The boot
+  ROM copies what the flash holds at `$300020` to `$100000` and jumps there, checking nothing but the length,
+  so the image can be a head (`tools/packos_head.s`, 44 bytes), the OS packed with `lz.py`, and a tail
+  (`tools/packos_tail.s` and `unlz.m68k`) that unpacks it to `$100000`, clears RAM up to the bootstrap, puts
+  the bootstrap there, clears itself and starts the OS (`tools/packos.py`). The OS in RAM is the plain one
+  byte for byte. Clavia's 385,024 bytes become 145 KB: **248 KB of the six sectors an update erases are
+  free, where 8 KB were.** In that layout the package lies unpacked at `$330000` and the bootstrap copies
+  it to `$1C6000`, and what a module only has read (its DSP words, its X data, a library's words:
+  `Build.put_flash`) stays in the flash from `$340000` and is read there. `all` with the twelve aliases:
+  27,934 bytes in RAM and 16,768 in the flash, where the package was 44,702 in RAM; **`all+panel` builds
+  again** (30,034 of the 45,056). Checked in G1-Emu with `G1MODS_PACKOS=1 G1_BOOTMS=4000`:
+  `check_circles.py` and `check_frame8.py` pass (the boot takes about a second longer: the bench's 1,500 ms
+  is too short). Never on a real G1.
 - [Modules] zombieFredrik, Claude: **Rings is Circles** (`modules/circles/`, frame8's variant 23 as before):
   Mutable Instruments asks that a module's name is not kept by another's work, and this one, a resonator in
   the manner of theirs and not from its code, had it. The folder, the files, the name in NME's data and in
