@@ -5,6 +5,23 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Lab] zombieFredrik, Claude: **data left in the flash, and the patch store's erase** (`G1MODS_PACKOS=data`).
+  The store has an erase that waits for its end (`$1258FA` in the 3.03b, the format's) and one it starts and
+  leaves running (`$1259E8`), called from 13 places when a store has to make room. While an erase runs the
+  chip gives its status, not its contents, to every read; the OS guards the one read it does meanwhile (a
+  record's: `$1271DA` suspends the erase and resumes it) and reads nothing else from the flash. A module's
+  DSP words left there are read by the linker with no such guard. **The 13 calls are pointed at the erase
+  that waits** (`ERASE_SITES`; the same argument): no erase is left running, so nothing of ours needs a
+  guard, on either kind of chip. A store that makes room blocks for two erases where it blocked for one (its
+  own write waited the first out already, with "Wait!" in the display). `tests/check_erase.py` shows it in
+  G1-Emu with a flash whose erase takes 3 s, on the AMD's command set and on the Intel's: with the store as
+  Clavia has it (`G1MODS_ERASE_WAITS=0`) a patch loaded while the second erase runs is silent, 524 reads of
+  the OS's sectors answered with the status, and on the Intel a variant asked for 12 s later still is (that
+  chip is modelled as giving its status until told to read the array: as recalled of its family, not
+  checked in a datasheet); with the change every case plays as with no store and no such read happens. The
+  patch stored that way is in the flash as it should be and loads after a new boot. The test needs a
+  g1patchtest with a timed erase (a local change to G1-Emu: `g1flash.h`, off by default) and leaves itself
+  out without it. Never on a real G1.
 - [Lab] zombieFredrik, Claude: **two steps of it**: `G1MODS_PACKOS=1` is the OS packed and the whole package
   copied to RAM at boot (nothing read from the flash afterwards, as today: the room of the flash without
   sector 6, no RAM won; `check_frame8.py` passes); `G1MODS_PACKOS=data` also leaves the modules' data in the

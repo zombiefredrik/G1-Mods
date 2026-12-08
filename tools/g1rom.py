@@ -63,10 +63,22 @@ EMU_STAGES = ((0x166574, 0x16B078), (0x16B07A, 0x16FB7E))   # the OS writes $16B
 # update erases. The package then lies there as it is, at PKG_FLASH, and the bootstrap copies it to RUN:
 # nothing is read from the flash after the boot, as in the other layouts.
 # G1MODS_PACKOS=data: as 1, and what a module only has read (its DSP words, its X data) is not in the package
-# at all: it stays in the flash from DATA_FLASH on and is read where it lies (Build.put_flash). NOT for a real
-# G1 as it is: the store leaves a sector's erase running, during which the chip cannot be read, and guards
-# only its own reads (G1-Emu erases at once and does not show it).
+# at all: it stays in the flash from DATA_FLASH on and is read where it lies (Build.put_flash). With it goes
+# a change to the patch store (ERASE_WAITS below): without it a sector's erase left running would make the
+# chip give its status to the OS reading a module's words.
 # Flash addresses, not the image's.
+# What "data" needs on a real G1, and has (G1MODS_ERASE_WAITS=0 leaves it out, for tests/check_erase.py to
+# show the fault): the patch store has two
+# erases, one that waits for its end (ERASE_WAITS, the format's) and one it starts and leaves running
+# (ERASE_LEFT), called from 13 places when a store makes room (its compaction). While an erase runs the chip
+# gives its status, not its contents, to every read; the OS guards the one read it does meanwhile (a record's,
+# suspending the erase and resuming it), and nothing else of its own reads the flash. Ours would. The 13
+# calls are pointed at the erase that waits: it takes the same argument, and then no erase is ever left
+# running. A store that makes room blocks until the sector is erased; it showed "Wait!" for it already,
+# since its own write waits the erase out.
+ERASE_LEFT, ERASE_WAITS = 0x1259C8, 0x1258DA
+ERASE_SITES = (0x12624A, 0x126398, 0x1266DC, 0x12682A, 0x126B90, 0x126CDE, 0x12703E, 0x12718C,
+               0x12772C, 0x12787E, 0x1279E6, 0x127CC4, 0x127E1A)       # each a jsr ERASE_LEFT
 PACKOS = os.environ.get("G1MODS_PACKOS") in ("1", "data")
 PACKOS_DATA = os.environ.get("G1MODS_PACKOS") == "data"
 PKG_FLASH, DATA_FLASH, DATA_FLASH_END = 0x330000, 0x340000, 0x360000
@@ -123,7 +135,9 @@ RACK303B_SHIFT = 0x20
 RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228,
                                    0x100EE0, 0x10219E} | {   # the panel functions' hook (system/panel)
     0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E,   # the escape frames' (below)
-    0x12349A, 0x1237B6}                                                      # the DSP libraries' (below)
+    0x12349A, 0x1237B6} | {                                                  # the DSP libraries' (below)
+    0x1259C8, 0x1258DA, 0x12624A, 0x126398, 0x1266DC, 0x12682A, 0x126B90, 0x126CDE, 0x12703E, 0x12718C,
+    0x12772C, 0x12787E, 0x1279E6, 0x127CC4, 0x127E1A}                        # the store's erases (below)
 # $124228: a master input's connection (a slave oscillator's: the master's increment, or E4's, 329.6 Hz,
 # when nothing is plugged in: measured, whatever the note), next to $124202; same code $20 up in the 3.03b. Not looked up in the Micro's OS
 # yet, so a module with a master input says "micro": false.
@@ -548,6 +562,10 @@ class Build:
         sector6 = os.environ.get("G1MODS_SECTOR6") == "1" and TARGET != "micro"
         if PACKOS and TARGET != "micro":
             assert len(package) <= DATA_FLASH - PKG_FLASH
+            if PACKOS_DATA and os.environ.get("G1MODS_ERASE_WAITS") != "0":
+                for site in ERASE_SITES:
+                    self.edits.append((osa(site), bytes.fromhex("4eb9") + osa(ERASE_LEFT).to_bytes(4, "big"),
+                                       bytes.fromhex("4eb9") + osa(ERASE_WAITS).to_bytes(4, "big")))
             boot = call + m68k("41f9", f"{PKG_FLASH:08x}",           # lea the package (flash),a0
                                "43f9", f"{RUN:08x}",                 # lea RUN,a1
                                "203c", f"{len(package):08x}",        # move.l #length,d0
