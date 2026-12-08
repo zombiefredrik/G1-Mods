@@ -417,6 +417,8 @@ class Build:
         self.lib_at = P_END     # the libraries grow down from the top of program memory
         self.variants = {}      # a frame's type: its highest subtype built
         self.fields = {}        # type: the fields add_type gave it (alias)
+        self.laws = {}          # (audio, a transform): its one routine (SHARED_PARAMS)
+        self.shared00 = self.shared04 = None
         self.flash_at = DATA_FLASH
         self.flash_blocks = []  # (flash address, bytes): data left in the flash (PACKOS)
         self.stored = None      # finish: [(flash address, bytes)] to store after the packed OS (PACKOS)
@@ -950,10 +952,82 @@ def write_audio_x_routine(x_word, transform=""):
                 "4e75")               # rts
 
 
+# G1MODS_PARAMS=shared (lab, off by default: without it every routine is as it was). A build's parameter
+# code is the same few routines over and over: `all` has 115 parameters and 27 different transforms; a type's
+# +$04 differs from the next one's only in the routines it names. Shared, a transform's routine is there once
+# and takes the X word in d1 (write_x_law, write_audio_x_law); a parameter is ten bytes that load its X word
+# and jump there (shared_param); a type's +$04 is twelve bytes that load the address of its table of routines
+# and jump to the one routine that looks the parameter up in it (param_routines); +$00 is there once. The
+# table is data: with G1MODS_PACKOS=data it stays in the flash.
+SHARED_PARAMS = os.environ.get("G1MODS_PARAMS") == "shared"
+
+
+def write_x_law(transform=""):
+    """write_x_routine for any X word: the word comes in d1 (shared_param)."""
+    return m68k("48e7 3030",          # movem.l d2-d3/a2-a3,-(sp)
+                "3601",               # move.w d1,d3          the X word
+                "242f 0018",          # move.l (24,sp),d2     the value
+                "246f 0014",          # movea.l (20,sp),a2    the module
+                transform or "2002",  # ... d0 (move.l d2,d0)
+                "3f03",               # move.w d3,-(sp)
+                "2f00 2f0a",          # move.l d0,-(sp) / move.l a2,-(sp)
+                "4eb9 0010d142",      # jsr $10D142
+                "4fef 000a",          # lea (10,sp),sp
+                "4cdf 0c0c",          # movem.l (sp)+,d2-d3/a2-a3
+                "4e75")               # rts
+
+
+def write_audio_x_law(transform=""):
+    """write_audio_x_routine for any X word: the word comes in d1 (shared_param)."""
+    return m68k("48e7 3030",          # movem.l d2-d3/a2-a3,-(sp)
+                "3601",               # move.w d1,d3          the X word
+                "242f 0018",          # move.l (24,sp),d2     the value
+                "246f 0014",          # movea.l (20,sp),a2    the module
+                transform or "2002",  # ... d0 (move.l d2,d0)
+                "2400",               # move.l d0,d2          keep it
+                "4fef fff4",          # lea (-12,sp),sp       the request
+                "264f",               # movea.l sp,a3
+                "3f03",               # move.w d3,-(sp)
+                "2f0b 2f0a",          # move.l a3,-(sp) / move.l a2,-(sp)
+                "4eb9 0010c4b0",      # jsr $10C4B0
+                "4fef 000a",          # lea (10,sp),sp
+                "2f02 2f0b",          # move.l d2,-(sp) / move.l a3,-(sp)
+                "4eb9 0010c248",      # jsr $10C248
+                "4fef 0014",          # lea (20,sp),sp        its arguments and the request
+                "4cdf 0c0c",          # movem.l (sp)+,d2-d3/a2-a3
+                "4e75")               # rts
+
+
+def shared_param(b, audio, x_word, transform=""):
+    """A parameter's value routine, shared: its X word into d1 and a jump to its transform's one routine."""
+    key = (audio, transform.replace(" ", "").lower())
+    if key not in b.laws:
+        b.laws[key] = b.put((write_audio_x_law if audio else write_x_law)(transform))
+    return b.put(bytes.fromhex(f"323c{x_word:04x}4ef9{b.laws[key]:08x}"))   # move.w #x_word,d1 / jmp
+
+
 def param_routines(b, callbacks):
     """A type's +$00 and +$04 for parameters handled by routines of ours: +$00 hands every
     parameter's value over unchanged; +$04 calls $10C49E with the routine of that parameter
     (callbacks[i], placed with b.put) and, for any other, answers $10C49C as ClkDiv's does."""
+    if SHARED_PARAMS:
+        if b.shared04 is None:
+            b.shared00 = b.put(m68k("7000 102f 0009 4e75"))   # moveq #0,d0 / move.b (9,sp),d0 / rts
+            b.shared04 = b.put(m68k(
+                "2041",                  # movea.l d1,a0          the type's table: its count, its routines
+                "226f 0004",             # movea.l (4,sp),a1
+                "7000 1029 0004",        # moveq #0,d0 / move.b (4,a1),d0: which parameter
+                "b058",                  # cmp.w (a0)+,d0
+                "6418",                  # bcc.s default
+                "e548",                  # lsl.w #2,d0
+                "2f30 0000",             # move.l (0,a0,d0.w),-(sp)   that parameter's routine
+                "2f2f 000c",             # move.l (12,sp),-(sp)       the second argument, as it came
+                "2f09",                  # move.l a1,-(sp)
+                "4eb9 0010c49e",         # jsr $10C49E
+                "4fef 000c 4e75",        # lea (12,sp),sp / rts
+                "203c 0010c49c 4e75"))   # default: move.l #$10C49C,d0 / rts
+        table = b.put_flash(len(callbacks).to_bytes(2, "big") + b"".join(cb.to_bytes(4, "big") for cb in callbacks))
+        return b.shared00, b.put(bytes.fromhex(f"223c{table:08x}4ef9{b.shared04:08x}"))   # move.l #table,d1 / jmp
     p00 = b.put(m68k("7000 102f 0009 4e75"))   # moveq #0,d0 / move.b (9,sp),d0 / rts
     head = m68k("226f 0004 206f 0008",          # movea.l (4,sp),a1 / movea.l (8,sp),a0
                 "7000 1029 0004")               # moveq #0,d0 / move.b (4,a1),d0: which parameter
@@ -1013,6 +1087,8 @@ class Param:
         if self.custom is not None:          # a routine of its own, placed by the callable
             return self.custom(b)
         if self.table is None:
+            if SHARED_PARAMS:
+                return shared_param(b, False, self.x_word, self.transform)
             return b.put(write_x_routine(self.x_word, self.transform))
         width = len(self.table[0])
         at = b.put(bytes(v & 0xFF for row in self.table for v in row))
@@ -1115,7 +1191,8 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     fields = {}
     if n_params:
         fields[0x00], fields[0x04] = param_routines(
-            b, [p.custom(b) if p.custom else b.put(write_audio_x_routine(p.x_word, p.transform))
+            b, [p.custom(b) if p.custom else shared_param(b, True, p.x_word, p.transform) if SHARED_PARAMS
+                else b.put(write_audio_x_routine(p.x_word, p.transform))
                 for p in params])
         fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],

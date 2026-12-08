@@ -5,6 +5,18 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Lab] zombieFredrik, Claude: **the parameters' routines shared** (`G1MODS_PARAMS=shared`, off by default:
+  without it a build is what it was). `all` has 115 parameters, each with a routine of 50 to 100 bytes, and
+  27 different transforms among them (38 parameters use the same one); a type's `+$04` differs from the next
+  one's only in the routines it names. Shared, a transform's routine is in the package once and takes the X
+  word in d1 (`write_x_law`, `write_audio_x_law`); a parameter is ten bytes, its X word and a jump
+  (`shared_param`); a type's `+$04` is twelve bytes, the address of its table of routines and a jump to the
+  one routine that looks the parameter up (`param_routines`); `+$00` is there once. The table is data and
+  stays in the flash with `G1MODS_PACKOS=data`. **`all`: 44,702 bytes of package to 37,502; with the data in
+  the flash 27,934 of RAM to 20,222** (`all+panel`: 30,034 to 22,322). Packed it is nearly the same
+  (12,565 to 12,302): the packer had the repetition already. Checked in G1-Emu with both flags:
+  `check_frame8.py`, `check_triple.py` (audio parameters with transforms) and `check_turing_machine.py`
+  (a control type's) pass.
 - [Lab] zombieFredrik, Claude: **the frames' type table lies at the top of the free RAM in a build without
   the panel functions** (`g1rom.set_table`, called by `patch_rom.py`; `$1E5000`, where it was before the
   variations took `$1D4000`-`$1E8000`). The package then has `$1C6000`-`$1E5000`, 126,976 bytes, where it has
