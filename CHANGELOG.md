@@ -21,6 +21,27 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Hat9 (frame8's variant 29): a closed and an open hi-hat as two-bit
+  samples in the module's own X data, played as pulses.** Fredrik's question, with a TR-909 hi-hat ROM in
+  hand: how few bits and how low a rate does a hat bear? By ear and by measure: at one bit the loudness
+  repeats (an echo); at two bits it does not; a rate of 8 kHz played as held values loses the top (10 %
+  of the energy over 6 kHz where the recording has 77 %), played as short pulses it keeps it (88 %). So:
+  a recording is made flat by its own level, thinned by plain dropping, cut to two bits (twelve a word),
+  and played as pulses of Bright's length, with its level curve (a word every 256 samples, through a
+  low-pass) put back and a decay of ours on top. Trig, Accent, and Open, which picks the open recording
+  at the strike; Tune is the playing rate. **A module can hold this much**: tried first with Hat8 given
+  600, 1000 and 1300 words more of X data (it plays; with 1500 more the patch is silent: a DSP's X for a
+  patch is about 1440 words). Hat9's bank is 1,090 words; its code 155. The bank is what the build is
+  given: this repository's `bank.json` is made of its own Hat8 (`make_bank.py`, from two WAVs or a raw
+  file); one of anything else is named by `G1MODS_HAT9_BANK` and stays out of the repository.
+  `check_hat9.py` compares every output sample with the player written in the DSP's arithmetic: over
+  the 3,072 and 9,216 samples of the two recordings every sign is the bank's (the data arrives as it was
+  written) and every size the model's within the output's steps; eleven cases and the knobs. It also
+  shows the way out of the synth: 0.4951 of a module's output (half, by the output module's 127 of
+  128), in steps of 32 of 24 bits. 51.7 cycles a sample on average; 123 on its dearest (a strike, or a
+  sample that needs a new word and a new level at once): to be brought down. `drumgen.py`: a word's
+  address (`{&NAME}`), words reached from a pointer (`follow=`), and a tail by a count for data past 63
+  words.
 - [Modules] zombieFredrik, Claude: **Kick, Snare and Hat are Kick8, Snare8 and Hat8** (Fredrik: if the
   909's is Kick9, the 808's is Kick8). Their folders, files, names in NME and in each other's texts; the
   variants' numbers (24, 25, 26) stay, so a patch made with the old names is the same patch. Their full
