@@ -3,9 +3,10 @@
 ; Gillet, MIT): written again here in 24-bit fixed point at 96 kHz. Not its sustain mode.
 ;   inputs 0 Trig, 1 Accent, 2 Pitch       output 0 Out
 ;   parameters 0 Tune, 1 Decay, 2 Tone, 3 Punch, 4 Bend, 5 Accent, 6 Level
-; Audio rate. A rising edge at Trig starts two pulses: one of 1 ms, whose height is Accent's (the
-; knob, and what the Accent input holds at that moment: a full control level is the knob's whole
-; range) and whose edges, through a diode, strike a resonator (a state variable filter: its
+; Audio rate. A rising edge at Trig starts two pulses: one of 1 ms, whose height is the strike's (a
+; plain strike's, and on top of it what the Accent input holds at that moment times the Accent
+; knob: an accent only adds, and with nothing at the input the knob does nothing, as on the 808)
+; and whose edges, through a diode, strike a resonator (a state variable filter: its
 ; band-pass output is the drum, its damping Decay's); and one of 6 ms that raises the pitch while
 ; it lasts, by Punch. Bend lets the drum's own low-pass output pull the pitch: the 808's droop.
 ; The pulse leaks a little into the output, more with Tone, which is a one-pole low-pass after it.
@@ -19,8 +20,8 @@
 ; scales its input by 0.001 / f0, so that g * input does not depend on the pitch: here that
 ; product is made directly, pi / 2000 * (1 + m) * the pulse, m the FM.
 ; X data (68 words): [0] F0 (Tune), [1] the pulse's height, taken at the trigger, [2] q / 2^18
-; (Decay), [3] 2^(9 tone) / 512 and [4] the pulse's leak (Tone), [5] the pulse's height / 16
-; (Accent), [6] Punch, [7] Bend, [8] Level (written by their routines); [9] Trig's last value,
+; (Decay), [3] 2^(9 tone) / 512 and [4] the pulse's leak (Tone), [5] what an accent adds to the
+; pulse's height (Accent), [6] Punch, [7] Bend, [8] Level (written by their routines); [9] Trig's last value,
 ; [10] [11] the two pulses' samples left, [12] the pulse, [13] its low-pass, [14] the FM pulse's
 ; low-pass, [15-16] the retrigger pulse, [17-18] [19-20] the resonator's states, [21-22] the tone
 ; filter's, [23] the low-pass output; [24-38] constants; [39] 68; [40-43] four words to keep
@@ -45,15 +46,15 @@
     tfr x0,b
     tst b
     clr b iflt
-    move b,x0
-    move x:(r3+$2c),y0
-    mpy y0,x0,b
-    asl b                   ;       7/4 of it: the knob's whole range at a full control level
-    move x:(r3+$5),y0
-    add y0,b                ;       and the knob
-    move #$50,x0            ;       10/16: the highest
+    asl #$2,b,b             ;       a full control level (1/4) is 1
+    move x:(r3+$1d),x0
     cmp x0,b
-    tgt x0,b
+    tgt x0,b                ;       at most 1
+    move b,x0
+    move x:(r3+$5),y0           ;       the knob: what an accented strike adds
+    mpy y0,x0,b
+    move x:(r3+$2c),y0         ;       the plain strike's height
+    add y0,b
     move b,x:(r3+$1)
 notrig:
 ; --- Pitch: F0' = F0 * 2^(octaves): the octaves * 2^16 in a word, whole ones above the fraction

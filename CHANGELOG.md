@@ -5,6 +5,13 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **the Kick's accent only adds.** A strike is always a plain strike (the
+  model's accent 0.3); the Accent input, read at the trigger, adds the Accent knob's share of the rest, a
+  full control level being all of it. With nothing at the input the knob does nothing, as on the 808. It was
+  the knob as the plain strike's strength with the input on top, which at a knob of 100 left an accent 15 %:
+  Fredrik, playing it from a sequencer's second row in the emulator, found it confusing. `check_kick.py`:
+  a full accent peaks 1.75 times a plain strike; the knob alone, or the input with the knob at 0, changes
+  nothing; four settings of knob and input against the model.
 - [Builder] zombieFredrik, Claude: **a module's cycles, as the OS is told them, are counted as the DSP spends
   them** (`g1rom.cycles`, for `audio_type` and `control_type`). They were the code's words and 4 a branch.
   Measured in G1-Emu (`G1_CYCPROF=0 G1_JITBLOCK=1`), an instruction is not one cycle a word: a move through

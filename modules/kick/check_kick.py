@@ -9,11 +9,12 @@ Plaits' AnalogBassDrum, here in floats at 96 kHz with the knobs' laws of build.p
 level 100, 300 and 600 ms after the strike (each within 6 %), and the pitch counted over 200 ms
 from 50 ms on (within 5 Hz of the model's count, which goes in steps of 5).
 - The patch as it is; Tune 60; Decay 30 and 127; Punch and Bend at 0 (the plain decaying sine at
-  Tune's own pitch) and at 127; Accent 0 and 127; Tone 0 and 127; Level 64.
+  Tune's own pitch) and at 127; Tone 0 and 127; Level 64; Accent 0 and 127 with nothing at the
+  Accent input, which have to be the same strike.
 - The Pitch input: a Constant an octave up (24, unipolar: half a semitone a step) and an octave
   down (52, bipolar: a semitone a step from 64), against the model at twice and half the pitch.
-- The Accent input: the knob at 0 and a Constant at 127 (a full control level: the hardest hit),
-  and the knob at 40 with a Constant at 64.
+- The Accent input: a Constant at 127 (a full control level) with the knob at 127 (the hardest
+  strike), at 64 and at 0 (no accent at all); a Constant at 64 with the knob at 127 (half of it).
 - kick.pch as it is, the note E3: an octave under Tune's pitch (the Keyboard's Note is 0 at E4).
 - No note: nothing comes out.
 G1-Emu's output is half the module's (6 dB down), as for every module.
@@ -45,10 +46,11 @@ def diode(x):
 def model(n, tune, decay, tone, punch, bend, accent, level, octaves=0.0, accent_in=0.0):
     """Plaits' AnalogBassDrum (analog_bass_drum.h, Emilie Gillet, MIT) without its sustain mode, its times
     kept in seconds and its level as at 48 kHz; the knobs as build.py turns them into its parameters, the
-    Pitch input in octaves and the Accent input as a control level (1/4 is the knob's whole range)."""
+    Pitch input in octaves and the Accent input as a control level (1/4 is a full accent). A plain strike is
+    the model's accent 0.3; an accent adds the knob's share of the rest."""
     f0_hz = min(20.6017 * 2 ** (tune / 24) * 2.0 ** octaves, 840.0)
     decay, tone = decay / 127, tone / 127
-    accent = min(1.0, accent / 127 + 4.0 * max(0.0, accent_in))
+    accent = 0.3 + 0.7 * accent / 127 * min(1.0, 4.0 * max(0.0, accent_in))
     attack_fm, self_fm = punch / 128, bend / 128
     k_trig, k_fm = int(1.0e-3 * FS), int(6.0e-3 * FS)
     k_pulse_decay, k_pulse_filter, k_retrig = 0.2e-3 * FS, 0.1e-3 * FS, 0.05 * FS
@@ -173,18 +175,22 @@ def main():
         short, long_ = case("Decay 30", decay=30), case("Decay 127", decay=127)
         plain = case("Punch 0, Bend 0", punch=0, bend=0)
         case("Punch 127, Bend 127", punch=127, bend=127)
-        soft, hard = case("Accent 0", accent=0), case("Accent 127", accent=127)
+        soft, same = case("Accent 0, nothing at the input", accent=0), case("Accent 127, nothing at the input", accent=127)
         case("Tone 0", tone=0)
         case("Tone 127", tone=127)
         case("Level 64", level=64)
-        if short and long_ and plain and soft and hard:
-            report("the knobs do what they say", long_[3] > 20 * short[3] and plain[1] in (55, 60) and hard[0] > 2 * soft[0],
-                   f"300 ms after the strike Decay 127 is {long_[3] / max(short[3], 1e-9):.0f} times Decay 30; without Punch and Bend "
-                   f"the pitch is {plain[1]} Hz; Accent 127 peaks {hard[0] / soft[0]:.1f} times Accent 0")
         case("Pitch an octave up", with_constants(base, pitch=(24, 1)), octaves=1.0)
         case("Pitch an octave down", with_constants(base, pitch=(52, 0)), octaves=-1.0)
-        case("Accent 0, a full level at the Accent input", with_constants(base, accent=(127, 1)), accent=0, accent_in=127 / 128 / 4)
-        case("Accent 40, half a level at the input", with_constants(base, accent=(64, 1)), accent=40, accent_in=64 / 128 / 4)
+        hard = case("Accent 127, a full level at the Accent input", with_constants(base, accent=(127, 1)), accent=127, accent_in=127 / 128 / 4)
+        case("Accent 64, a full level at the input", with_constants(base, accent=(127, 1)), accent=64, accent_in=127 / 128 / 4)
+        none = case("Accent 0, a full level at the input", with_constants(base, accent=(127, 1)), accent=0, accent_in=127 / 128 / 4)
+        case("Accent 127, half a level at the input", with_constants(base, accent=(64, 1)), accent=127, accent_in=64 / 128 / 4)
+        if short and long_ and plain and soft and same and hard and none:
+            report("the knobs do what they say", long_[3] > 20 * short[3] and plain[1] in (55, 60) and hard[0] > 1.5 * soft[0]
+                   and abs(same[0] / soft[0] - 1) < 0.01 and abs(none[0] / soft[0] - 1) < 0.01,
+                   f"300 ms after the strike Decay 127 is {long_[3] / max(short[3], 1e-9):.0f} times Decay 30; without Punch and Bend "
+                   f"the pitch is {plain[1]} Hz; a full accent peaks {hard[0] / soft[0]:.2f} times a plain strike, and the Accent "
+                   f"knob alone, or the input with the knob at 0, changes nothing ({same[0] / soft[0]:.3f}, {none[0] / soft[0]:.3f})")
         case("kick.pch itself, the note E3", shipped, note="52", octaves=-1.0, levels=False)
         still = record(rom, xml, shipped, tmp, "--note", "-1", "--seconds", "0.5")
         report("no note", max(abs(v) for v in still) < 1e-5, f"peak {max(abs(v) for v in still):.6f}")
