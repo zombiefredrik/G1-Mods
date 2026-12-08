@@ -3,6 +3,11 @@
 Everything that changes in G1-Mods, newest first. Every change that goes into the repo gets its
 line here, in the same commit (see `CLAUDE.md`).
 
+## 2026-12-08
+
+- [Docs] zombieFredrik, Claude: **an unplugged master input reads E4**, 329.6 Hz whatever the note (measured),
+  as Clavia's slaves: `g1rom.py`'s comments and the TZFM's texts said "the note's own". Texts only.
+
 ## 2026-12-07
 
 - [Docs] zombieFredrik, Claude: `EVALUATE.md` names the branch `packer-only` (the second packing alone on

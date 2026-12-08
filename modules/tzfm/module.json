@@ -15,7 +15,7 @@
   ],
   "about": [
     "A sine oscillator made to be modulated. Its FM is linear and goes through zero: with enough index the frequency turns negative and the phase runs backwards, which keeps the pitch where an FM slave's drifts. The G1's own FM slave is linear without through-zero and without feedback.",
-    "It is a slave oscillator: Master takes a MasterOsc (or the note, with nothing plugged in) and Pitch and Fine set its ratio to it. Feedback sends its own output back into its phase, a sine on its way to a saw."
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are) and Pitch and Fine set its ratio to it. Feedback sends its own output back into its phase, a sine on its way to a saw."
   ],
   "usage": [
     "Plug a MasterOsc into Master and another oscillator into FM, and raise Index.",

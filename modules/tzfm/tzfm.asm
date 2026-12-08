@@ -1,8 +1,8 @@
 ; TZFM (G1-Mods type 116): a through-zero FM oscillator, a sine.
 ;   inputs 0 Master, 1 CV, 2 FM        output 0 Out
 ;   parameters 0 Pitch, 1 Fine, 2 Index, 3 CV amt, 4 Feedback
-; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc, or the
-; note's own when nothing is plugged in), Pitch and Fine are a ratio to it (their routines send
+; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc's; E4's,
+; 329.6 Hz, when nothing is plugged in), Pitch and Fine are a ratio to it (their routines send
 ; 2^((v - 64) / 12) as 8.16 and 2^((v - 64) / 1200) / 2, so the code only multiplies). FM is
 ; linear and goes through zero: the increment is inc (1 + 32 m), m = FM * (Index + CV amt * CV
 ; * 4) / 2, so it turns negative and the phase runs backwards. The phase is the whole word (one
