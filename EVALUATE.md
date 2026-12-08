@@ -19,7 +19,10 @@ filter after Open303), **CZ** (Casio's phase distortion), **Triple** (three osci
 What they showed about the frames and the builder:
 
 - **A variant's parameter can have a maximum of its own** (`audio_type`): in a patch each is 7 bits, as the
-  frame's, and its table holds its real maximum, so a selector is a selector (CZ's Wave A is 0-6).
+  frame's, and its table holds its real maximum, so a selector is a selector (CZ's Wave A is 0-6). NME has to
+  write and read such a parameter at the frame's 7 bits, not at its own maximum's width: that is NME's
+  `more-modules` from 52cd5c0 on (before it NME itself could not send a Chip, a CZ, a Triple or a Swarm;
+  our bench did not show it, being compiled against another NME tree).
 - **An unplugged master input reads E4**, 329.6 Hz whatever the note, as Clavia's slaves: `g1rom.py`'s
   comments and the TZFM's text said "the note's own". Corrected there.
 - **Twelve of our modules are 12,566 bytes packed** with your fourteen (`all`, no panel): sector 6, by far.

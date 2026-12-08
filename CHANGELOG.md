@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [NME] zombieFredrik, Claude: **a correction: a variant's own maximum needed a change in NME after all.**
+  The entry below on CZ says a variant's parameter may have a maximum of its own and that NME needs only
+  the data. NME's serialiser and parser took a parameter's width from that maximum (3 bits for 0-7), where
+  a frame's parameters are 7 bits each in a dump: the dump was misaligned and the OS answered "stream
+  execute error" for Chip, CZ, Triple and Swarm, and took other values for Byte. It did not show here
+  because our bench was compiled against an NME tree without variants (its `NME_DIR` did not point at
+  `../Nomad2026`), which sends a variant as its frame. Found when a patch with a Chip was sent from NME
+  itself. Fixed in NME, branch `more-modules` of `zombiefredrik/Animatek-NME`, 52cd5c0 (a variant's
+  parameters travel at its frame's width; a test with Chip). With the bench on that tree the five
+  modules' tests failed before it and pass after it. Nothing changes in this repository.
 - [Modules] zombieFredrik, Claude: **Rings is Circles** (`modules/circles/`, frame8's variant 23 as before):
   Mutable Instruments asks that a module's name is not kept by another's work, and this one, a resonator in
   the manner of theirs and not from its code, had it. The folder, the files, the name in NME's data and in
