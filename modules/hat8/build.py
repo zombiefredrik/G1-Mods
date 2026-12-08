@@ -59,8 +59,8 @@ def build(b, new_type):
     frac3 = "2003 7210 e3a0"              # the same from d3
     accent = f"2002 c0fc {round(0.4 / 127 * 2 ** 23):04x}"                  # move.l d2,d0 / mulu.w #,d0
     # the X words by name, in hat8.asm's order (its header): each turn's words as its pointer meets them
-    names = ("PH C140 ONE H CHB DKN T1S TG8 T2S HH GQ HPO C033B INC3 PH3 INC4 PH4 INC5 PH5 CLCG NS VN V C01 Y C033 "
-             "INC0 PH0 INC1 PH1 INC2 PH2 XN S1 RGB S2 HB NZ LEVEL OUTV GATE EDC EDCO EDCE ENV").split()
+    names = ("PH C140 ONE H CHB DKN T1S TG8 T2S HH GQ HPO C033B INC3 PH3 INC4 PH4 INC5 PH5 CLCG NS S1 RGB S2 HB NZ "
+             "LEVEL OUTV GATE EDC EDCO EDCE ENV VN V C01 Y C033 INC0 PH0 INC1 PH1 INC2 PH2 XN").split()
     at = {n: i for i, n in enumerate(names)}
     x_init = [0] * len(names)
     values = dict(

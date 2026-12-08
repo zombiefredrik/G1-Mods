@@ -32,13 +32,13 @@
 ; [3] 1/2.4: the pulse's low-pass (0.1 ms), [4] the pulse's low-pass, [5] 0.044,
 ; [6] the FM pulse's steps left, [7] 1/2.4 again, [8] the FM pulse's low-pass,
 ; [9] 1.7 / 4 * 128/127, [10] Punch, [11] 0.7 / 16, [12] 16 * 0.08 / 4, [13] Bend,
-; [14] m / 4, the pitch's pull, [15] the pitch F0', [16] pi / 4, [17] q / 2^18 (Decay),
-; [18] 2^-12, [19] the resonator's first state, [20] its second, [21] the pulse after the diode,
-; [22] 0.2, [23] the retrigger pulse, [24] 32 * 1.2 pi / 500, [25] the band-pass output,
-; [26] the low-pass output, [27] 2^(9 tone) / 512 (Tone), [28] the pulse's leak (Tone),
-; [29] the tone filter's state, [30] Level, [31] the output, [32] Trig's last value, [33] 1/6,
-; [34] -5 octaves, [35] 6 octaves, [36] $00ffff, [37] the cubic's, [38] four, [39] coefficients,,
-; [40] 2^f / 2, [41] F0 (Tune), [42] 0.28: 840 Hz, [43] the pulse's height,
+; [14] 2^(9 tone) / 512 (Tone), [15] the pulse's leak (Tone), [16] the tone filter's state,
+; [17] Level, [18] the output, [19] Trig's last value, [20] 1/6, [21] -5 octaves, [22] 6 octaves,
+; [23] $00ffff, [24] the cubic's, [25] four, [26] coefficients,, [27] 2^f / 2, [28] F0 (Tune),
+; [29] 0.28: 840 Hz, [30] m / 4, the pitch's pull, [31] the pitch F0', [32] pi / 4,
+; [33] q / 2^18 (Decay), [34] 2^-12, [35] the resonator's first state, [36] its second,
+; [37] the pulse after the diode, [38] 0.2, [39] the retrigger pulse, [40] 32 * 1.2 pi / 500,
+; [41] the band-pass output, [42] the low-pass output, [43] the pulse's height,
 ; [44] 1/4.8: the pulse's decay (0.2 ms), [45] 0.7, [46] -0.8 / 16, [47] 1/1200: 50 ms,
 ; [48] 144: 6 ms, [49] 1, [50] what an accent adds to the height (Accent),
 ; [51] a plain strike's height, 5.1 / 16.
@@ -95,7 +95,7 @@ pdone:
     mpy -y0,x0,a
     asl #$9,a,a
 dpos:
-    move a,x:(r3+$15)         ;       the pulse after the diode
+    move a,x:(r3+$25)         ;       the pulse after the diode
     bra join
 pdecay:
     move x:(r3+$2),x0
@@ -119,7 +119,7 @@ phf:
     tst a
     teq x0,b                ;       its last step: the retrigger pulse
 fdone:
-    move b,x:(r3+$17)
+    move b,x:(r3+$27)
     move x:(r2)+,x1
     move x:(r2),a           ;       the FM pulse's low-pass (0.1 ms)
     tfr y0,b
@@ -133,7 +133,7 @@ fdone:
     mpy y1,x1,a             ;       times Punch
     move a,x1               ;       x1 = the attack's FM / 4
 ; --- Q43 and R170's leak: punch = 0.7 + diode(10 lp - 1), from the last step's low-pass
-    move x:(r3+$1a),x0
+    move x:(r3+$2a),x0
     move #$50,y1            ;       10/16
     mpy x0,y1,a
     asl #$4,a,a             ;       10 lp / 16
@@ -161,93 +161,27 @@ qpos:
     move a,x0
     mpy x0,y1,a             ;       times Bend: the drum's own FM / 4
     add x1,a
-    move a,x:(r3+$e)             ;       m / 4
+    move a,x:(r3+$1e)             ;       m / 4
     bra join
 fdecay:
     move #$0,y0             ;       y0 = no FM pulse
-    move x:(r3+$17),x0
+    move x:(r3+$27),x0
     move x:(r3+$2f),y1
     tfr x0,b
     mac -x0,y1,b
     bra fdone
-; === R: the resonator
-; --- Q43/R165: F = F0' (1 + m); g = pi F / 8, r = 1 / (1 + q f), 1 - h = e - e^2, e = r g + g^2
-phr:
-    lua (r3+$e),r2
-    move x:(r2)+,x0
-    move x:(r2)+,y1
-    mpy x0,y1,a x:(r2)+,x1
-    asl #$2,a,a
-    add y1,a x:(r2)+,x0
-    move a,y1               ;       y1 = F
-    mpy y1,x1,a
-    asr a
-    move a,y0               ;       y0 = g
-    mpy x0,y1,a x:(r2)+,x0
-    asl #$2,a,a
-    add x0,a                ;       (1 + q f) / 4096 (and the carry is clear for the division)
-    move a,x1
-    tfr x0,a
-    rep #<$14
-    div x1,a
-    move a0,x1              ;       x1 = r * 2^-4
-    mpy x1,y0,a
-    asl #$4,a,a
-    mac y0,y0,a
-    move a,x0               ;       e
-    mac -x0,x0,a
-    move a,y1               ;       y1 = 1 - h
-; --- the filter: hp = (in - (r + g) s1 - s2) h, bp = s1 + g hp, s1 = bp + g hp,
-;     lp = s2 + g bp, s2 = lp + g bp. g hp is made of two parts: the states', and the input's,
-;     g in h = 1.2 pi / 500 (1 + m) (the pulse - 0.2 retrigger) h
-    move x:(r2)+,x0
-    mpy -x1,x0,a
-    asl #$4,a,a             ;       - r s1
-    mac -y0,x0,a x:(r2)+,b    ;       - g s1
-    sub b,a                 ;       - s2
-    move a,x0
-    mac -x0,y1,a            ;       times h
-    move a,x0
-    mpy y0,x0,a             ;       the states' part of g hp
-    move x:(r2)+,b
-    move x:(r2)+,x0
-    move x:(r2)+,x1
-    mac -x1,x0,b x:(r2)+,x0   ;       the pulse - 0.2 retrigger
-    move b,x1
-    mpy x1,x0,b
-    move b,x0
-    move x:(r3+$e),x1
-    mpy x1,x0,b
-    asl #$2,b,b
-    add x0,b                ;       times 1 + m
-    move b,x0
-    mac -x0,y1,b            ;       times h
-    asr #$5,b,b
-    add b,a                 ;       g hp
-    move x:(r3+$13),b
-    add a,b                 ;       b = bp
-    add b,a
-    move a,x:(r3+$13)
-    move b,x:(r2)+ b,y1      ;       bp, kept for Tone
-    mpy y1,y0,a             ;       g bp
-    move x:(r3+$14),b
-    add a,b                 ;       lp
-    move b,x:(r2)+
-    add a,b                 ;       s2 = lp + g bp
-    move b,x:(r3+$14)
-    bra join
 ; === P: Tone and the output's next value, then a strike or the pitch
 ; --- Tone: a one-pole low-pass at 4 f0 2^(9 tone), over the drum and the pulse's leak
 php:
-    lua (r3+$1b),r2
-    move x:(r3+$f),x0
+    lua (r3+$e),r2
+    move x:(r3+$1f),x0
     move x:(r2)+,y1
     mpy x0,y1,a x:(r2)+,y0
     asl #$8,a,a
     move a,y1               ;       its factor, at most 1
-    move x:(r3+$15),x0
+    move x:(r3+$25),x0
     mpy y0,x0,b             ;       the pulse's leak
-    move x:(r3+$19),x0
+    move x:(r3+$29),x0
     add x0,b                ;       and bp
     move x:(r2),a
     sub a,b
@@ -321,10 +255,76 @@ nohit:
     move x:(r2)+,x0
     cmp x0,a
     tgt x0,a                ;       at most 840 Hz
-    move a,x:(r3+$f)
+    move a,x:(r3+$1f)
+    bra join
+; === R: the resonator
+; --- Q43/R165: F = F0' (1 + m); g = pi F / 8, r = 1 / (1 + q f), 1 - h = e - e^2, e = r g + g^2
+phr:
+    lua (r3+$1e),r2
+    move x:(r2)+,x0
+    move x:(r2)+,y1
+    mpy x0,y1,a x:(r2)+,x1
+    asl #$2,a,a
+    add y1,a x:(r2)+,x0
+    move a,y1               ;       y1 = F
+    mpy y1,x1,a
+    asr a
+    move a,y0               ;       y0 = g
+    mpy x0,y1,a x:(r2)+,x0
+    asl #$2,a,a
+    add x0,a                ;       (1 + q f) / 4096 (and the carry is clear for the division)
+    move a,x1
+    tfr x0,a
+    rep #<$14
+    div x1,a
+    move a0,x1              ;       x1 = r * 2^-4
+    mpy x1,y0,a
+    asl #$4,a,a
+    mac y0,y0,a
+    move a,x0               ;       e
+    mac -x0,x0,a
+    move a,y1               ;       y1 = 1 - h
+; --- the filter: hp = (in - (r + g) s1 - s2) h, bp = s1 + g hp, s1 = bp + g hp,
+;     lp = s2 + g bp, s2 = lp + g bp. g hp is made of two parts: the states', and the input's,
+;     g in h = 1.2 pi / 500 (1 + m) (the pulse - 0.2 retrigger) h
+    move x:(r2)+,x0
+    mpy -x1,x0,a
+    asl #$4,a,a             ;       - r s1
+    mac -y0,x0,a x:(r2)+,b    ;       - g s1
+    sub b,a                 ;       - s2
+    move a,x0
+    mac -x0,y1,a            ;       times h
+    move a,x0
+    mpy y0,x0,a             ;       the states' part of g hp
+    move x:(r2)+,b
+    move x:(r2)+,x0
+    move x:(r2)+,x1
+    mac -x1,x0,b x:(r2)+,x0   ;       the pulse - 0.2 retrigger
+    move b,x1
+    mpy x1,x0,b
+    move b,x0
+    move x:(r3+$1e),x1
+    mpy x1,x0,b
+    asl #$2,b,b
+    add x0,b                ;       times 1 + m
+    move b,x0
+    mac -x0,y1,b            ;       times h
+    asr #$5,b,b
+    add b,a                 ;       g hp
+    move x:(r3+$23),b
+    add a,b                 ;       b = bp
+    add b,a
+    move a,x:(r3+$23)
+    move b,x:(r2)+ b,y1      ;       bp, kept for Tone
+    mpy y1,y0,a             ;       g bp
+    move x:(r3+$24),b
+    add a,b                 ;       lp
+    move b,x:(r2)+
+    add a,b                 ;       s2 = lp + g bp
+    move b,x:(r3+$24)
 join:
 ; --- every sample: the output as the model left it
-    move x:(r3+$1f),b
+    move x:(r3+$12),b
     lua (r3+$34),r3   ;       r3 -> past the data
     nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out

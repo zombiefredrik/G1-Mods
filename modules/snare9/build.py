@@ -61,8 +61,8 @@ def build(b, new_type):
     # the X words by name, in snare9.asm's order (its header): each turn's words as its pointer meets them
     names = ("PH ONE H CHB FMK SNK HOLD RQ SDCE SAMP DDCE DAMP FMD FMV FMA SF0 RT WS U0 C047 U1 HC C065 K4 K3 K2 "
              "K1 K0 DSW C065B L4 L3 L2 L1 L0 C06 C0116 DL CD DLP CLCG NS N1 RGQ N2 HN GNH CH HLP C0180 SL LEVEL "
-             "OUTV GATE JOB C16 MASK KC3 KC2 KC1 KC0 F0 FMAX PA2 PA1 DDC PB2 PB1 PC2 PC1 SDC C01 C180 PD3 PD2 PD1 "
-             "PQ4 PQ3 PQ2 PQ1 C875 NG2 NG1 NG0").split()
+             "OUTV GATE JOB C16 MASK KC3 KC2 KC1 KC0 F0 FMAX PA2 PA1 DDC PB2 PB1 PC2 PC1 SDC PD3 PD2 PD1 PQ4 PQ3 "
+             "PQ2 PQ1 C01 C180 C875 NG2 NG1 NG0").split()
     at = {n: i for i, n in enumerate(names)}
     x_init = [0] * len(names)
     values = dict(

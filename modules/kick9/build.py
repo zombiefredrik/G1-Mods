@@ -50,8 +50,8 @@ def build(b, new_type):
     frac3 = "2003 7210 e3a0"              # the same from d3
     scaled = lambda k: f"2002 c0fc {round(k / 127 * 2 ** 23):04x}"          # move.l d2,d0 / mulu.w #,d0: value / 127 * k
     # the X words by name, in kick9.asm's order (its header): each turn's words as its pointer meets them
-    names = ("PH ONE H CHB CCDN TF TL LEVEL OUTV GATE C16 MASK KC3 KC2 KC1 KC0 F0 FMAX TT DIRT CLCG NS CNG CNLP AN "
-             "CPN PN DIRTE P SC SB SA BODY TONE MIX4 CENV FMLP CCHP CHP S1 RGH5 S2 H5 G5 CLK FW FDC FM FMA SF0 "
+    names = ("PH ONE H CHB CCDN CENV FMLP CCHP CHP S1 RGH5 S2 H5 G5 CLK FW FDC FM FMA SF0 TF TL LEVEL OUTV GATE "
+             "C16 MASK KC3 KC2 KC1 KC0 F0 FMAX TT DIRT CLCG NS CNG CNLP AN CPN PN DIRTE P SC SB SA BODY TONE MIX4 "
              "CENV2 BELP TELP C03 C0075 VCA4 BW BDC BENV CTRD TENV CCUP CLP").split()
     at = {n: i for i, n in enumerate(names)}
     x_init = [0] * len(names)

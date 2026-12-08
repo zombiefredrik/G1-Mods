@@ -20,7 +20,7 @@
 ;   4  Trig (looked at here: a trigger must last four samples): a strike sets the envelopes, the
 ;      hold and the phases; else one of four slow jobs in turn: the pitch (Tune's, moved by the
 ;      Pitch input, a semitone $8000); the envelopes' decays (Decay's, moved by Punch and
-;      Snappy) and the coupling; the two one-poles' factors; the noise's low-pass.
+;      Snappy); the two one-poles' factors and the coupling; the noise's low-pass.
 ; What Plaits works out a sample at 48 kHz is the same time or frequency a step here. Ours and
 ; not Plaits': the waveshaper as a polynomial (within 0.05 of it), Snappy as it is (Plaits':
 ; 1.1 s - 0.05), one-poles as 1 - exp(-w), a plain strike 0.6 of a full one (Plaits': 0.3), and
@@ -46,9 +46,10 @@
 ; [59] coefficients,, [60] 2^f / 2, [61] F0 (Tune), [62] 0.28: 840 Hz,
 ; [63] 2^-x - 1 = x (a1 + a2 x):, [64] a2, a1, [65] the drum envelope's decay (Decay),
 ; [66] 2^(7 s / 12) - 1:, [67] its two, [68] 2^(-7 s / 12) - 1:, [69] its two,
-; [70] the noise envelope's decay (Decay), [71] 0.1, [72] 1/80, [73] the drum's low-pass's,
-; [74] factor / 2 in z = 2 F:, [75] three, [76] the noise's high-pass's, [77] factor / 8,
-; [78] in z:, [79] four, [80] 8.75 / 16, [81] the noise filter's g / 2, [82] in v:, [83] three.
+; [70] the noise envelope's decay (Decay), [71] the drum's low-pass's,
+; [72] factor / 2 in z = 2 F:, [73] three, [74] the noise's high-pass's, [75] factor / 8,
+; [76] in z:, [77] four, [78] 0.1, [79] 1/80, [80] 8.75 / 16, [81] the noise filter's g / 2,
+; [82] in v:, [83] three.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
@@ -322,10 +323,10 @@ nohit:
     and #<$3,a
     move a1,x:(r2)+
     cmp #<$1,a
-    blt j1
+    blt j2
     beq j3
     cmp #<$2,a
-    beq j2
+    beq j1
 ; --- the pitch: F0' = F0 * 2^(octaves): the octaves * 2^16 in a word, whole ones above the fraction
     move x:$0,x0            ; @in2  Pitch
     move x:(r2)+,y0          ;       1/6: a semitone is 2^-8, an octave 12 of them, / 128
@@ -362,7 +363,7 @@ nohit:
     move a,x:(r3+$f)
     bra join
 ; --- the decays in use: the drum's is Decay's by 2^-(Punch^2) and 2^(7 s / 12), the noise's by
-;     2^(-7 s / 12), s Snappy; the coupling: (1 - F / 2)^2 Punch^2, on when over 0.1
+;     2^(-7 s / 12), s Snappy
 j1:
     lua (r2+$8),r2
     move x:(r3+$4),x0
@@ -399,31 +400,11 @@ j1:
     tfr y0,a
     mac y1,y0,a
     move a,x:(r3+$8)
-    move x:(r3+$f),a
-    asr a
-    move x:(r3+$1),b
-    sub a,b
-    move b,y0
-    mpy y0,y0,a
-    move a,y0
-    mpy y0,x0,a
-    move a,x0               ;       the coupling's reach
-    move x:(r2)+,y0
-    move x:(r2)+,y1
-    mpy x0,y1,b
-    move #$80,y1            ;       -1: the phases turn back mirrored
-    cmp y0,a
-    bgt jset
-    clr b
-    move x:(r3+$1),y1
-jset:
-    move b,x:(r3+$10)
-    move y1,x:(r3+$11)
     bra join
 ; --- the one-poles' factors, 1 - exp(-w), polynomials in z = 2 F: the drum's low-pass (w at
 ;     three times the pitch), the noise's high-pass (ten times)
 j2:
-    lua (r2+$12),r2
+    lua (r2+$10),r2
     move x:(r3+$f),a
     asl a
     move a,x0
@@ -450,6 +431,28 @@ j2:
     mpy x0,y1,a
     asl #$3,a,a
     move a,x:(r3+$2f)
+; --- the coupling: (1 - F / 2)^2 Punch^2, on when over 0.1
+    move x:(r3+$f),a
+    asr a
+    move x:(r3+$1),b
+    sub a,b
+    move b,y0
+    mpy y0,y0,a
+    move a,y0
+    move x:(r3+$e),x0
+    mpy y0,x0,a
+    move a,x0               ;       the coupling's reach
+    move x:(r2)+,y0
+    move x:(r2)+,y1
+    mpy x0,y1,b
+    move #$80,y1            ;       -1: the phases turn back mirrored
+    cmp y0,a
+    bgt jset
+    clr b
+    move x:(r3+$1),y1
+jset:
+    move b,x:(r3+$10)
+    move y1,x:(r3+$11)
     bra join
 ; --- the noise's low-pass at 35 times the pitch, at most 7.2 kHz: g / 2 a polynomial in
 ;     v = 8.75 F, r from Snappy, h = 1 / (1 + r g + g^2) a division of 14 steps

@@ -21,6 +21,18 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **the drums' turns put in a cheaper order: Kick8 110, Kick9 103, Hat8
+  87, Snare9 115 cycles** (they were 114, 114, 90 and 119). Nothing computed differently; what a module
+  is charged is its dearest way from word 0 to its end, and three things on that way are a matter of
+  order: (1) the way in: the chain of tests after word 0 costs 10, 14, 19 or 19 cycles depending on the
+  turn, so the dearest turn should be the first test's (Kick9: its VCA's turn had the dearest way);
+  (2) the way out: every turn but the last written ends in a branch to the end, 4 cycles, so the dearest
+  turn should be the last written (Kick8's resonator, Hat8's VCA), and within a turn the common arm
+  should be the one that falls through (Kick9's pulse arm now stands before its turn); (3) slow jobs
+  that take turns should be of a size, and the largest have the shortest way in (Snare9: the coupling
+  moved from the decays' job to the one-poles'). Each module's test passes as before (20, 21, 17 and 19
+  cases). `turns.py` and `sections.py` (kept with the generators, outside this repository) print a
+  module's turns and parts with their costs.
 - [Modules] zombieFredrik, Claude: **Kick8 and Snare8 hold their output: 114 and 112 cycles where 119 and
   117.** They stepped to each of the model's values in four equal parts, which cost every sample a read,
   an addition and a write more than holding it; Hat8, Kick9 and Snare9 already held. What a held value
