@@ -1,0 +1,33 @@
+{
+  "frame": "frame8",
+  "sub": 28,
+  "name": "Snare9",
+  "fullname": "Snare drum, 909 kind",
+  "summary": "A snare drum of the TR-909's kind: two oscillators at 1 : 1.47 that an envelope lifts at the strike, and filtered noise whose envelope holds before it falls. Trig, an Accent and a Pitch input; Tune, Decay, Snappy, Punch, Accent, Level.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_snare9.py"
+  ],
+  "about": [
+    "A trigger restarts two oscillators, the second 1.47 times the first: the drum. An envelope lifts their pitch at the strike and lets it fall in a few milliseconds; Punch is how far. They pull at each other a little as they turn, as the 909's do, more with Punch.",
+    "The snares are noise through a low-pass at 35 times the pitch and a high-pass at ten times. Their envelope holds for 40 to 70 ms before it falls, which is the 909's long sizzle. Snappy moves the weight from the drum to the snares and sharpens the noise's filter; Decay lengthens both.",
+    "A strike is always 0.6 of a full one; the Accent input, read at the trigger, adds the rest by the Accent knob's share. The Pitch input moves the pitch as a note does.",
+    "After the synthetic snare drum of Mutable Instruments' Plaits (Emilie Gillet, MIT), which takes its mode ratio, the coupling and the noise's filters and envelope from the 909's schematics; written again in fixed point. Its sustain mode is left out.",
+    "It runs at a quarter of the sample rate and holds each value for its four samples, so nothing over 12 kHz but what that folds over."
+  ],
+  "usage": [
+    "A clock or a sequencer's gate into Trig, Out to a mixer: Tune at 75 (180 Hz), Snappy and Punch in the middle.",
+    "A sequencer's second row into Accent: accented backbeats.",
+    "Snappy at 0 and Punch up: a 909 tom. Snappy at 127 and Decay short: a noise hit.",
+    "With Kick9: the 909's pair."
+  ],
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as the Snare is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2, the fourth turn a strike or one of four slow jobs. 84 X words: the last streams are reached from r2 and the tail is two lua. A trigger must last four samples.",
+  "patch_notes": {
+    "snare9.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."
+  }
+}

@@ -5,6 +5,24 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Snare9 (frame8's variant 28): a snare drum of the TR-909's kind, 119
+  cycles.** From Plaits' SyntheticSnareDrum (MIT; its notice in the module's `LICENSE`), which takes its
+  mode ratio (1.47), the oscillators' coupling and the noise's filters and held envelope from the 909's
+  schematics. Trig, Accent, Pitch; Tune, Decay, Snappy, Punch, Accent, Level. Built as the Snare is: the
+  model at 24 kHz in four turns, the fourth a strike or one of four slow jobs (the pitch; the envelopes'
+  decays, which Punch and Snappy move as Plaits has them, and the coupling; the two one-poles' factors;
+  the noise's low-pass with its one division), the output held. The oscillators' phases are kept as half
+  the turn, so the coupling's threshold and the mirrored turn-back fit a word; the waveshaper
+  2 t / (1 + |t|) is a polynomial of the fourth degree (within 0.05 of it: no division for it). In
+  floats the model at 24 kHz without the noise is Plaits' at 48 kHz within 1 % in level and decay; with
+  it the levels agree within 5 % (the noise at Plaits' own level: what the rate cuts above 12 kHz and
+  what it folds roughly cancel). Ours and not Plaits': that polynomial, Snappy as it is, one-poles as
+  1 - exp(-w), a plain strike 0.6 of a full one, the noise's low-pass no higher than 7.2 kHz. New 68k
+  words (the hold's length; a table read from its other end, so one square-root table gives both of
+  Snappy's levels) were assembled with the cross assembler. `drumgen.py` can now lay a module's data out
+  in another order than its code's. `check_snare9.py`: nineteen cases; without the noise within 8 % of
+  the model (they are within 2 %), with it the levels within 20 % (within 5 %). Measured in the bench:
+  104.4 cycles a sample on average, 119 told to the OS; 415 words of code, 84 of X.
 - [Modules] zombieFredrik, Claude: **Kick9 (frame8's variant 27): a bass drum of the TR-909's kind, 114
   cycles.** Fredrik, with the three 808 drums playing: rather the 909. From Plaits' SyntheticBassDrum (MIT,
   "inadvertently 909-ish" in its author's words; its notice in the module's `LICENSE`): an oscillator
