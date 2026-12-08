@@ -169,6 +169,8 @@ def new_build(rom, types):
         G.set_frames([(int(t), params[f]) for t, f in reg["frames"].items()])
     else:
         G.set_frames(None)
+    # the frames' type table: below the panel functions' variations, or without them at the top of the free RAM
+    G.set_table(any(getattr(a, "__module__", "") == "g1sys_panel" for a in types))
     b = Build(rom)
     for add in types:
         add(b)
@@ -280,7 +282,6 @@ def main():
         EXPERIMENTS[name] = (name, [mods[n].add for n in name.split(",")], [])
     try:
         types, in_place = EXPERIMENTS[name][1:]
-        G.set_table(panel)                # the frames' type table: below the panel's variations, or without them at the top
         rom = patch(brought, list(types) + ([system_part("panel")] if panel else []), in_place)
     except BuildError as e:
         sys.exit(str(e))
