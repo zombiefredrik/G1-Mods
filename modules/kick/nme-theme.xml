@@ -1,0 +1,39 @@
+	<module component-id="m119" width="255" height="62">
+		<name>Kick</name>
+		<connector x="2" y="46" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="trig" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="out" />
+		</connector>
+		<knob x="14" y="20" size="21">
+			<parameter component-id="p1" alt="tune" />
+		</knob>
+		<label x="12" y="6">Tune</label>
+		<knob x="49" y="20" size="21">
+			<parameter component-id="p2" alt="decay" />
+		</knob>
+		<label x="47" y="6">Decay</label>
+		<knob x="84" y="20" size="21">
+			<parameter component-id="p3" alt="tone" />
+		</knob>
+		<label x="82" y="6">Tone</label>
+		<knob x="119" y="20" size="21">
+			<parameter component-id="p4" alt="punch" />
+		</knob>
+		<label x="117" y="6">Punch</label>
+		<knob x="154" y="20" size="21">
+			<parameter component-id="p5" alt="bend" />
+		</knob>
+		<label x="152" y="6">Bend</label>
+		<knob x="189" y="20" size="21">
+			<parameter component-id="p6" alt="accent" />
+		</knob>
+		<label x="187" y="6">Accent</label>
+		<knob x="224" y="20" size="21">
+			<parameter component-id="p7" alt="level" />
+		</knob>
+		<label x="222" y="6">Level</label>
+		<label x="17" y="48">Trig</label>
+		<label x="220" y="48">Out</label>
+	</module>

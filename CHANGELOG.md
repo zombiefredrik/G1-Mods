@@ -5,6 +5,19 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Kick, frame8's variant 24** (`modules/kick/`): a bass drum after the
+  TR-808's circuit, new here (not from NM 3.03 Dirty), written after the "808 bass drum model, revisited" of
+  Mutable Instruments' Plaits (`analog_bass_drum.h`, Emilie Gillet, MIT; its notice is in the module's
+  `LICENSE`), without its sustain mode. Trig in, Out; Tune (half a semitone a step from E0), Decay (10 ms to
+  a second), Tone, Punch (the strike's pitch rise), Bend (the drum pulling its own pitch), Accent, Level.
+  In 24-bit fixed point at 96 kHz: everything linear at 1/16 of the model's levels, the resonator's states,
+  the tone filter's and the retrigger pulse in 48 bits (a 24-bit state at 50 Hz stops moving long before
+  the drum has rung out), the frequency as Hz / 3000, the damping 1 / (1 + q f) a division of 24 steps a
+  sample as the diode's two are; the knobs' laws are tables the 68k looks up (`Build.put_flash`). 227 words
+  of code, 44 of X. `check_kick.py` has the model in floats and compares eleven settings with it: peak,
+  pitch, and the level 100, 300 and 600 ms after the strike are each within 1 % (6 % allowed), and without
+  a note nothing comes out. Only a trigger input so far: no pitch input, and a trigger's level does not
+  set the accent.
 - [Lab] zombieFredrik, Claude: `tests/run_all.py` with `G1MODS_PACKOS=data G1MODS_PARAMS=shared
   G1_BOOTMS=4000`: 34 of 35 pass, and `check_erase.py` stopped on a Python error, in its own case of the
   store as Clavia has it: with the parameters' tables in the flash too the OS itself stops when it reads them
