@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **a `LICENSE` in each of our modules' folders** (Fold, TZFM, StrikeFold,
+  LPG): the MIT text their `module.json` names, and for LPG, whose vactrol's fall is written after the
+  LPGEnvelope of Mutable Instruments' Plaits, that work's own copyright line and licence text (Emilie
+  Gillet, MIT). It was credited in the source and the description; the notice itself was missing, and the
+  licence asks for it wherever the work goes. No code changed.
 - [Docs] zombieFredrik, Claude: **an unplugged master input reads E4**, 329.6 Hz whatever the note (measured),
   as Clavia's slaves: `g1rom.py`'s comments and the TZFM's texts said "the note's own". Texts only.
 
