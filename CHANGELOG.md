@@ -5,6 +5,13 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **a `LICENSE` in each of our twelve modules' folders** (Fold, TZFM,
+  StrikeFold, LPG, CSaw, Swarm, Byte, Acid, CZ, Triple, Chip, Rings): the MIT text their `module.json` names,
+  and, for the six written after someone else's code, that work's own copyright line and licence text: Braids
+  for CSaw, Swarm and Triple (Triple also has its table of intervals), Plaits for LPG's vactrol (Emilie Gillet,
+  MIT), Open303 for Acid (Robin Schmidt, MIT), MAME's `upd933.cpp` for CZ (Devin Acker, BSD-3-Clause). They
+  were credited in the sources and the descriptions, but the notices themselves were missing, and both
+  licences ask for them wherever the work goes. All are GPL-compatible. No code changed.
 - [Tests] zombieFredrik, Claude: **the whole suite on `more-modules`: 30 of 34 pass** (`EVALUATE.md` has the
   four). Two need `all+panel`, which no longer builds: the package has 354 bytes of RAM left in a build with
   frames. Two are `check_flipflop.py`'s "RS, Clk unplugged" (and its alias): Q high one control step before

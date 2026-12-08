@@ -40,6 +40,12 @@ What they showed about the frames and the builder:
   starts low without touching the patch: this `all` is big enough to be stored from `$15FFE0` on in the
   rack ROM's image, which is also what the OS's RAM there starts as, and the LFO's start follows it.
 
+**Licences.** Our modules are MIT (`module.json`), and each folder has its `LICENSE`. Six are written after
+someone else's code, in DSP56300 assembler, and carry that work's own notice there: CSaw, Swarm and Triple
+(Braids), LPG (Plaits' LPGEnvelope), both Emilie Gillet's, MIT; Acid (Open303, Robin Schmidt, MIT); CZ (MAME's
+`upd933.cpp`, Devin Acker, BSD-3-Clause). All GPL-compatible. Rings is not from Mutable's code; Mutable asks
+that a derivative does not keep a module's name, so its name is open.
+
 Not ported, and why: ChipArp and Source are control-rate (`control_type` does not take a frame yet); Divider
 has 36 parameters; Wave and Speak keep banks in the flash; the Reverb needs 2,754 words of X and Y.
 
