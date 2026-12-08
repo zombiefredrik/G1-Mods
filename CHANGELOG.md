@@ -5,6 +5,24 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Hat (frame8's variant 26): a hi-hat after the TR-808's circuit, 90
+  cycles.** From Plaits' 808 hi-hat (MIT, its notice in the module's `LICENSE`): six square oscillators, a
+  resonant band-pass, the swing VCA (x / (1 + |x|), a division of 14 steps) and a high-pass; not its
+  sustain mode. Trig and Accent inputs as the Kick's, and **an Open input** in place of Pitch: it moves
+  the envelope's decay from Decay's to the longest, so a sequencer's second row gives closed and open hats
+  from one module, the open one choked when the gate ends. Tune, Decay, Tone, Noise, Accent, Level. Built
+  as the Kick is (the model at 24 kHz, a quarter of its step each sample, each turn's words through r2),
+  with two differences: **the output is held** for the model's four samples and not stepped, which leaves
+  what the rate folds over above 12 kHz in the sound (a hat's top lives there; in floats a quarter of the
+  hat's energy at Tone's top is over 12 kHz, which a model at 24 kHz cannot have), and **every coefficient
+  is the 68k's**: Tune's routine writes the six oscillators' steps (the Kick's Tune table by each ratio:
+  `lsr.l #6 / mulu.w / lsr.l #8 / lsr.l #1`, assembled with the cross assembler), Tone's writes the two
+  filters' five words from four tables, so the DSP has no slow job. An oscillator is a phase that wraps
+  and `add y1,b ifmi`: five cycles. Ours and not Plaits': the Open input; Noise is plain noise where
+  Plaits' is noise at a clock. `check_hat.py`: fifteen cases against the model in floats (the oscillators
+  run free, so levels and zero crossings are compared, within 20 % and 15 %; they are within 10 %).
+  Measured in the bench: 78.4 cycles a sample on average, 90 told to the OS. 208 words of code, 45 of X.
+  Kick, Snare and Hat together: 326 cycles, 42 % of a DSP.
 - [NME data] zombieFredrik, Claude: **the Kick's and the Snare's knobs start to the right of the module's
   name.** Their first label (Tune, at x 12) lay under the name in NME, as Fredrik saw on the panel: the
   Kick's seven knobs now go from x 42 in steps of 31, the Snare's six from 46 in steps of 35. Checked by
