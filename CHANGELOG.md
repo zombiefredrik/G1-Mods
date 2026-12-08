@@ -5,6 +5,21 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **the Kick's turns through a pointer: 119 cycles where it was 185** (and 490 at
+  96 kHz), 260 words of code where it was 306, 53 X words where it was 69. Four things, none of them the
+  model's: (1) each turn's X words lie in the order the turn meets them and are read through r2 with
+  post-increment, most of them as the parallel move of an instruction that computes, so they cost no cycle
+  of their own (a displaced move is 2); a word another turn owns is still read by its displacement.
+  (2) The diode's two divisions are of 12 steps and the damping's of 20, where all three were of 24: the
+  diode only shapes the strike (11 bits of it are within 0.1 % of the curve), the damping needs its bits at
+  long decays and high pitches. The carry a division wants clear is left clear by the addition before it, so
+  the `andi #$fe,ccr` (3 cycles) is gone. (3) Trig is looked at once a model step, in the turn that then
+  starts the pulses, where every sample looked and left a note: a trigger must last four samples now
+  (42 us). (4) 2^octaves is the cubic and a shift by a register (`asl b1,a,a`), where it was a table of
+  eleven words. Also: the turns' tests are ordered so the dearest turn has the cheapest way in, the two
+  arms that only run while a pulse decays are out of line, and the tail is one `lua`. `check_kick.py`: the
+  nineteen cases within 1 % of the model, as before; measured in the bench 98.9 cycles a sample on
+  average. The turns are 77 to 104 if every instruction ran, 31 on top every sample.
 - [Modules] zombieFredrik, Claude: **the Kick at a quarter of the rate, in four turns: 185 cycles where it was
   490.** The same circuit model (Plaits' 808 bass drum), run at 24 kHz and a quarter of its step each sample:
   a module's cost is its dearest sample, so the step is cut in four parts that take turns (the pulse and
