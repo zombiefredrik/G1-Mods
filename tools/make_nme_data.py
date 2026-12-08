@@ -31,6 +31,32 @@ def editor_index(m):
     return m.variant[0] * 1000 + m.variant[1] if m.variant else m.type
 
 
+CYCLES_A_PERCENT = 7.82     # of a DSP, as NME's own figures have it (the OscC: 39 cycles, 4.9873 %)
+
+
+def with_load(m, mods):
+    """The entry with its load, NME's `cycles` (per cent of a DSP), worked out from the module's code as the
+    OS is told it (g1rom.cycles): audio-rate code every sample, control-rate code one sample in four, as
+    NME's own figures count Clavia's. A written figure is a guess, and a patch that is over a DSP's cycles
+    gets no voice at all: the meter has to say so before the synth does."""
+    sources = [f for f in sorted(os.listdir(m.dir)) if f.endswith(".asm")]
+    if len(sources) != 1:
+        return mods
+    path = os.path.join(m.dir, sources[0])
+    text = open(path).read()
+    called = re.search(r"^\s+jsr\s+(\w+)", text, re.M)
+    library = None
+    if called:
+        lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
+        library = next((os.path.join(lib, f) for f in sorted(os.listdir(lib))
+                        if re.search(rf"@{called[1]}\b", open(os.path.join(lib, f)).read())), None)
+    n = patch_rom.G.cycles(path, library)
+    per_cent = n / CYCLES_A_PERCENT / (1 if m.meta.get("kind") == "audio" else 4)
+    mods, done = re.subn(r'(<attribute name="cycles" type="double" value=")[^"]*(")', rf"\g<1>{per_cent:.1f}\g<2>", mods)
+    assert done == 1, m.folder
+    return mods
+
+
 def entries(m):
     """A module's two entries for NME, (modules.xml's, the theme's), each starting with a newline.
     A frame's variant keeps its own entries as they would be for a module of its own, and gets here what
@@ -39,6 +65,7 @@ def entries(m):
     it stands) and the custom parameter that holds the subtype."""
     read = lambda f: "\n" + open(os.path.join(m.dir, f), encoding="utf-8").read().rstrip("\n")
     mods, theme = read("nme-modules.xml"), read("nme-theme.xml")
+    mods = with_load(m, mods)
     if not m.variant:
         return mods, theme
     frame, sub = m.variant

@@ -5,6 +5,25 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [NME data] zombieFredrik, Claude: **a module's load in NME is worked out, not written** (`make_nme_data.py`,
+  `with_load`): the `cycles` of each entry (per cent of a DSP) comes from the module's code as the OS is told
+  it (`g1rom.cycles`; control-rate code a quarter, as NME's figures count Clavia's; 7.82 cycles a per cent,
+  from the OscC's). The written figures were guesses and far too low for audio modules (Kick 4.5, Acid 4.0,
+  Circles 5.0, Chip 2.5): now Kick 62.7, Triple 68.2, Circles 64.8, Acid 39.9, Osc String 29.5, Chip 28.1,
+  CSaw 27.5, Byte 20.7, Fold 11.3. Why it matters: Fredrik's patch in G1-Emu (Kick, Chip, two sequencers)
+  stopped altogether when an OscC was added. Nothing had crashed: Kick 490 + Chip 220 + OscC 39 + two
+  outputs is 771 cycles with the sequencers on top, over a DSP's 780, and a patch over the budget gets no
+  voice, so its sequencers stop too. Reproduced in the bench: silent with all three, playing with any one
+  of them taken out. The meter said 12 %. `check_nme_data.py` passes.
+- [Tests] zombieFredrik, Claude: **the bench was compiled against another NME tree than the one beside it**
+  (`NME_DIR` in our build pointed at an older NME without variants, not at `../Nomad2026`), so it sent a
+  variant as its frame and never ran NME's own serialiser on one. With the bench on the right tree
+  `check_chip.py`, `check_cz.py`, `check_triple.py`, `check_swarm.py` and `check_byte.py` failed: NME wrote a
+  variant's parameter at the width of its own maximum (3 bits for 0-7) where the frame's are 7 bits, and
+  the OS answered "stream execute error" (or, for Byte, took other values). Fixed in NME (branch
+  `more-modules` of the fork, 52cd5c0: a variant's parameters travel at its frame's width, with a test);
+  the five pass again, and `chip.pch` goes up from NME itself in G1-Emu. **`more-modules` as pushed here
+  needs that NME commit**: "a variant's parameter can have a maximum of its own" was said to need only data.
 - [Modules] zombieFredrik, Claude: **the Kick's accent only adds.** A strike is always a plain strike (the
   model's accent 0.3); the Accent input, read at the trigger, adds the Accent knob's share of the rest, a
   full control level being all of it. With nothing at the input the knob does nothing, as on the 808. It was
