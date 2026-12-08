@@ -446,6 +446,14 @@ class Build:
         assert self.flash_at <= DATA_FLASH_END
         return addr
 
+    def put_once(self, data):
+        """Read-only data that more than one module may ask for (a knob's law as a table): stored once."""
+        once = self.__dict__.setdefault("once", {})
+        key = bytes(data)
+        if key not in once:
+            once[key] = self.put_flash(key)
+        return once[key]
+
     def get(self, addr, n):
         """n bytes of the package, put there earlier."""
         for at, data in self.blocks + self.flash_blocks:

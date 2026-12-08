@@ -17,7 +17,7 @@
     "A trigger starts a short pulse. Its edges strike a resonator at Tune's pitch, and that ringing is the drum: Decay is how long it rings, from a click of 10 ms to a second. A strike is always as hard as a plain strike; an accent makes it harder. The Accent input is read at the trigger, and the Accent knob is how much a full level there adds: a sequencer's second row or a keyboard's velocity accents step by step, and with nothing at the input the knob does nothing, as on the machine it comes from.",
     "Punch raises the pitch for the first 6 ms, the snap of the attack. Bend lets the drum's own swing pull its pitch, so a loud drum starts higher and sinks as it dies away: the 808's droop. Tone opens a lowpass over the result and lets more of the strike's click through.",
     "The Pitch input moves the pitch as a note does (a keyboard's Note, a NoteSeq), from five octaves under Tune to six over it, up to 840 Hz: the drum plays a bassline. Its loudness does not change with the pitch.",
-    "After the \"808 bass drum model, revisited\" of Mutable Instruments' Plaits (Emilie Gillet, MIT), which follows the TR-808's circuit part by part, written again in fixed point at 96 kHz. Its sustain mode is left out.",
+    "After the \"808 bass drum model, revisited\" of Mutable Instruments' Plaits (Emilie Gillet, MIT), which follows the TR-808's circuit part by part, written again in fixed point. Its sustain mode is left out.",
     "It is not an exact 808: the circuit's parts are all there, at a quarter of the sample rate."
   ],
   "usage": [

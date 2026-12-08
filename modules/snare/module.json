@@ -1,0 +1,33 @@
+{
+  "frame": "frame8",
+  "sub": 25,
+  "name": "Snare",
+  "fullname": "Snare drum",
+  "summary": "A snare drum after the TR-808's circuit: two struck modes, an octave apart, and enveloped noise through a band-pass. Trig, an Accent and a Pitch input; Tune, Decay, Tone, Snappy, Accent, Level.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_snare.py"
+  ],
+  "about": [
+    "A trigger starts a short pulse. Its edges strike two resonators, one at Tune's pitch and one an octave over it: the drum's shell. Tone moves the weight from the low one to the high one. The same trigger opens an envelope over noise, which goes through a band-pass at sixteen times the pitch: the snares. Snappy is how much of them there is, and takes as much of the shell away. Decay lengthens both.",
+    "A strike is always as hard as a plain strike; an accent makes it harder, shell and snares alike. The Accent input is read at the trigger, and the Accent knob is how much a full level there adds, as on the Kick.",
+    "The Pitch input moves the pitch as a note does, from five octaves under Tune to six over it, up to 840 Hz; the noise's band follows it.",
+    "After the 808 snare drum model of Mutable Instruments' Plaits (Emilie Gillet, MIT), which follows the TR-808's circuit part by part, written again in fixed point. Of its five modes the two the 808 has; its sustain mode is left out. Ours and not Plaits': the accent reaches the noise too, and the noise envelope's decay does not depend on Snappy.",
+    "It is not an exact 808: the circuit's parts are there, at a quarter of the sample rate, so nothing over 12 kHz."
+  ],
+  "usage": [
+    "A clock or a sequencer's gate into Trig, Out to a mixer: Tune at 75 (180 Hz), Snappy in the middle.",
+    "A sequencer's second row into Accent: accented backbeats.",
+    "Snappy at 0, Tone low, Tune down: a tom. Snappy at 127 and Decay short: a closed hat of sorts.",
+    "A keyboard's Note into Pitch: a tuned snare, its noise following."
+  ],
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as the Kick is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2. The fourth turn is a strike or one of four slow jobs in turn (the pitch and Tone's gains, each mode's coefficients, the noise filter's), so a knob or the Pitch input reaches the sound within 16 model steps (0.7 ms). 79 X words: the tail is two lua. A trigger must last four samples.",
+  "patch_notes": {
+    "snare.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."
+  }
+}

@@ -5,6 +5,27 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Snare (frame8's variant 25): a snare drum after the TR-808's circuit,
+  117 cycles.** From Plaits' AnalogSnareDrum (MIT, its notice in the module's `LICENSE`): the first two of
+  its modes (the 808's), not its sustain mode. Trig, Accent and Pitch inputs as the Kick; Tune, Decay,
+  Tone, Snappy, Accent, Level. Built as the Kick is: the model at 24 kHz, a quarter of its step each sample
+  (the pulse and the first mode; Trig, the second mode, the shell's sum and the noise's source; the
+  shell's soft clip, the noise's band-pass and the mix; a strike or a slow job), each turn's words read
+  through r2. New here: **the fourth turn runs one of four slow jobs in turn** (the pitch and Tone's gains;
+  each mode's coefficients, a division of 20 steps each; the noise filter's three coefficients and the
+  pulse's leak), so what only follows a knob or the Pitch input is worked out every fourth model step
+  (0.17 ms) and costs a quarter. The noise filter's g, r + g and h are polynomials in the pitch, fitted to
+  the exact ones within 0.7 %, so that turn has no division. What Plaits' constants are a sample at
+  48 kHz is kept as areas at 24 kHz (the pulse's tail, the spike it leaves past its low-pass): without the
+  noise the model at 24 kHz is the one at 48 kHz within 0.5 %. Ours and not Plaits': the accent reaches
+  the noise's envelope too (on the 808 the accent raises the whole drum), the noise envelope's decay
+  does not depend on Snappy, and a mode's g is pi f and not its tangent (flat by up to 1.6 % at 840 Hz).
+  79 X words, so its streams past word 63 are reached from r2 and the tail is two `lua`. The builder has
+  `put_once` (read-only data more than one module asks for is stored once): the Kick's and the Snare's
+  Tune are one table. `check_snare.py`: twenty cases against the model in floats; without the noise each
+  figure within 6 % (they are within 1 %), with it the levels within 20 % (the module's noise generator is
+  not where the model's is). Measured in the bench: 107.8 cycles a sample on average, 117
+  told to the OS; 377 words of code. Also: the Kick's `about` no longer says 96 kHz.
 - [Modules] zombieFredrik, Claude: **the Kick's turns through a pointer: 119 cycles where it was 185** (and 490 at
   96 kHz), 260 words of code where it was 306, 53 X words where it was 69. Four things, none of them the
   model's: (1) each turn's X words lie in the order the turn meets them and are read through r2 with

@@ -15,8 +15,9 @@ def hz(v):
 
 
 def table(b, f):
-    """A law as 128 words, one a value, kept where the build keeps what is only read."""
-    return b.put_flash(b"".join(W(f(v)).to_bytes(4, "big") for v in range(128)))
+    """A law as 128 words, one a value, kept where the build keeps what is only read (once, if another
+    module has the same law: the Snare's Tune)."""
+    return b.put_once(b"".join(W(f(v)).to_bytes(4, "big") for v in range(128)))
 
 
 def two_words(first, second):

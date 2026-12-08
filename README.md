@@ -68,6 +68,7 @@ connects to a 3.09.
 | 109 / 22 | Chip | A chip tune oscillator in eight modes: the NES's and Game Boy's pulse, wave, noise and triangle, the SID's PWM, combined waves and noise; a slave oscillator. |
 | 109 / 23 | Circles | A modal resonator of 16 partials, string to bell, struck through its In; Pitch, Structure, Brightness, Damping, Position. |
 | 109 / 24 | Kick | A bass drum after the TR-808's circuit, from Plaits' model: Trig; Tune, Decay, Tone, Punch, Bend, Accent, Level. |
+| 109 / 25 | Snare | A snare drum after the TR-808's circuit, from Plaits' model: Trig, Accent, Pitch; Tune, Decay, Tone, Snappy, Accent, Level. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the
