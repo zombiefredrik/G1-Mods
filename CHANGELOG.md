@@ -5,6 +5,20 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **the Kick at a quarter of the rate, in four turns: 185 cycles where it was
+  490.** The same circuit model (Plaits' 808 bass drum), run at 24 kHz and a quarter of its step each sample:
+  a module's cost is its dearest sample, so the step is cut in four parts that take turns (the pulse and
+  its diode; the FM pulse and the pitch's pulls; the resonator; the tone filter, a trigger waiting and the
+  Pitch input), and the output goes to each new value in four equal steps. Every sample only looks at Trig,
+  takes its turn and steps the output. Each of the three divisions is in a turn of its own. At 24 kHz the
+  states no longer need 48 bits (the fixed-point model with 24-bit states is the 48-bit one to three
+  digits), and the level the model loses at that rate (17 %) is given back to the strike. Fredrik's word:
+  it need not be an exact 808, rather a lower rate, and all three drums in one DSP. A patch of his with the
+  Kick, a Chip and an OscC was over a DSP's cycles; it is 498 of 780 now. `check_kick.py` compares the
+  nineteen cases with the model at 24 kHz, its output stepped up as the module's is: all within 1 %.
+  Measured in the bench: 133.5 cycles a sample on average, 185 told to the OS (the turns are 105 to 129,
+  with what every sample does on top). Not done: the constants read through a pointer, and the diode's
+  divisions as something cheaper, which would bring it to about 150.
 - [NME data] zombieFredrik, Claude: **a module's load in NME is worked out, not written** (`make_nme_data.py`,
   `with_load`): the `cycles` of each entry (per cent of a DSP) comes from the module's code as the OS is told
   it (`g1rom.cycles`; control-rate code a quarter, as NME's figures count Clavia's; 7.82 cycles a per cent,

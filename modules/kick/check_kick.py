@@ -5,7 +5,8 @@
 
 kick.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
 note at 0.1 s strikes it. Each case is compared with the model the module is written after,
-Plaits' AnalogBassDrum, here in floats at 96 kHz with the knobs' laws of build.py: the peak, the
+Plaits' AnalogBassDrum, here in floats at the 24 kHz the module runs it at (its output stepped
+up to 96 kHz as the module's is), with the knobs' laws of build.py: the peak, the
 level 100, 300 and 600 ms after the strike (each within 6 %), and the pitch counted over 200 ms
 from 50 ms on (within 5 Hz of the model's count, which goes in steps of 5).
 - The patch as it is; Tune 60; Decay 30 and 127; Punch and Bend at 0 (the plain decaying sine at
@@ -34,6 +35,7 @@ EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
 BASE = "1 109 8 36 80 64 64 64 100 100 0 "
 FS = 96000
+MODEL = 24000       # the module runs the model at a quarter of the rate, 1.2 times the strike to keep its level
 
 
 def diode(x):
@@ -52,17 +54,17 @@ def model(n, tune, decay, tone, punch, bend, accent, level, octaves=0.0, accent_
     decay, tone = decay / 127, tone / 127
     accent = 0.3 + 0.7 * accent / 127 * min(1.0, 4.0 * max(0.0, accent_in))
     attack_fm, self_fm = punch / 128, bend / 128
-    k_trig, k_fm = int(1.0e-3 * FS), int(6.0e-3 * FS)
-    k_pulse_decay, k_pulse_filter, k_retrig = 0.2e-3 * FS, 0.1e-3 * FS, 0.05 * FS
-    f0 = f0_hz / FS
-    scale = 0.001 / (f0_hz / 48000.0)
+    k_trig, k_fm = int(1.0e-3 * MODEL), int(6.0e-3 * MODEL)
+    k_pulse_decay, k_pulse_filter, k_retrig = 0.2e-3 * MODEL, 0.1e-3 * MODEL, 0.05 * MODEL
+    f0 = f0_hz / MODEL
+    scale = 1.2 * 0.001 / (f0_hz / 48000.0)
     q = 1500.0 * 2.0 ** (decay * 80.0 / 12.0)
     tone_f = min(4.0 * f0 * 2.0 ** (tone * 9.0), 1.0)
     leak = 0.08 * (tone + 0.25)
     pr, fr, height = k_trig, k_fm, 3.0 + 7.0 * accent
     pulse_ = pulse_lp = fm_lp = retrig = lp_out = tone_lp = s1 = s2 = 0.0
     out = []
-    for _ in range(n):
+    for _ in range(n * MODEL // FS):
         if pr:
             pr -= 1
             pulse = height if pr else height - 1.0
@@ -83,7 +85,7 @@ def model(n, tune, decay, tone, punch, bend, accent, level, octaves=0.0, accent_
         punch_ = 0.7 + diode(10.0 * lp_out - 1.0)
         f = f0 * (1.0 + fm_lp * 1.7 * attack_fm + punch_ * 0.08 * self_fm)
         g = math.pi * f
-        r = 1.0 / (1.0 + q * (f * FS / 48000.0))
+        r = 1.0 / (1.0 + q * (f * MODEL / 48000.0))
         h = 1.0 / (1.0 + r * g + g * g)
         hp = ((pulse - retrig * 0.2) * scale - r * s1 - g * s1 - s2) * h
         bp = g * hp + s1
@@ -92,7 +94,11 @@ def model(n, tune, decay, tone, punch, bend, accent, level, octaves=0.0, accent_
         s2 = g * bp + lp_out
         tone_lp += (pulse * leak + bp - tone_lp) * tone_f
         out.append(0.25 * tone_lp * level / 128)
-    return out, f0_hz
+    up, last = [], 0.0          # the output goes to each new value in four equal steps
+    for v in out:
+        up += [last + (v - last) * k / 4 for k in (1, 2, 3, 4)]
+        last = v
+    return up, f0_hz
 
 
 def measure(y):

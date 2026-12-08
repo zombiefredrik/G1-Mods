@@ -48,19 +48,29 @@ def build(b, new_type):
     leak = f"2003 c0fc {round(0.08 / 127 * 2 ** 23):04x} 0680 {W(0.02):08x}"      # move.l d3,d0 / mulu.w #,d0 / addi.l #,d0
     height = f"2002 c0fc {round(4.9 / 16 / 127 * 2 ** 23):04x}"              # move.l d2,d0 / mulu.w #,d0
     frac = "2002 7210 e3a0"               # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
-    x_init = [0] * 68
-    x_init[0], x_init[1] = W(hz(36) / 3000), W(5.1 / 16)
-    x_init[24:40] = (W(1 / 19.2), W(1 / 9.6), W(1 / 4800), W(0.044), W(1.4 / 64), 0x7FFFFF, W(0.7 / 16),
-                     W(2 ** -12), W(1.28 / 4), W(1.7 / 4), W(0.2), W(math.pi / 4), W(-0.8 / 16), 96, 576, 68)
-    # a plain strike's height, 1/6 (the Pitch input to octaves * 2^16), the octaves held to
-    # -5 .. below 6, the fraction's mask, 2^f / 2 as a cubic (c3, c2, c1, c0), 64 pi / 2000, the highest
-    # frequency (840 Hz), two words to keep things in, and 2^n / 64 for n = -5..5
-    x_init[44:55] = (W(5.1 / 16), W(1 / 6), (-5 << 16) & 0xFFFFFF, (6 << 16) - 1, 0x00FFFF,
-                     W(0.0786469 / 2), W(0.2261745 / 2), W(0.6951786 / 2), W(0.5), W(math.pi / 2000 * 64), W(0.28))
-    x_init[57:68] = [W(2.0 ** n / 64) for n in range(-5, 6)]
+    # the X words by name, in kick.asm's order (its header)
+    names = ("F0 QS TT LEAK H AFM SFM LEVEL GATE PEND ACCIN PH PR FR HT PULSE PLP SPULSE FLP RT SM SF0 SG ST S1 S2 LPW "
+             "SBP TL OUTV OUTD NTRIG NFM ONE CHB CPD CPF CRT C044 C1464 C0716 C1284 C174 C02 C212 PI4 CK C16 LO HI MASK "
+             "KC3 KC2 KC1 KC0 FMAX RT0 COUNT").split()
+    at = {n: i for i, n in enumerate(names)}
+    x_init = [0] * (len(names) + 11)
+    values = dict(
+        F0=W(hz(36) / 3000), HT=W(5.1 / 16), SF0=W(hz(36) / 3000),
+        NTRIG=24, NFM=144,                      # 1 ms and 6 ms at 24 kHz
+        ONE=0x7FFFFF, CHB=W(5.1 / 16),          # a plain strike's height
+        CPD=W(1 / 4.8), CPF=W(1 / 2.4), CRT=W(1 / 1200),
+        C044=W(0.044), C1464=W(1.4 / 64), C0716=W(0.7 / 16), C1284=W(1.28 / 4), C174=W(1.7 / 4), C02=W(0.2),
+        C212=W(2 ** -12), PI4=W(math.pi / 4),
+        CK=W(math.pi / 500 * 32 * 1.2),         # the strike into the resonator, and the level a quarter of the rate loses
+        C16=W(1 / 6), LO=(-5 << 16) & 0xFFFFFF, HI=(6 << 16) - 1, MASK=0x00FFFF,
+        KC3=W(0.0786469 / 2), KC2=W(0.2261745 / 2), KC1=W(0.6951786 / 2), KC0=W(0.5),      # 2^f / 2 as a cubic
+        FMAX=W(0.28), RT0=W(-0.8 / 16), COUNT=len(names) + 11)
+    for n, v in values.items():
+        x_init[at[n]] = v
+    x_init[len(names):] = [W(2.0 ** n / 64) for n in range(-5, 6)]
     audio_type(b, new_type, ASM, x_init,
                [Param("Tune", 127, 0, f"41f9 {f0:08x} 2030 2c00"),      # lea table,a0 / move.l (a0,d2.l*4),d0
-                Param("Decay", 127, 2, f"41f9 {q:08x} 2030 2c00"),     # lea table,a0 / move.l (a0,d2.l*4),d0
-                Param("Tone", 127, 3, routine=lambda b: b.put(two_words((3, look_up(tone)), (4, leak)))),
-                Param("Punch", 127, 6, frac), Param("Bend", 127, 7, frac),
-                Param("Accent", 127, 5, height), Param("Level", 127, 8, frac)])
+                Param("Decay", 127, 1, f"41f9 {q:08x} 2030 2c00"),     # lea table,a0 / move.l (a0,d2.l*4),d0
+                Param("Tone", 127, 2, routine=lambda b: b.put(two_words((2, look_up(tone)), (3, leak)))),
+                Param("Punch", 127, 5, frac), Param("Bend", 127, 6, frac),
+                Param("Accent", 127, 4, height), Param("Level", 127, 7, frac)])
