@@ -60,10 +60,15 @@ UNLZ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "unlz.m68k"
 # build cannot go into a real G1 (g1update.py refuses its image).
 EMU_STAGES = ((0x166574, 0x16B078), (0x16B07A, 0x16FB7E))   # the OS writes $16B078 and $16FB7E
 # G1MODS_PACKOS=1: the OS itself is stored packed (tools/packos.py), which frees 248 KB of the six sectors an
-# update erases. The package then lies there as it is, at PKG_FLASH, and the bootstrap copies it to RUN; and
-# what a module only has read (its DSP words, its X data) is not in the package at all: it stays in the
-# flash from DATA_FLASH on and is read where it lies (Build.put_flash). Flash addresses, not the image's.
-PACKOS = os.environ.get("G1MODS_PACKOS") == "1"
+# update erases. The package then lies there as it is, at PKG_FLASH, and the bootstrap copies it to RUN:
+# nothing is read from the flash after the boot, as in the other layouts.
+# G1MODS_PACKOS=data: as 1, and what a module only has read (its DSP words, its X data) is not in the package
+# at all: it stays in the flash from DATA_FLASH on and is read where it lies (Build.put_flash). NOT for a real
+# G1 as it is: the store leaves a sector's erase running, during which the chip cannot be read, and guards
+# only its own reads (G1-Emu erases at once and does not show it).
+# Flash addresses, not the image's.
+PACKOS = os.environ.get("G1MODS_PACKOS") in ("1", "data")
+PACKOS_DATA = os.environ.get("G1MODS_PACKOS") == "data"
 PKG_FLASH, DATA_FLASH, DATA_FLASH_END = 0x330000, 0x340000, 0x360000
 FREE = RUN = 0x1C6000      # where the package runs: every address in it is a RUN address
 FREE_END = 0x1E8000        # (the OS leaves $1C57F0-$1EFECF alone; 32 KB kept below its stacks)
@@ -402,7 +407,7 @@ class Build:
     def put_flash(self, data):
         """Data that is only read (DSP words, X data): in the package, or with a packed OS (PACKOS) left in
         the flash, where the OS reads it as it reads the package's."""
-        if not (PACKOS and TARGET != "micro"):
+        if not (PACKOS_DATA and TARGET != "micro"):
             return self.put(data)
         data = bytes(data) + b"\0" * (len(data) & 1)
         addr = self.flash_at

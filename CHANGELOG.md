@@ -5,6 +5,10 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Lab] zombieFredrik, Claude: **two steps of it**: `G1MODS_PACKOS=1` is the OS packed and the whole package
+  copied to RAM at boot (nothing read from the flash afterwards, as today: the room of the flash without
+  sector 6, no RAM won; `check_frame8.py` passes); `G1MODS_PACKOS=data` also leaves the modules' data in the
+  flash (the entry below was written with that as `1`; the suite passes with it).
 - [Lab] zombieFredrik, Claude: **the OS stored packed, and the modules' data left in the flash**
   (`G1MODS_PACKOS=1`, lab only, off by default: a build without it is byte for byte what it was). The boot
   ROM copies what the flash holds at `$300020` to `$100000` and jumps there, checking nothing but the length,
