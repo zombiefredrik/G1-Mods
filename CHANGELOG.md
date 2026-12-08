@@ -5,6 +5,10 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [NME data] zombieFredrik, Claude: **the Kick's and the Snare's knobs start to the right of the module's
+  name.** Their first label (Tune, at x 12) lay under the name in NME, as Fredrik saw on the panel: the
+  Kick's seven knobs now go from x 42 in steps of 31, the Snare's six from 46 in steps of 35. Checked by
+  the layout's figures only (the last knob ends at 249 of 255); seen in NME by Fredrik after this.
 - [Modules] zombieFredrik, Claude: **Snare (frame8's variant 25): a snare drum after the TR-808's circuit,
   117 cycles.** From Plaits' AnalogSnareDrum (MIT, its notice in the module's `LICENSE`): the first two of
   its modes (the 808's), not its sustain mode. Trig, Accent and Pitch inputs as the Kick; Tune, Decay,
