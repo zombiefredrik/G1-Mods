@@ -38,8 +38,10 @@ line here, in the same commit (see `CLAUDE.md`).
   the 3,072 and 9,216 samples of the two recordings every sign is the bank's (the data arrives as it was
   written) and every size the model's within the output's steps; eleven cases and the knobs. It also
   shows the way out of the synth: 0.4951 of a module's output (half, by the output module's 127 of
-  128), in steps of 32 of 24 bits. 51.7 cycles a sample on average; 123 on its dearest (a strike, or a
-  sample that needs a new word and a new level at once): to be brought down. `drumgen.py`: a word's
+  128), in steps of 32 of 24 bits. About 50 cycles a sample on average and 104 on its dearest: it was 123
+  as first written (a strike, or a sample that needed a new word and a new level at once), and what need
+  not happen at once now waits a turn (a strike's pointers and rate; a level's fetching), with the
+  sample's own state read through the pointer. `drumgen.py`: a word's
   address (`{&NAME}`), words reached from a pointer (`follow=`), and a tail by a count for data past 63
   words.
 - [Modules] zombieFredrik, Claude: **Kick, Snare and Hat are Kick8, Snare8 and Hat8** (Fredrik: if the

@@ -39,8 +39,8 @@ def build(b, new_type):
     count = "2002 e688 5280"              # move.l d2,d0 / lsr.l #3,d0 / addq.l #1,d0: 1 to 16
     accent = f"2002 c0fc {round(0.4 / 127 * 2 ** 23):04x}"                  # move.l d2,d0 / mulu.w #,d0
     # the X words by name, in hat9.asm's order (its header); the bank follows them
-    names = ("PH ONE H CHB TUNE DCC DCO DUTY LEVEL C256 NWORDS PTR LEFT LPTR SR LCNT VAL PCNT CSEG CSEGW CSEGL "
-             "CSEGR OSEG OSEGW OSEGL OSEGR GATE TARGET LEV DCE DEN INC PHASE NBIT").split()
+    names = ("PH ONE H CHB TUNE DCC DCO C256 NWORDS PTR LEFT LPTR CSEG CSEGW CSEGL CSEGR OSEG OSEGW OSEGL OSEGR "
+             "PEND GATE LDUE TARGET DCE INC PHASE NBIT SR LCNT LEV DEN LEVEL DUTY VAL PCNT").split()
     at = {n: i for i, n in enumerate(names)}
     x_init = [0] * len(names)
     data = bank()

@@ -40,7 +40,8 @@ hz = lambda v: 20.6017 * 2 ** (v / 24)
 
 
 def model(bank, n, tune, decay, opened_knob, bright, accent, level, opened=False, accent_in=0.0):
-    """hat9.asm, turn by turn, from the turn after the strike's; n samples of the module's output."""
+    """hat9.asm, turn by turn, from the turn after the one that sets a strike's recording up; n samples of the
+    module's output."""
     seg = bank["open" if opened else "closed"]
     words, levels = seg["words"], seg["levels"]
     rate_word = W(seg["rate"] / 96000 / (hz(86) / 3000) / 4)
@@ -51,7 +52,7 @@ def model(bank, n, tune, decay, opened_knob, bright, accent, level, opened=False
     den = top(mpy(accent * round(0.4 / 127 * ONE), acc)) + W(0.6)
     lev = target = levels[0]
     lptr, lcnt, ptr, left, nbit, sr = 1, 256, 0, len(words), 0, 0
-    phase, val, pcnt = 0x3F0000, 0, 0
+    phase, val, pcnt, due = 0x3F0000, 0, 0, False
     out = []
     for k in range(n):
         if k % 2 == 0:                                   # turn E
@@ -73,11 +74,13 @@ def model(bank, n, tune, decay, opened_knob, bright, accent, level, opened=False
                     sr = (sr << 2) & 0xFFFFFF
                     a = lcnt - 1
                     if a <= 0:
-                        target, lptr, a = levels[lptr], lptr + 1, 256
+                        due, a = True, 256               # turn T fetches the next level
                     lcnt = a
                     val = top(mpy(level << 16, top(mpy(den, top(mpy(sample, lev) >> 1)))))
                     pcnt = duty
         else:                                            # turn T
+            if due:
+                target, lptr, due = levels[lptr], lptr + 1, False
             lev = top((lev << 24) + (((target - lev) << 24) >> 9))
             den = top((den << 24) - mpy(dce, den))
         out.append(val if pcnt > 0 else 0)
