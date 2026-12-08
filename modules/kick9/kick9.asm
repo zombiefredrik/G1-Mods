@@ -4,7 +4,7 @@
 ; of noise at the strike. Written again here in 24-bit fixed point; not its sustain mode.
 ;   inputs 0 Trig, 1 Accent, 2 Pitch       output 0 Out
 ;   parameters 0 Tune, 1 Decay, 2 Tone, 3 Punch, 4 Bend, 5 Dirt, 6 Accent, 7 Level
-; As the Kick, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
+; As Kick8, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
 ; sample; the output holds each value for its four samples (what that folds over is 50 dB under
 ; a wave this low). The turns, in order:
 ;   1  the noise's generator, the attack noise (it through a low-pass), the wave: a phase from

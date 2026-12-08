@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Checks the Hat (frame8's variant 26) in G1-Emu with the G1-Mods ROM.
+"""Checks Hat8 (frame8's variant 26) in G1-Emu with the G1-Mods ROM.
 
-    modules/hat/check_hat.py
+    modules/hat8/check_hat8.py
 
-hat.pch without its velocity and Open cables: a Keyboard's gate into Trig, Out to both outputs; a
+hat8.pch without its velocity and Open cables: a Keyboard's gate into Trig, Out to both outputs; a
 note at 0.1 s strikes it. Each case is compared with the model the module is written after,
 Plaits' 808 hi-hat, here in floats at the 24 kHz the module runs it at (each value held for four
 samples, as the module's is), with the knobs' laws of build.py and what the module does of its
-own (the header of hat.asm). The oscillators run free, so the two are not the same samples: what
+own (the header of hat8.asm). The oscillators run free, so the two are not the same samples: what
 is compared is the level over the first 10 ms, from 20 to 50 ms and from 100 to 200 ms after the
 strike (each within 20 %), and the upward zero crossings of the first 50 ms (within 15 %).
 - The patch's knobs; Tune 80; Decay 20 and 100; Tone 30 and 127; Noise 127; Level 64.
 - The Accent input: a Constant at 127 with the knob at 127 and at 0, and nothing at it.
 - The Open input: a Constant at 127 (the longest decay whatever Decay says) and at 64.
-- hat.pch as it is (the key's gate holds the hat open); no note: nothing comes out.
+- hat8.pch as it is (the key's gate holds the hat open); no note: nothing comes out.
 G1-Emu's output is half the module's (6 dB down), as for every module.
 Exit code 0 when all hold.
 """
@@ -31,7 +31,7 @@ EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
 FS = 96000
 MODEL = 24000       # the module runs the model at a quarter of the rate
-BASE = "1 109 8 104 50 80 0 100 100 0 0 "       # the Hat's line in hat.pch's ParameterDump
+BASE = "1 109 8 104 50 80 0 100 100 0 0 "       # Hat8's line in hat8.pch's ParameterDump
 RATIOS = (1.0, 1.304, 1.466, 1.787, 1.932, 2.536)
 
 
@@ -51,7 +51,7 @@ def model(n, tune, decay, tone, noise, accent, level, open_in=0.0, accent_in=0.0
     seed, out = 1, []
     for k in range(-MODEL // 20, n * MODEL // FS):
         if k == 0:
-            env = (2.0 - 0.5 * decay / 128) * (0.3 + 0.7 * accent / 127 * min(1.0, max(0.0, 4 * accent_in)))
+            env = (2.0 - 0.5 * decay / 128) * (0.6 + 0.4 * accent / 127 * min(1.0, max(0.0, 4 * accent_in)))      # ours: Plaits' is 0.3 + 0.7 accent
         high = 0
         for i in range(6):
             a = ph[i] + inc[i]
@@ -109,7 +109,7 @@ def main():
                     os.path.join(EMU, "Roms", "NORD-MODULAR-RACK-VER-3.03.BIN"), rom], check=True)
     subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "make_nme_data.py"),
                     os.path.join(ROOT, "..", "Nomad2026", "data"), os.path.dirname(xml)], check=True)
-    shipped = open(os.path.join(HERE, "hat.pch")).read()
+    shipped = open(os.path.join(HERE, "hat8.pch")).read()
     assert BASE in shipped
     cables = "0 1 1 0 3 2 1 \n0 1 2 0 3 1 1 \n"            # the Keyboard's velocity, and its gate into Open
     assert cables in shipped
@@ -162,13 +162,13 @@ def main():
         opened = case("a full level at the Open input", with_constants(base, opened=(127, 1)), open_in=127 / 128 / 4)
         case("half a level at the Open input", with_constants(base, opened=(64, 1)), open_in=64 / 128 / 4)
         if closed and short and long_ and dark and bright and hard and none and same and opened:
-            report("the knobs do what they say", long_[3] > 20 * short[3] and bright[4] > 3 * dark[4] and hard[1] > 2 * closed[1]
+            report("the knobs do what they say", long_[3] > 20 * short[3] and bright[4] > 3 * dark[4] and hard[1] > 1.4 * closed[1]
                    and abs(same[1] / closed[1] - 1) < 0.15 and abs(none[1] / closed[1] - 1) < 0.15 and opened[3] > 5 * closed[3],
                    f"100 to 200 ms after the strike Decay 100 is {long_[3] / max(short[3], 1e-9):.0f} times Decay 20 and an open hat "
                    f"{opened[3] / closed[3]:.0f} times a closed one; Tone 127 has {bright[4] / dark[4]:.1f} times Tone 30's crossings; a "
                    f"full accent is {hard[1] / closed[1]:.2f} times a plain strike, and the Accent knob alone, or the input with "
                    f"the knob at 0, is one ({same[1] / closed[1]:.2f}, {none[1] / closed[1]:.2f})")
-        held = case("hat.pch itself: held open by the key", shipped, levels=False)
+        held = case("hat8.pch itself: held open by the key", shipped, levels=False)
         if held and closed:
             report("and it rings", held[3] > 5 * closed[3], f"100 to 200 ms after the strike {held[3] / closed[3]:.0f} times the closed hat")
         still = record(rom, xml, shipped, tmp, "--note", "-1", "--seconds", "0.5")

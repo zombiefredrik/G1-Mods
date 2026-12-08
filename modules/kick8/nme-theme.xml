@@ -1,5 +1,5 @@
 	<module component-id="m119" width="255" height="62">
-		<name>Snare</name>
+		<name>Kick8</name>
 		<connector x="2" y="46" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="trig" />
 		</connector>
@@ -12,30 +12,34 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="46" y="20" size="21">
+		<knob x="42" y="20" size="21">
 			<parameter component-id="p1" alt="tune" />
 		</knob>
-		<label x="44" y="6">Tune</label>
-		<knob x="81" y="20" size="21">
+		<label x="40" y="6">Tune</label>
+		<knob x="73" y="20" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="79" y="6">Decay</label>
-		<knob x="116" y="20" size="21">
+		<label x="71" y="6">Decay</label>
+		<knob x="104" y="20" size="21">
 			<parameter component-id="p3" alt="tone" />
 		</knob>
-		<label x="114" y="6">Tone</label>
-		<knob x="151" y="20" size="21">
-			<parameter component-id="p4" alt="snappy" />
+		<label x="102" y="6">Tone</label>
+		<knob x="135" y="20" size="21">
+			<parameter component-id="p4" alt="punch" />
 		</knob>
-		<label x="149" y="6">Snappy</label>
-		<knob x="186" y="20" size="21">
-			<parameter component-id="p5" alt="accent" />
+		<label x="133" y="6">Punch</label>
+		<knob x="166" y="20" size="21">
+			<parameter component-id="p5" alt="bend" />
 		</knob>
-		<label x="184" y="6">Accent</label>
-		<knob x="221" y="20" size="21">
-			<parameter component-id="p6" alt="level" />
+		<label x="164" y="6">Bend</label>
+		<knob x="197" y="20" size="21">
+			<parameter component-id="p6" alt="accent" />
 		</knob>
-		<label x="219" y="6">Level</label>
+		<label x="195" y="6">Accent</label>
+		<knob x="228" y="20" size="21">
+			<parameter component-id="p7" alt="level" />
+		</knob>
+		<label x="226" y="6">Level</label>
 		<label x="17" y="48">Trig</label>
 		<label x="59" y="48">Acc</label>
 		<label x="101" y="48">Pitch</label>

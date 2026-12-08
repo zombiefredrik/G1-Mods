@@ -1,11 +1,11 @@
-"""kick: how the module is built into the OS. tools/patch_rom.py calls build(b, type)
+"""kick8: how the module is built into the OS. tools/patch_rom.py calls build(b, type)
 with the type module.json gives it."""
 import math
 import os
 
 from g1rom import Param, audio_type, audio_write, m68k
 
-ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kick.asm")
+ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kick8.asm")
 W = lambda v: round(v * 2 ** 23) & 0xFFFFFF        # a fraction as a 24-bit word
 
 
@@ -16,7 +16,7 @@ def hz(v):
 
 def table(b, f):
     """A law as 128 words, one a value, kept where the build keeps what is only read (once, if another
-    module has the same law: the Snare's Tune)."""
+    module has the same law: Snare8's Tune)."""
     return b.put_once(b"".join(W(f(v)).to_bytes(4, "big") for v in range(128)))
 
 
@@ -37,7 +37,7 @@ def look_up(at):
 
 
 def build(b, new_type):
-    """Kick: a bass drum after the TR-808's circuit (Plaits' model). Trig, Accent and Pitch in, Out; Tune,
+    """Kick8: a bass drum after the TR-808's circuit (Plaits' model). Trig, Accent and Pitch in, Out; Tune,
     Decay, Tone, Punch, Bend, Accent, Level. The knobs' laws are worked out on the 68k: the DSP code gets
     the frequency (Hz / 3000), the resonator's q / 2^18, the tone filter's 2^(9 t) / 512 and the pulse's
     leak and height. The Pitch input's 2^octaves is the DSP's: a cubic and a shift."""
@@ -49,7 +49,7 @@ def build(b, new_type):
     leak = f"2003 c0fc {round(0.08 / 127 * 2 ** 23):04x} 0680 {W(0.02):08x}"      # move.l d3,d0 / mulu.w #,d0 / addi.l #,d0
     height = f"2002 c0fc {round(4.9 / 16 / 127 * 2 ** 23):04x}"              # move.l d2,d0 / mulu.w #,d0
     frac = "2002 7210 e3a0"               # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
-    # the X words by name, in kick.asm's order (its header): each turn's words as its pointer meets them
+    # the X words by name, in kick8.asm's order (its header): each turn's words as its pointer meets them
     names = ("PH PR PULSE CPF PLP C044 FR CPF2 FLP C174 AFM C0716 C1284 SFM SM SF0 PI4 QS C212 S1 S2 SPULSE C02 RT "
              "CK SBP LPW TT LEAK TL LEVEL OUTV OUTD GATE C16 LO HI MASK KC3 KC2 KC1 KC0 F0 FMAX HT CPD C07 RT0 CRT "
              "NFM ONE H CHB").split()

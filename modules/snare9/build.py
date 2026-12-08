@@ -17,13 +17,13 @@ NOISE_G = (0.7864447, 0.5837548, 1.1140359)                        # tan(pi v / 
 
 
 def hz(v):
-    """Tune: half a semitone a step from E0 (20.6 Hz), as the Kick's; 127 is 807 Hz."""
+    """Tune: half a semitone a step from E0 (20.6 Hz), as Kick8's; 127 is 807 Hz."""
     return 20.6017 * 2 ** (v / 24)
 
 
 def table(b, f):
     """A law as 128 words, one a value, kept where the build keeps what is only read (once, if another
-    module has the same law: the Kick's Tune)."""
+    module has the same law: Kick8's Tune)."""
     return b.put_once(b"".join(W(min(f(v), 1 - 2 ** -23)).to_bytes(4, "big") for v in range(128)))
 
 

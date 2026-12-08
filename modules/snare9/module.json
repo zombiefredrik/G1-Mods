@@ -26,7 +26,7 @@
     "Snappy at 0 and Punch up: a 909 tom. Snappy at 127 and Decay short: a noise hit.",
     "With Kick9: the 909's pair."
   ],
-  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as the Snare is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2, the fourth turn a strike or one of four slow jobs. 84 X words: the last streams are reached from r2 and the tail is two lua. A trigger must last four samples.",
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as Snare8 is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2, the fourth turn a strike or one of four slow jobs. 84 X words: the last streams are reached from r2 and the tail is two lua. A trigger must last four samples.",
   "patch_notes": {
     "snare9.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."
   }

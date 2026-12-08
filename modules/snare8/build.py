@@ -1,11 +1,11 @@
-"""snare: how the module is built into the OS. tools/patch_rom.py calls build(b, type)
+"""snare8: how the module is built into the OS. tools/patch_rom.py calls build(b, type)
 with the type module.json gives it."""
 import math
 import os
 
 from g1rom import Param, audio_type, audio_write, m68k
 
-ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snare.asm")
+ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snare8.asm")
 W = lambda v: round(v * 2 ** 23) & 0xFFFFFF        # a fraction as a 24-bit word
 # the noise filter's coefficients as polynomials in v = 4 F (at most 0.6): g / 2 = v (a0 + a1 v^2 + a2 v^4),
 # (r + g) / 4 and h cubics, fitted to g = tan(pi v / 2), r = 1 / (1 + 0.375 v), h = 1 / (1 + r g + g^2)
@@ -15,13 +15,13 @@ NH = (0.9997471, -1.5673361, 0.6412232, -0.1941939)
 
 
 def hz(v):
-    """Tune: half a semitone a step from E0 (20.6 Hz), as the Kick's; 127 is 807 Hz."""
+    """Tune: half a semitone a step from E0 (20.6 Hz), as Kick8's; 127 is 807 Hz."""
     return 20.6017 * 2 ** (v / 24)
 
 
 def table(b, f):
     """A law as 128 words, one a value, kept where the build keeps what is only read (once, if another
-    module has the same law: the Kick's Tune)."""
+    module has the same law: Kick8's Tune)."""
     return b.put_once(b"".join(W(f(v)).to_bytes(4, "big") for v in range(128)))
 
 
@@ -42,7 +42,7 @@ def look_up(at):
 
 
 def build(b, new_type):
-    """Snare: a snare drum after the TR-808's circuit (Plaits' model, its first two modes). Trig, Accent and
+    """Snare8: a snare drum after the TR-808's circuit (Plaits' model, its first two modes). Trig, Accent and
     Pitch in, Out; Tune, Decay, Tone, Snappy, Accent, Level. Tune and Decay are tables worked out here: the
     frequency (Hz / 3000), the modes' q / 2^18 and the noise envelope's decay a model step. Tone and Snappy
     go to the DSP as they are (a fraction), which works out the modes' gains and the pulse's leak itself."""
@@ -54,7 +54,7 @@ def build(b, new_type):
     frac = "2002 7210 e3a0"               # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
     frac3 = "2003 7210 e3a0"              # the same from d3
     noise = f"2003 c0fc {round(2 * 0.77 / 4 / 128 * 2 ** 23):04x}"           # move.l d3,d0 / mulu.w #,d0: Snappy * 0.385
-    # the X words by name, in snare.asm's order (its header): each turn's words as its pointer meets them
+    # the X words by name, in snare8.asm's order (its header): each turn's words as its pointer meets them
     names = ("PH HT CPD SF0 H CHB ONE GATE EXC1 S11 RGH1 S21 T1 G1 GA1 GA0 XS CLCG NS NEDC ENV SNG NZ PR PULSE CPF "
              "PLP C006 C026 EXC0 S10 RGH0 S20 T0 G0 LEAKW V0 C916 C27 N1 RGQ N2 HN GNH SN LEVEL OUTV OUTD PI4 QS "
              "C212 PI4B C212B PEND JOB C16 MASK KC3 KC2 KC1 KC0 F0 FMAX TONE CGB CGA CGC C06 NG2 NG1 NG0 NR3 NR2 "

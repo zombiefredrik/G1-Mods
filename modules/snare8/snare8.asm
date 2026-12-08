@@ -1,9 +1,9 @@
-; Snare (G1-Mods, frame8's variant 25): a snare drum after the TR-808's circuit, from Mutable
+; Snare8 (G1-Mods, frame8's variant 25): a snare drum after the TR-808's circuit, from Mutable
 ; Instruments' Plaits (analog_snare_drum.h, Emilie Gillet, MIT): written again here in 24-bit
 ; fixed point. Its first two modes, the 808's; not its sustain mode.
 ;   inputs 0 Trig, 1 Accent, 2 Pitch       output 0 Out
 ;   parameters 0 Tune, 1 Decay, 2 Tone, 3 Snappy, 4 Accent, 5 Level
-; As the Kick, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
+; As Kick8, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
 ; sample, and the output goes in four equal steps to each new value. The turns, in order:
 ;   A  the pulse (1 ms, its height the strike's), its edges, and the first mode: a state variable
 ;      filter at the pitch that the edges strike, its damping Decay's

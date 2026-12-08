@@ -1,10 +1,11 @@
-; Hat (G1-Mods, frame8's variant 26): a hi-hat after the TR-808's circuit, from Mutable
+; Hat8 (G1-Mods, frame8's variant 26): a hi-hat after the TR-808's circuit, from Mutable
 ; Instruments' Plaits (hi_hat.h, Emilie Gillet, MIT): six square oscillators, a resonant
 ; band-pass, the "swing" VCA and a high-pass, written again here in 24-bit fixed point. Not its
-; sustain mode; its clocked noise is plain noise here.
+; sustain mode; its clocked noise is plain noise here, and a plain strike is 0.6 of a full one
+; (Plaits': 0.3).
 ;   inputs 0 Trig, 1 Accent, 2 Open        output 0 Out
 ;   parameters 0 Tune, 1 Decay, 2 Tone, 3 Noise, 4 Accent, 5 Level
-; As the Kick, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
+; As Kick8, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
 ; sample; unlike it the output holds each value for its four samples, which leaves what the
 ; rate folds over above 12 kHz in the sound: a hat's top. The turns, in order:
 ;   A  the VCA: 4 times what is over 0 and a tenth of what is under, then x / (1 + |x|), a
@@ -23,7 +24,7 @@
 ; A turn reads its words through r2, in the order they lie in; a word of another turn is read
 ; by its displacement.
 ; X data (45 words):
-; [0] whose turn it was, [1] 1/40, [2] 1, [3] 0.7 of the Accent knob, [4] 0.3: a plain strike,
+; [0] whose turn it was, [1] 1/40, [2] 1, [3] 0.4 of the Accent knob, [4] 0.6: a plain strike,
 ; [5] Decay, the knob, [6] the high-pass's states:, [7] its (2 + g) / 8 (Tone),
 ; [8] the other state, [9] its h (Tone), [10] g / 4, both filters' (Tone),
 ; [11] the high-pass's output / 8, [12] 0.33 / 16 again, [13] oscillator 4's step (Tune),
@@ -215,7 +216,7 @@ phd:
     tfr y1,a
     tst a
     ble nohit               ;       Trig is low
-; --- the strike: the envelope / 2 = (0.3 + 0.7 accent) (1 - decay / 4)
+; --- the strike: the envelope / 2 = (0.6 + 0.4 accent) (1 - decay / 4)
     move x:$0,x0            ; @in1  Accent, as it is now
     tfr x0,b
     tst b

@@ -18,7 +18,7 @@ Version=Nord Modular patch 3.0
 1 
 0 1 0 0 3 1 1 
 0 1 1 0 3 2 1 
-0 1 2 0 3 0 1 
+0 1 2 0 3 1 1 
 0 2 0 0 1 0 1 
 0 2 1 0 1 0 1 
 [/CableDump]
@@ -27,7 +27,7 @@ Version=Nord Modular patch 3.0
 [/CableDump]
 [ParameterDump]
 1 
-1 109 8 36 80 64 64 64 100 100 0 
+1 109 8 104 50 80 0 100 100 0 0 
 2 4 3 127 0 0 
 [/ParameterDump]
 [ParameterDump]
@@ -45,14 +45,14 @@ Version=Nord Modular patch 3.0
 [/CtrlMapDump]
 [CustomDump]
 1 
-1 1 24 
+1 1 26 
 [/CustomDump]
 [CustomDump]
 0 
 [/CustomDump]
 [NameDump]
 1 
-1 Kick
+1 Hat8
 2 2Output
 3 Keyboard
 [/NameDump]

@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Modules] zombieFredrik, Claude: **Kick, Snare and Hat are Kick8, Snare8 and Hat8** (Fredrik: if the
+  909's is Kick9, the 808's is Kick8). Their folders, files, names in NME and in each other's texts; the
+  variants' numbers (24, 25, 26) stay, so a patch made with the old names is the same patch. Their full
+  names say "808 kind" as the others say "909 kind". The entries under this one keep the names they were
+  written with. **Hat8's accent is the others'**: a plain strike is 0.6 of a full one (it was Plaits' 0.3,
+  which left a hat without an accent at a third of its level and made an accent row lift the hat twice as
+  much as the drums); a full accent is now 1.67 times a plain strike on it, as on Kick8 (1.7) and Snare8
+  (1.8). The five drums' tests pass after it (20, 20, 17, 21 and 19 cases), `check_nme_data.py` too.
 - [Modules] zombieFredrik, Claude: **Snare9 (frame8's variant 28): a snare drum of the TR-909's kind, 119
   cycles.** From Plaits' SyntheticSnareDrum (MIT; its notice in the module's `LICENSE`), which takes its
   mode ratio (1.47), the oscillators' coupling and the noise's filters and held envelope from the 909's

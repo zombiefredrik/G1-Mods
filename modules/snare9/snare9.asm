@@ -5,7 +5,7 @@
 ; here in 24-bit fixed point; not its sustain mode.
 ;   inputs 0 Trig, 1 Accent, 2 Pitch       output 0 Out
 ;   parameters 0 Tune, 1 Decay, 2 Snappy, 3 Punch, 4 Accent, 5 Level
-; As the Kick, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
+; As Kick8, the model runs at 24 kHz, a quarter of the G1's rate, a quarter of it each
 ; sample; the output holds each value for its four samples. The turns, in order:
 ;   1  the drum's envelope (half as fast under 1/32) and the FM envelope; the oscillators' step,
 ;      the pitch by 1 + 4 Punch^2 times the FM envelope; their two phases, which turn back at a

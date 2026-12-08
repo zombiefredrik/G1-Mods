@@ -1,4 +1,4 @@
-; Kick (G1-Mods, frame8's variant 24): a bass drum after the TR-808's circuit, from the
+; Kick8 (G1-Mods, frame8's variant 24): a bass drum after the TR-808's circuit, from the
 ; "808 bass drum model, revisited" of Mutable Instruments' Plaits (analog_bass_drum.h, Emilie
 ; Gillet, MIT): written again here in 24-bit fixed point. Not its sustain mode.
 ;   inputs 0 Trig, 1 Accent, 2 Pitch       output 0 Out

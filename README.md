@@ -67,9 +67,9 @@ connects to a 3.09.
 | 109 / 21 | Triple | Three oscillators of one shape (saw, square, triangle, sine), two of them at an interval each, after Braids' TRIPLE models; a slave oscillator. |
 | 109 / 22 | Chip | A chip tune oscillator in eight modes: the NES's and Game Boy's pulse, wave, noise and triangle, the SID's PWM, combined waves and noise; a slave oscillator. |
 | 109 / 23 | Circles | A modal resonator of 16 partials, string to bell, struck through its In; Pitch, Structure, Brightness, Damping, Position. |
-| 109 / 24 | Kick | A bass drum after the TR-808's circuit, from Plaits' model: Trig; Tune, Decay, Tone, Punch, Bend, Accent, Level. |
-| 109 / 25 | Snare | A snare drum after the TR-808's circuit, from Plaits' model: Trig, Accent, Pitch; Tune, Decay, Tone, Snappy, Accent, Level. |
-| 109 / 26 | Hat | A hi-hat after the TR-808's circuit, from Plaits' model: Trig, Accent, Open; Tune, Decay, Tone, Noise, Accent, Level. |
+| 109 / 24 | Kick8 | A bass drum after the TR-808's circuit, from Plaits' model: Trig; Tune, Decay, Tone, Punch, Bend, Accent, Level. |
+| 109 / 25 | Snare8 | A snare drum after the TR-808's circuit, from Plaits' model: Trig, Accent, Pitch; Tune, Decay, Tone, Snappy, Accent, Level. |
+| 109 / 26 | Hat8 | A hi-hat after the TR-808's circuit, from Plaits' model: Trig, Accent, Open; Tune, Decay, Tone, Noise, Accent, Level. |
 | 109 / 27 | Kick9 | A bass drum of the TR-909's kind, from Plaits' synthetic bass drum: Trig, Accent, Pitch; Tune, Decay, Tone, Punch, Bend, Dirt, Accent, Level. |
 | 109 / 28 | Snare9 | A snare drum of the TR-909's kind, from Plaits' synthetic snare drum: Trig, Accent, Pitch; Tune, Decay, Snappy, Punch, Accent, Level. |
 

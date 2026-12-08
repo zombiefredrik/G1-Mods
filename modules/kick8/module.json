@@ -1,8 +1,8 @@
 {
   "frame": "frame8",
   "sub": 24,
-  "name": "Kick",
-  "fullname": "Bass drum",
+  "name": "Kick8",
+  "fullname": "Bass drum, 808 kind",
   "summary": "A bass drum after the TR-808's circuit: a struck resonator whose pitch the strike and the drum itself pull. Trig, an Accent and a Pitch input; Tune, Decay, Tone, Punch, Bend, Accent, Level.",
   "kind": "audio",
   "author": "zombieFredrik",
@@ -11,7 +11,7 @@
   "nme_after": 118,
   "micro": false,
   "tests": [
-    "check_kick.py"
+    "check_kick8.py"
   ],
   "about": [
     "A trigger starts a short pulse. Its edges strike a resonator at Tune's pitch, and that ringing is the drum: Decay is how long it rings, from a click of 10 ms to a second. A strike is always as hard as a plain strike; an accent makes it harder. The Accent input is read at the trigger, and the Accent knob is how much a full level there adds: a sequencer's second row or a keyboard's velocity accents step by step, and with nothing at the input the knob does nothing, as on the machine it comes from.",
@@ -28,6 +28,6 @@
   ],
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Everything in X behind r3, one-word instructions. The model runs at 24 kHz, a quarter of the G1's rate, a quarter of its step each sample, and the output goes to each new value in four steps; each turn reads its words through r2, in the order they lie in, most of them beside an instruction that computes. 119 cycles on its dearest sample, where the same model at 96 kHz was 490. Its click is a little duller for it, and a trigger must last four samples.",
   "patch_notes": {
-    "kick.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."
+    "kick8.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."
   }
 }

@@ -1,8 +1,8 @@
 {
   "frame": "frame8",
   "sub": 26,
-  "name": "Hat",
-  "fullname": "Hi-hat",
+  "name": "Hat8",
+  "fullname": "Hi-hat, 808 kind",
   "summary": "A hi-hat after the TR-808's circuit: six square oscillators through a resonant band-pass, an uneven VCA and a high-pass. Trig, an Accent and an Open input; Tune, Decay, Tone, Noise, Accent, Level.",
   "kind": "audio",
   "author": "zombieFredrik",
@@ -11,13 +11,13 @@
   "nme_after": 118,
   "micro": false,
   "tests": [
-    "check_hat.py"
+    "check_hat8.py"
   ],
   "about": [
     "Six square oscillators at fixed ratios, never in tune with each other, are the metal. Tone is where a resonant band-pass picks from them, from 150 Hz to 9.6 kHz, and a high-pass follows it. A trigger opens an envelope over the result; Decay is how long it stays open, from a tick to most of a second.",
     "The Open input lengthens the decay towards the longest while it is high: a gate there is an open hat, and its end closes it, as a foot does. A sequencer's second row into Open gives closed and open hats from one module, the open one choked by the next closed one.",
-    "A strike is always as hard as a plain strike; an accent makes it harder. The Accent input is read at the trigger, and the Accent knob is how much a full level there adds, as on the Kick. Noise replaces the oscillators with noise, by its share.",
-    "After the 808 hi-hat of Mutable Instruments' Plaits (Emilie Gillet, MIT), written again in fixed point. Its sustain mode is left out. Ours and not Plaits': the Open input, and Noise is plain noise where Plaits' is noise at a clock that follows the pitch.",
+    "A strike is always 0.6 of a full one; an accent adds the rest. The Accent input is read at the trigger, and the Accent knob is how much a full level there adds, as on Kick8. Noise replaces the oscillators with noise, by its share.",
+    "After the 808 hi-hat of Mutable Instruments' Plaits (Emilie Gillet, MIT), written again in fixed point. Its sustain mode is left out. Ours and not Plaits': the Open input, a plain strike at 0.6 where Plaits' is 0.3, and Noise is plain noise where Plaits' is noise at a clock that follows the pitch.",
     "It is not an exact 808: the model runs at a quarter of the sample rate and each value is held for its four samples, so what is over 12 kHz is what that folds over. A hat with grit."
   ],
   "usage": [
@@ -26,8 +26,8 @@
     "Tone low and Tune down: a cowbell of sorts. Noise up and Decay short: a shaker.",
     "A sequencer's row into Accent: the off-beats harder."
   ],
-  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as the Kick is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2; the output is held, not stepped. Every coefficient is the 68k's (Tune writes six words, Tone five), so the DSP has no slow job. A trigger must last four samples.",
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as Kick8 is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2; the output is held, not stepped. Every coefficient is the 68k's (Tune writes six words, Tone five), so the DSP has no slow job. A trigger must last four samples.",
   "patch_notes": {
-    "hat.pch": "A Keyboard: its Gate into Trig and into Open (the hat rings while the key is held), its velocity into Accent; Out to both outputs."
+    "hat8.pch": "A Keyboard: its Gate into Trig and into Open (the hat rings while the key is held), its velocity into Accent; Out to both outputs."
   }
 }

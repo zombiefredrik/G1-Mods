@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Checks the Kick (frame8's variant 24) in G1-Emu with the G1-Mods ROM.
+"""Checks Kick8 (frame8's variant 24) in G1-Emu with the G1-Mods ROM.
 
-    modules/kick/check_kick.py
+    modules/kick8/check_kick8.py
 
-kick.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
+kick8.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
 note at 0.1 s strikes it. Each case is compared with the model the module is written after,
 Plaits' AnalogBassDrum, here in floats at the 24 kHz the module runs it at (its output stepped
 up to 96 kHz as the module's is), with the knobs' laws of build.py: the peak, the
@@ -16,7 +16,7 @@ from 50 ms on (within 5 Hz of the model's count, which goes in steps of 5).
   down (52, bipolar: a semitone a step from 64), against the model at twice and half the pitch.
 - The Accent input: a Constant at 127 (a full control level) with the knob at 127 (the hardest
   strike), at 64 and at 0 (no accent at all); a Constant at 64 with the knob at 127 (half of it).
-- kick.pch as it is, the note E3: an octave under Tune's pitch (the Keyboard's Note is 0 at E4).
+- kick8.pch as it is, the note E3: an octave under Tune's pitch (the Keyboard's Note is 0 at E4).
 - No note: nothing comes out.
 G1-Emu's output is half the module's (6 dB down), as for every module.
 Exit code 0 when all hold.
@@ -135,7 +135,7 @@ def main():
                     os.path.join(EMU, "Roms", "NORD-MODULAR-RACK-VER-3.03.BIN"), rom], check=True)
     subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "make_nme_data.py"),
                     os.path.join(ROOT, "..", "Nomad2026", "data"), os.path.dirname(xml)], check=True)
-    shipped = open(os.path.join(HERE, "kick.pch")).read()
+    shipped = open(os.path.join(HERE, "kick8.pch")).read()
     assert BASE in shipped
     cables = "0 1 1 0 3 2 1 \n0 1 2 0 3 0 1 \n"            # the Keyboard's velocity and Note
     assert cables in shipped
@@ -197,7 +197,7 @@ def main():
                    f"300 ms after the strike Decay 127 is {long_[3] / max(short[3], 1e-9):.0f} times Decay 30; without Punch and Bend "
                    f"the pitch is {plain[1]} Hz; a full accent peaks {hard[0] / soft[0]:.2f} times a plain strike, and the Accent "
                    f"knob alone, or the input with the knob at 0, changes nothing ({same[0] / soft[0]:.3f}, {none[0] / soft[0]:.3f})")
-        case("kick.pch itself, the note E3", shipped, note="52", octaves=-1.0, levels=False)
+        case("kick8.pch itself, the note E3", shipped, note="52", octaves=-1.0, levels=False)
         still = record(rom, xml, shipped, tmp, "--note", "-1", "--seconds", "0.5")
         report("no note", max(abs(v) for v in still) < 1e-5, f"peak {max(abs(v) for v in still):.6f}")
 

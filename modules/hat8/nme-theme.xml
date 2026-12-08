@@ -1,5 +1,5 @@
 	<module component-id="m119" width="255" height="62">
-		<name>Hat</name>
+		<name>Hat8</name>
 		<connector x="2" y="46" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="trig" />
 		</connector>

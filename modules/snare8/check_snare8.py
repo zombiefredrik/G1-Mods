@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Checks the Snare (frame8's variant 25) in G1-Emu with the G1-Mods ROM.
+"""Checks Snare8 (frame8's variant 25) in G1-Emu with the G1-Mods ROM.
 
-    modules/snare/check_snare.py
+    modules/snare8/check_snare8.py
 
-snare.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
+snare8.pch without its Note and velocity cables: a Keyboard's gate into Trig, Out to both outputs; a
 note at 0.1 s strikes it. Each case is compared with the model the module is written after,
 Plaits' AnalogSnareDrum (its first two modes), here in floats at the 24 kHz the module runs it at
 (its output stepped up to 96 kHz as the module's is), with the knobs' laws of build.py and what
-the module does of its own (the header of snare.asm): the peak, the level over the first 20 ms,
+the module does of its own (the header of snare8.asm): the peak, the level over the first 20 ms,
 50 to 100 ms and 200 to 300 ms after the strike, and the upward zero crossings from 20 to 120 ms.
 - Without the noise (Snappy 0) the two are the same signal: each figure within 6 %, the crossings
   within 10 a second (the count's step). The patch's knobs; Tune 51 (an octave down); Decay 20
@@ -15,7 +15,7 @@ the module does of its own (the header of snare.asm): the peak, the level over t
   Accent input, a Constant at 127 with the knob at 127, at 64 and at 0, and nothing at it.
 - With the noise the module's generator is not where the model's is, so the levels are compared
   as levels: within 20 %. The patch as it is; Snappy 127 (the noise alone); Decay 127.
-- snare.pch as it is, the note E3; no note: nothing comes out.
+- snare8.pch as it is, the note E3; no note: nothing comes out.
 G1-Emu's output is half the module's (6 dB down), as for every module.
 Exit code 0 when all hold.
 """
@@ -33,7 +33,7 @@ EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
 FS = 96000
 MODEL = 24000       # the module runs the model at a quarter of the rate
-BASE = "1 109 8 75 64 64 64 100 100 0 0 "       # the Snare's line in snare.pch's ParameterDump
+BASE = "1 109 8 75 64 64 64 100 100 0 0 "       # Snare8's line in snare8.pch's ParameterDump
 # Plaits' pulse constants are a sample at 48 kHz: here as areas at 24 kHz (the pulse's tail of 3.8 samples, the
 # third of a sample the pulse leaves past its low-pass); the noise at the density it has there, a little more
 # for what the rate cuts
@@ -129,7 +129,7 @@ def main():
                     os.path.join(EMU, "Roms", "NORD-MODULAR-RACK-VER-3.03.BIN"), rom], check=True)
     subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "make_nme_data.py"),
                     os.path.join(ROOT, "..", "Nomad2026", "data"), os.path.dirname(xml)], check=True)
-    shipped = open(os.path.join(HERE, "snare.pch")).read()
+    shipped = open(os.path.join(HERE, "snare8.pch")).read()
     assert BASE in shipped
     cables = "0 1 1 0 3 2 1 \n0 1 2 0 3 0 1 \n"            # the Keyboard's velocity and Note
     assert cables in shipped
@@ -197,7 +197,7 @@ def main():
                    f"and has {loud[2] / both[2]:.2f} times its noise, and the Accent knob alone, or the input with the knob at 0, "
                    f"changes nothing ({same[0] / shell[0]:.3f}, {none[0] / shell[0]:.3f}); the noise alone has "
                    f"{snares[4] / shell[4]:.0f} times the shell's crossings")
-        case("snare.pch itself, the note E3", shipped, note="52", octaves=-1.0, levels=False)
+        case("snare8.pch itself, the note E3", shipped, note="52", octaves=-1.0, levels=False)
         still = record(rom, xml, shipped, tmp, "--note", "-1", "--seconds", "0.5")
         report("no note", max(abs(v) for v in still) < 1e-5, f"peak {max(abs(v) for v in still):.6f}")
 
