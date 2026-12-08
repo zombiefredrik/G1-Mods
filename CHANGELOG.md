@@ -5,6 +5,21 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Builder] zombieFredrik, Claude: **a module's cycles, as the OS is told them, are counted as the DSP spends
+  them** (`g1rom.cycles`, for `audio_type` and `control_type`). They were the code's words and 4 a branch.
+  Measured in G1-Emu (`G1_CYCPROF=0 G1_JITBLOCK=1`), an instruction is not one cycle a word: a move through
+  a displacement, `x:(r3+$n)`, is 2, and with everything in X behind r3 a third of a module's words are such
+  moves; a `lua` is 3, a branch 4, `andi` to the ccr 3, a `rep` 5 and what it repeats once a time. So a
+  straight module was told too low (Acid: 215, and 312 measured, every sample; the Kick: 336, and 392 on
+  average) and a module of many ways was told too high (Byte: 474 for sixteen formulas of which one
+  runs). Now each instruction has its measured cost and the figure is the costliest way through the code
+  (a branch's target or what follows it, whichever is dearer; a `jsr` with the library's routine): Acid
+  312, Kick 489, Swarm 245, CSaw 215, Circles 507 (its refresh, one sample in four), Triple 533, CZ 273,
+  Chip 220, Byte 162, Osc String 227 (was 158), Envelope 102 (was 176). For fourteen audio modules the
+  average measured in their own patch is at or under the new figure, and equal to it where every
+  instruction runs every sample (Acid, TZFM, Swarm). `check_kick.py`, `check_acid.py`, `check_frame8.py`
+  and `check_insert.py` pass with the new figures. Not changed: NME's own load meter (`cycles` in each
+  `nme-modules.xml`), which is a figure of its own.
 - [Modules] zombieFredrik, Claude: **the Kick has an Accent and a Pitch input.** Accent: what the input
   holds at the trigger is added to the knob (a full control level is the knob's whole range), so a
   sequencer's second row or a keyboard's velocity accents step by step. Pitch: moves Tune's pitch as a

@@ -1096,6 +1096,53 @@ class Param:
 
 
 BRANCH = re.compile(r"^\s+(b|j)(cc|cs|ec|eq|es|ge|gt|lc|le|ls|lt|mi|ne|nn|nr|pl|ra|sr)\b", re.M)
+_DISPLACED = re.compile(r"\(r\d[+-]\$[0-9a-f]+\)")
+
+
+def cycles(path, library=None):
+    """The cycles a sample of a module's code on its costliest way through, as the OS is to be told.
+    One a word is not it: measured in G1-Emu (G1_CYCPROF), a move through a displacement, x:(r3+$n), is 2,
+    a lua 3, a branch 4, andi or ori to the ccr 3, a rep 5 and what it repeats once a time; the rest are 1. With
+    everything in X behind r3 a third of a module's words are such moves. The costliest way: from each
+    instruction on it is its own cost and the dearer of what can follow (the next one, or a branch's
+    target; after a bra only its target); the code has no loop (a branch may go back to a shared piece, not
+    to where it came from). A jsr is 4, the library's routine and its rts. A rep by a register is taken as
+    24 times (a shift)."""
+    code = [c for c in (line.split(";")[0].strip() for line in open(path)) if c]
+    labels, cost, target, falls = {}, [], [], []
+    repeat = None
+    for c in code:
+        if c.endswith(":"):
+            labels[c[:-1]] = len(cost)
+            continue
+        op, rest = (c.split(None, 1) + [""])[:2]
+        branch = bool(BRANCH.match(" " + op + " "))
+        n = 4 if branch else 3 if op in ("andi", "ori", "lua") else 2 if _DISPLACED.search(c) else 1
+        if op in ("jsr", "bsr") and library:
+            n += cycles(library) + 4
+        if repeat is not None:
+            n, repeat = n * repeat, None
+        if op == "rep":
+            count = re.search(r"#<?\$([0-9a-f]+)", c)
+            repeat, n = int(count[1], 16) if count else 24, 5
+        cost.append(n)
+        target.append(rest.strip() if branch and op not in ("jsr", "bsr") else None)
+        falls.append(op != "bra")
+    best, on_the_way = {len(cost): 0}, set()
+
+    def from_here(i):
+        if i not in best:
+            assert i not in on_the_way, f"{path}: a loop through word {i}"
+            on_the_way.add(i)
+            after = [from_here(i + 1)] if falls[i] else []
+            if target[i] is not None:
+                after.append(from_here(labels[target[i]]))
+            best[i] = cost[i] + max(after)
+            on_the_way.discard(i)
+        return best[i]
+
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 4 * len(cost) + 100))
+    return from_here(0)
 
 
 def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits=None):
@@ -1136,8 +1183,7 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     desc = bytearray(b.rom_bytes(osa(0x14ADBC), 0x30))
     known = {0x06, 0x08, 0x1A, 0x1E, 0x20, 0x22, 0x24}
     assert all(desc[o:o + 2] == b"\0\0" for o in range(0, 0x30, 2) if o not in known)
-    branches = len(BRANCH.findall(open(path).read()))
-    desc[0x06:0x08] = (len(code) + 4 * branches).to_bytes(2, "big")  # control cycles, worst case
+    desc[0x06:0x08] = cycles(path).to_bytes(2, "big")                # control cycles, the costliest way through
     desc[0x08:0x0A] = len(outputs).to_bytes(2, "big")        # outputs: the OS gives each its own word
     desc[0x1A:0x1C] = len(x_init).to_bytes(2, "big")         # control X words
     desc[0x1E:0x20] = (0).to_bytes(2, "big")                 # control Y words
@@ -1202,8 +1248,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     desc = bytearray(b.rom_bytes(osa(0x149382), 0x30))         # the Mixer (3)'s: audio only
     known = {0x02, 0x08, 0x0E, 0x12, 0x14, 0x16, 0x24}     # (+$0A, the custom values, is 0 in it)
     assert all(desc[o:o + 2] == b"\0\0" for o in range(0, 0x30, 2) if o not in known)
-    branches = len(BRANCH.findall(open(path).read()))
-    desc[0x02:0x04] = (len(code) + 4 * branches).to_bytes(2, "big")   # audio cycles, worst case
+    desc[0x02:0x04] = cycles(path, library).to_bytes(2, "big")        # audio cycles, the costliest way through
     desc[0x08:0x0A] = len(outputs).to_bytes(2, "big")
     desc[0x0E:0x10] = x_words.to_bytes(2, "big")                      # audio X words
     desc[0x12:0x14] = (0).to_bytes(2, "big")                          # audio Y words
