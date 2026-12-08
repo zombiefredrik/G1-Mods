@@ -5,6 +5,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-08
 
+- [Lab] zombieFredrik, Claude: `tests/run_all.py` with `G1MODS_PACKOS=data G1MODS_PARAMS=shared
+  G1_BOOTMS=4000`: 34 of 35 pass, and `check_erase.py` stopped on a Python error, in its own case of the
+  store as Clavia has it: with the parameters' tables in the flash too the OS itself stops when it reads them
+  during an erase (20,752 reads given the status, the display blank), and nothing was recorded, which the test
+  took for a file it could not read. It now counts an empty recording as the fault showing; run again by
+  itself with both flags it passes, the cases with the erases waiting as before.
 - [Lab] zombieFredrik, Claude: **the parameters' routines shared** (`G1MODS_PARAMS=shared`, off by default:
   without it a build is what it was). `all` has 115 parameters, each with a routine of 50 to 100 bytes, and
   27 different transforms among them (38 parameters use the same one); a type's `+$04` differs from the next

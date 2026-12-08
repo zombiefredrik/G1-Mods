@@ -16,7 +16,9 @@ then, with an erase of 3 s, on the AMD's command set and on the Intel's:
   Intel keeps giving its status until it is told to read the array, which nothing does).
 Each with the store as Clavia has it (G1MODS_ERASE_WAITS=0), where the fault has to show (reads of
 $300020-$35FFFF answered with the status, and the patch not playing as it should: if it does not
-show, the bench is not testing anything), and with the 13 calls pointed at the erase that waits,
+show, the bench is not testing anything; with G1MODS_PARAMS=shared the OS itself stops there, its
+parameter tables being in the flash too, and nothing is recorded), and with the 13 calls pointed at the
+erase that waits,
 where both outputs have to be as with no store at all and no such read may happen.
 Exit code 0 when all hold.
 """
@@ -60,7 +62,8 @@ def main():
             n, ch = w.getnframes(), w.getnchannels()
             raw = w.readframes(n)
             a = [int.from_bytes(raw[i:i + 3], "little", signed=True) / 2 ** 23 for i in range(0, len(raw), 3)]
-            peak = lambda c: max(abs(v) for v in a[c::ch][n // 2:])
+            # no frame at all: the OS stopped (a routine's address read from the flash as the chip's status)
+            peak = lambda c: max((abs(v) for v in a[c::ch][n // 2:]), default=0.0)
             m = re.search(r"FLASH: (\d+) sectors erased, (\d+) bytes programmed, \d+ reads answered with the chip's status, (\d+) of them", out)
             return peak(0), peak(1), tuple(int(x) for x in m.groups()) if m else None
 
