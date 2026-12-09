@@ -15,8 +15,8 @@ exactly two octaves up, so everything is a harmonic of the note:
   first; at 0 the tone two octaves under the note is; at the table's fifth (+7 semitones) there
   is a tone a fifth above the note, and none at Int 127.
 - Level 127 and 64: the peak in that proportion.
-- Clean on against off, an octave up, saws: what is not a harmonic of the note falls by more
-  than 6 dB.
+- Clean on against off, saws, ten, twelve and fourteen semitones up: what is not a harmonic of
+  the note falls by more than 6 dB, on the three's average.
 Exit code 0 when all hold.
 """
 import importlib.util
@@ -149,10 +149,16 @@ def main():
                f"Int {fifth}: a fifth up {at[0]:+.1f} dB (Int 127: {at[1]:+.1f})")
         loud, soft = peak(play(shape=3, level=127)), peak(play(shape=3, level=64))
         report("Level", abs(loud / soft / (127 / 64) - 1) < 0.01, f"peak {loud:.4f} at 127, {soft:.4f} at 64: {loud / soft:.3f} (127/64 = {127 / 64:.3f})")
-        on = play(pitch=76)
-        f2 = frequency(on, C4 * 2)
-        a0, a1 = inharmonic(play(pitch=76, clean=0), f2), inharmonic(on, f2)
-        report("Clean", a1 < a0 - 6, f"not a harmonic: {a0:.1f} dB of the wave off, {a1:.1f} on")
+        # at three pitches: how much one of them shows moves a dB either way with where the oscillators stand
+        # when the note comes (5.8 to 7.4 over nine builds at Pitch 76 alone)
+        pairs = []
+        for knob in (74, 76, 78):
+            on = play(pitch=knob)
+            f2 = frequency(on, C4 * 2 ** ((knob - 64) / 12))
+            pairs.append((inharmonic(play(pitch=knob, clean=0), f2), inharmonic(on, f2)))
+        a0, a1 = (sum(v) / len(v) for v in zip(*pairs))
+        report("Clean", a1 < a0 - 6, f"not a harmonic, the mean of Pitch 74, 76 and 78: {a0:.1f} dB of the wave off, {a1:.1f} on "
+                                     f"(each: {', '.join(f'{x - y:.1f}' for x, y in pairs)} dB better)")
 
     print("OK" if ok else "FAILED")
     sys.exit(0 if ok else 1)

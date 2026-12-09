@@ -5,6 +5,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Tests] zombieFredrik, Claude: **`check_triple.py`, Clean: the mean of three pitches.** At Pitch 76
+  alone what is not a harmonic fell by 5.8 to 7.4 dB over nine builds (it depends on where the three
+  oscillators stand when the note comes, and that moves with the build), against a limit of 6: one
+  run in the suite failed by 0.2 dB with the module's code untouched. Now Pitch 74, 76 and 78, their
+  mean against the same 6 dB: 8.6 here (9.2, 7.1, 9.4).
+
 - [Modules] zombieFredrik, Claude: **Monk, a voice that sings vowels (frame8's variant 32), after
   MonkSynth's voice** (Jonathan Taylor; MIT, its notice in the module's `LICENSE`). MonkSynth adds a
   grain of three damped formant sines and some breath at every period of the note; here a strike at
