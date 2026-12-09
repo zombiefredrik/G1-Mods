@@ -1631,3 +1631,34 @@ through a pointer in the adds' parallel moves, a cycle each. X words past 63 can
 from r3 by a one-word displacement, so the counters and the buttons are walked with r2 from a
 `lua`, and r3 goes past the 77 words in two.
 
+## An audio type's Y words (2026-12-09, zombieFredrik)
+
+Until now `audio_type` gave a type X words only. `y_init` and `y_words` give it Y memory, as `x_init`
+and `x_words` give it X: the descriptor's `+$12` is the count and the second pointer of `+$24` the Y
+data (it was the X data's place, with a count of 0). Nothing else in the OS has to know.
+
+- **The code finds its Y words at `r4`** as it comes to it, and has to leave `r4` that many words
+  on, as it leaves `r3` past its X words ("How a module's data is loaded"). Tried first with a type
+  of two Y words, the first `$400000` from the Y data and the second written and read by the code:
+  Out L = In by Y[0], Out R = In a sample late through Y[1]. Left came out at 0.04378 and right at
+  0.08756, a half exactly, and the 2Output after it in the chain, which reads its own Y word, played
+  both: the Y data is loaded, the words are the module's own, and `r4` goes on as it should.
+- **The loader fills only what the data has**, in Y as in X ("Type 56: Osc String"): with `y_words`
+  and no `y_init` the Y data pointer is the X data's and whatever lies there is copied. A module with
+  lines clears them itself (the Reverb: a word of each memory a sample, in its first 13 ms).
+- **How many**: in a patch of a Keyboard, a MasterOsc, a TZFM and a 2Output, a module with 1,440 X
+  words or 1,440 Y words (or both) still loads; with 1,460 of X or 1,472 of Y the patch gets no voice.
+  X and Y are counted apart, each against about 1,470 words a DSP.
+- **The DSP that takes the common area has to hold one voice as well, in memory as in cycles.**
+  Measured with the Reverb in the common area at its first size, 1,425 words of X and 1,363 of Y:
+  a light voice (a Noise and an ADSR) got its 16 voices; an Organ's voice (65 words of X, and its
+  MasterOsc) got none, whether 1 or 16 were asked for, and so the patch was silent. The other three
+  DSPs were empty: the voices that do not fit beside the common area are not put elsewhere, the
+  patch is refused. At 893 words of X and 1,295 of Y the Organ got 16 voices, and also with a Rotary
+  (295 words of X) before the Reverb. So a module for the common area leaves room for a voice and
+  for its neighbours there, however much the other DSPs have free.
+- **Code past 255 words**: a branch of one word reaches 255 words, so a long module's first jobs
+  leave through a `bra` in the middle (4 cycles more, not on the dearest way), and a job's distance
+  from the `bra r1` that goes to it is kept halved in the top byte of its word (`lsr #$f`), each job
+  an even number of words from the branch.
+

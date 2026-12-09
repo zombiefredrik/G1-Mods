@@ -5,6 +5,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Tools] zombieFredrik, Claude: **`audio_type` gives a type Y words** (`y_init`, `y_words`): the
+  descriptor's `+$12` and the Y data's pointer in `+$24`; the code finds them at `r4` and leaves `r4`
+  past them. Checked: the rack ROM's and the 3.03b's `all` are the same bytes as before (no module
+  asked for Y); a trial type of two Y words gave Out L a half of Out R exactly (Y[0] from the Y data,
+  Y[1] written and read) with the 2Output after it playing; 1,440 Y words load, 1,472 do not.
+  NOTES.md, "An audio type's Y words".
 - [Modules] zombieFredrik, Claude: two texts put right: the Source's Prob CV adds two knob steps a unit
   (its source's header said four), and the ChipArp's note CVs a semitone a unit (its `module.json` said
   half). The Divider's test measures the same sum on its Rot CV: two turns a unit. No code changes.

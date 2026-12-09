@@ -1233,14 +1233,19 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     b.add_type(new_type, 69, fields)
 
 
-def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), library=None):
+def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), library=None, y_init=(),
+               y_words=None):
     """An audio-rate type, as control_type is a control-rate one: its DSP code runs every sample
     (the type's audio part; no control part). The descriptor is the Mixer (3)'s (audio only) with
     our counts; the parameters go to the audio X words (write_audio_x_routine). x_words, when
     larger than x_init, reserves more X (a buffer the code clears itself): the loader copies that
     many words from the X data, so past x_init it copies whatever follows, never used.
     masters: the inputs that are master inputs (connection_routine).
-    library: the DSP library its code calls (`jsr name`), a source file ("DSP libraries" above)."""
+    library: the DSP library its code calls (`jsr name`), a source file ("DSP libraries" above).
+    y_init, y_words: Y memory of its own, as x_init and x_words are for X (NOTES.md, "An audio type's Y
+    words"): the loader copies y_words words from the Y data, and the code finds them at r4 as it comes
+    to it and has to leave r4 that many words on, as it leaves r3 past its X words. With y_words and no
+    y_init the Y data is the X data's place: whatever lies there is copied, and the code clears it."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import dspasm
     path = asm if os.path.isabs(asm) else os.path.join(
@@ -1258,6 +1263,8 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     assert sorted(inputs) == list(range(len(inputs))) and sorted(outputs) == list(range(len(outputs)))
     assert all(len(v) == 1 for v in outputs.values()), "an output is written at one word"
     x_words = x_words or len(x_init)
+    y_words = y_words or len(y_init)
+    assert y_words >= len(y_init)
     for p in params:
         assert p.x_word < len(x_init) and p.table is None
     # A frame or one of its variants: the instance is made as the frame, so each has the frame's number of
@@ -1280,6 +1287,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],
                                             part=0, masters=masters))
     x_at = b.put_flash(words(*x_init))
+    y_at = b.put_flash(words(*y_init)) if y_init else x_at
     p_at = b.put_flash(words(*code))
     desc = bytearray(b.rom_bytes(osa(0x149382), 0x30))         # the Mixer (3)'s: audio only
     known = {0x02, 0x08, 0x0E, 0x12, 0x14, 0x16, 0x24}     # (+$0A, the custom values, is 0 in it)
@@ -1287,14 +1295,14 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     desc[0x02:0x04] = cycles(path, library).to_bytes(2, "big")        # audio cycles, the costliest way through
     desc[0x08:0x0A] = len(outputs).to_bytes(2, "big")
     desc[0x0E:0x10] = x_words.to_bytes(2, "big")                      # audio X words
-    desc[0x12:0x14] = (0).to_bytes(2, "big")                          # audio Y words
+    desc[0x12:0x14] = y_words.to_bytes(2, "big")                      # audio Y words
     desc[0x14:0x18] = len(code).to_bytes(4, "big")                    # audio P words
     desc[0x0A:0x0C] = n_custom.to_bytes(2, "big")                     # custom values
     desc[0x24:0x26] = ((0x24 + 8 * n_params + n_custom + 1) // 2).to_bytes(2, "big")   # the record, with them
     fields[0x28] = b.put(desc)
     # audio X, Y, P; the control part's (empty) the same; the nop slots: audio 2 words before the
     # end, control none (as the Mixer (3)'s)
-    fields[0x24] = b.put(words(x_at, x_at, p_at, x_at, x_at, p_at) + bytes.fromhex("feff"))
+    fields[0x24] = b.put(words(x_at, y_at, p_at, x_at, x_at, p_at) + bytes.fromhex("feff"))
     fields[0x08] = osa(0x136EFE)
     fields[0x18] = (n_params << 24) | (len(inputs) << 16) | (len(outputs) << 8)
     b.specs[new_type] = ([p.maximum for p in params] + [127] * (n_params - len(params)), len(inputs), len(outputs))
