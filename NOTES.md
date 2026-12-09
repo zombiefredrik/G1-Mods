@@ -1699,3 +1699,23 @@ with `G1MODS_PACKOS=data` left in the flash), three bytes a word.
   the handshake". `G1_BOOTMS` raises the wait; the tests added here set 4,000 unless it is set.
   The other tests need it set too, or the bench's own wait raised, once `all` has grown.
 
+## Five tests that follow the image's layout, not the modules (2026-12-09, zombieFredrik)
+
+With the six ports in `all`, `check_counter8.py` (Out 1, 276 samples off its model: 21 at each of
+13 resets), `check_note_out.py` (the live channel change) and `check_osc_string.py` (Damp 10, 2.1
+cents) failed, and `check_flipflop.py` and `check_ctrl_send.py`, which had failed since the lab's
+`all` grew, passed. None of the five modules had changed: a build of the old set with the new
+builder is the same bytes. The same modules laid out in another order (`build` in
+`registry.json`: the six new ones before the drums, nothing else) gave the first picture back:
+the three pass, FlipFlop's "RS, Clk unplugged" and CtrlSend's two fail. Noise in the RAM before
+the boot (`G1_RAMNOISE`, two seeds) changes nothing, and neither does a longer wait for the boot.
+
+So each of the five has a case whose result hangs on what the image happens to hold: which of two
+free-running sources in its patch comes first, where an LFO stands when the patch arrives. That
+was known of FlipFlop (its LFO starts low or high); it is true of the other four as well. Not
+found: where in the image the dependence comes from (a guess, not checked: the rack ROM's image
+gives the OS's RAM its first contents from where the packed package now lies). Until the tests
+set their own starting point, a change in `all`'s layout can move a failure from one of them to
+another, and the order in `registry.json` is kept as the one where the two known ones fail:
+a new failure then still shows as a new name.
+

@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Tests] zombieFredrik, Claude: **five tests follow the image's layout.** With the six ports in `all`,
+  `check_counter8.py`, `check_note_out.py` and `check_osc_string.py` failed and `check_flipflop.py` and
+  `check_ctrl_send.py` passed; with the same modules in another order in `registry.json`'s `build` it is
+  the other way round, as it was before. The modules had not changed (the old set builds to the same
+  bytes). The order is now the one where the two known ones fail (the six new modules before the drums),
+  so a new failure still shows as a new name. NOTES.md, "Five tests that follow the image's layout".
+  Checked: the five tests in both orders, and on the base branch with `G1_BOOTMS=4000` and with
+  `G1_RAMNOISE` 1 and 2 (the base's picture each time).
 - [Modules] zombieFredrik, Claude: **the six ports in one build** (ChipArp, Source, the Divider, the Reverb,
   Wave, Speak; frames 116 and 119): the registry's lists and README's table put together, frame16's list
   of variants, `out/dspasm-source.asm.json` after its source's comment changed. `check_reverb.py`: the

@@ -48,6 +48,12 @@
     "triple",
     "chip",
     "circles",
+    "speak",
+    "wave",
+    "reverb",
+    "divider",
+    "source",
+    "chiparp",
     "kick8",
     "snare8",
     "hat8",
@@ -57,13 +63,7 @@
     "organ",
     "trio",
     "rotary",
-    "monk",
-    "chiparp",
-    "source",
-    "divider",
-    "reverb",
-    "wave",
-    "speak"
+    "monk"
   ],
   "nme": [
     "flipflop",
