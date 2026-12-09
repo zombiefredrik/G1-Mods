@@ -1662,3 +1662,40 @@ data (it was the X data's place, with a count of 0). Nothing else in the OS has 
   from the `bra r1` that goes to it is kept halved in the top byte of its word (`lsr #$f`), each job
   an even number of words from the branch.
 
+## A bank for an audio module: a parameter that sends a row of words (2026-12-09, zombieFredrik)
+
+Some modules carry data with the instance that a knob chooses: a wavetable's bank, a phrase of speech.
+`audio_type` wrote one X word a parameter. `g1rom.bank_param(name, x_word, rows)` is a parameter whose
+value v sends row v (a list of 24-bit words, all rows as long) to the module's audio X words from
+`x_word` on; the rows lie where the build keeps what is only read (`put_flash`: in the package, or
+with `G1MODS_PACKOS=data` left in the flash), three bytes a word.
+
+- **Its routine** (`bank_routine`) is a value routine as any parameter's (`$10C49E` hands it over, the
+  OS runs it when a patch is linked and at every change, once a voice). It asks `$10C4B0` for the
+  request of the row's first word (the DSP's host port, the word's address) and then sends each word
+  as the OS's one-word write does: the address with host command `$BF`, the word with `$B5`.
+- **Not the loader's way.** The OS's own loader (`$10C292`) sets the address once and sends a block
+  with `$B2`, X:(r0)+. That was the first version here and it worked, but a word then depends on every
+  write before it: anything else written to that DSP in between would move r0 and misplace the rest of
+  the row, hundreds of words. With its own address a word is as safe as any parameter's.
+- **No waiting on the port**, as the OS has none: between a command and the next write to the port
+  this loop leaves 46 of the 68k's clocks or more, the OS's loader 42. A word is 158 clocks, so 688
+  words are 6.5 ms on a G1 (computed from the instructions' clocks, not measured on one). In G1-Emu
+  the sound goes on meanwhile and the wave is the new bank's half a millisecond after it began to
+  change (`check_wave.py`).
+- **The initial X words can stop before the bank**: `audio_type(..., x_words=)` reserves the rest, and
+  the OS fills it through the routine when it links the patch (the loader has copied whatever followed
+  the initial words by then, as for any module with more X than initial words). So the first bank is
+  not in the image twice.
+- **A value past the last row picks the last**, so a parameter can keep one maximum (`maximum=`)
+  whatever the number of banks a build was given.
+- **The n registers are not a module's** (already under the Scale Quantizer: n2 stopped the DSP).
+  Met again here: with `move a1,n1` / `x:(r1+n1)` in an audio module the MasterOsc beside it gave 0.
+  An address is made in an accumulator and moved to r1 or r2.
+- **The bench's wait for the boot is nearly used up.** `g1patchtest` waits 1,500 ms for a ROM's OS
+  before it greets it. The plain ROM answers after 0.9 to 1.2 s; `all` as it was before this module
+  after 1.40 to 1.45 s (the bootstrap unpacks the package first); with 17 KB more in the package
+  (this module and its seven banks) after 1.5 to 1.6 s, and every test says "the OS does not answer
+  the handshake". `G1_BOOTMS` raises the wait; the tests added here set 4,000 unless it is set.
+  The other tests need it set too, or the bench's own wait raised, once `all` has grown.
+

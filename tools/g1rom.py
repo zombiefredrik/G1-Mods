@@ -1091,6 +1091,66 @@ def write_table_routine(x_word, table_at, width):
                 "4e75")               # rts
 
 
+def bank_routine(x_word, rows_at, rows, width):
+    """A parameter's value routine for $10C49E, for a type's audio part, that sends a whole row of
+    X words: for the value v, the `width` words of row v (the last row for a value past it), kept
+    three bytes a word at rows_at, to the module's audio X words x_word, x_word + 1...
+    $10C4B0(module, request, x_word) fills the request as for one word (the DSP's host port at +0,
+    the word's address at +4); then each word goes as the OS's own one-word write sends it
+    ($10C248): its address with host command $BF, the word with $B5. A word carries its own
+    address, so a write of anyone else's between two of them cannot misplace the rest. No waiting
+    on the port: the OS has none either, and from a command to the next write this loop leaves
+    more time than the OS's own loader does (46 of the 68k's clocks or more, its 42).
+    The OS runs the routine when a patch is linked and at every change of the value, once a voice."""
+    assert 1 <= rows <= 128 and 1 <= width and 3 * width <= 0xFFFF
+    code, _ = _asm68k([
+        "48e7 3830",                   # movem.l d2-d4/a2-a3,-(sp)
+        "242f 001c",                   # move.l (28,sp),d2     the value
+        "246f 0018",                   # movea.l (24,sp),a2    the module
+        "0c82", f"{rows:08x}",         # cmpi.l #rows,d2
+        ("bcc.s", 0x65, "row"),        # bcs.s row
+        f"74{rows - 1:02x}",           # moveq #rows-1,d2      past the last row: the last
+        ("label", "row"),
+        "4fef fff4",                   # lea (-12,sp),sp       the request
+        "264f",                        # movea.l sp,a3
+        "3f3c", f"{x_word:04x}",       # move.w #x_word,-(sp)
+        "2f0b 2f0a",                   # move.l a3,-(sp) / move.l a2,-(sp)
+        "4eb9 0010c4b0",               # jsr $10C4B0
+        "4fef 000a",                   # lea (10,sp),sp
+        "c4fc", f"{3 * width:04x}",    # mulu.w #3*width,d2    the row's place
+        "43f9", f"{rows_at:08x}",      # lea rows,a1
+        "d3c2",                        # adda.l d2,a1
+        "2453",                        # movea.l (a3),a2       the DSP's host port
+        "282b 0004",                   # move.l (4,a3),d4      the first word's address
+        "363c", f"{width - 1:04x}",    # move.w #width-1,d3
+        ("label", "word"),
+        "7000 1019 e188",              # moveq #0,d0 / move.b (a1)+,d0 / lsl.l #8,d0
+        "2544 0004",                   # move.l d4,(4,a2)      the word's address
+        "157c 00bf 0001",              # move.b #$BF,(1,a2)    ... is r0
+        "1019 e188 1019",              # move.b (a1)+,d0 / lsl.l #8,d0 / move.b (a1)+,d0
+        "5284",                        # addq.l #1,d4
+        "2540 0004",                   # move.l d0,(4,a2)      the word
+        "157c 00b5 0001",              # move.b #$B5,(1,a2)    ... to X:(r0)
+        ("dbra", 3, "word"),
+        "4fef 000c",                   # lea (12,sp),sp
+        "4cdf 0c1c",                   # movem.l (sp)+,d2-d4/a2-a3
+        "4e75"])                       # rts
+    return m68k(code.hex())
+
+
+def bank_param(name, x_word, rows, maximum=None):
+    """A parameter of an audio type that picks a bank: its value v sends row v of `rows` (lists of
+    24-bit words, all as long) to the module's X words from x_word on (bank_routine). The rows are
+    kept where the build keeps what is only read, three bytes a word. maximum: the parameter's, when
+    it is to stay the same whatever the number of rows (a value past them picks the last)."""
+    assert rows and len({len(r) for r in rows}) == 1 and all(0 <= w <= 0xFFFFFF for r in rows for w in r)
+
+    def place(b):
+        at = b.put_flash(b"".join(w.to_bytes(3, "big") for r in rows for w in r))
+        return b.put(bank_routine(x_word, at, len(rows), len(rows[0])))
+    return Param(name, len(rows) - 1 if maximum is None else maximum, x_word, routine=place)
+
+
 class Param:
     """A parameter of a control type: its name and maximum (param_table), and the X word its
     value is written to, through a 68k transform (write_x_routine; none: the value as it is),
@@ -1266,7 +1326,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     y_words = y_words or len(y_init)
     assert y_words >= len(y_init)
     for p in params:
-        assert p.x_word < len(x_init) and p.table is None
+        assert p.x_word < (x_words if p.custom else len(x_init)) and p.table is None   # a routine of its own may write past the initial words (bank_param)
     # A frame or one of its variants: the instance is made as the frame, so each has the frame's number of
     # parameters (its own first; the rest answer as any parameter without a routine does) and one custom
     # value, the subtype. In a patch all are 7 bits wide (a parameter dump's fields follow the type in the

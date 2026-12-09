@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Builder] zombieFredrik, Claude: **a parameter that sends a bank: `g1rom.bank_param`.** An audio
+  type's parameter wrote one X word; a module that carries a wavetable or a phrase with the instance
+  needs a knob that sends hundreds. `bank_param(name, x_word, rows)`: the value picks a row of 24-bit
+  words, kept three bytes a word where the build keeps what is only read, and its routine
+  (`bank_routine`) sends them to the module's audio X words, each with its own address as the OS's
+  one-word write does (`$BF`, `$B5`), so nothing written in between can misplace the rest. `audio_type`
+  lets such a parameter's X word lie past the initial words (the OS fills the bank through the routine
+  when it links the patch). No module uses it yet: `all` built before and after is the same file
+  (sha256 e6d2b133...). NOTES.md, "A bank for an audio module".
+
 - [Modules] zombieFredrik, Claude: **Reverb, a large reverb for the common area (frame16's variant 5)**,
   the reverb of Mutable Instruments' Clouds (Emilie Gillet; MIT, its notice in the module's `LICENSE`)
   as NM 3.03 Dirty has it, written again: four diffusers, then a loop of two tanks (a low-pass, two
