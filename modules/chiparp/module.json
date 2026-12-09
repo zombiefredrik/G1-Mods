@@ -16,7 +16,7 @@
   "about": [
     "A chord of two to four notes, stepped through one note at a time and so fast that the ear hears the chord: what a three-voice sound chip did when a tune wanted four. Note 1 to Note 4 are semitones from the pitch it is added to (64 is none: 64, 68, 71 is a major chord, 64, 67, 71 a minor one), Steps says how many of them are played, and Oct repeats the pattern one or two octaves higher before it starts again.",
     "On its own, Rate is steps a second: 50 is a PAL machine's frame, the classic speed; 0 stands still. With a clock in Clk every edge is a step, and Rate becomes steps a clock, 1 to 8 (Rate / 16 + 1), spread evenly over the clock's period as it was last measured: the arpeggio follows the tempo. The clock counts as there from its first edge until two seconds pass without one.",
-    "Rst goes back to Note 1 in the first octave. The two CV inputs add to Note 2 and Note 3 while they sound, half a semitone a unit: a chord whose third and fifth move. Pitch is a control signal in semitones for an oscillator's pitch input; Trig is high for the first half of every step."
+    "Rst goes back to Note 1 in the first octave. The two CV inputs add to Note 2 and Note 3 while they sound, a semitone a unit: a chord whose third and fifth move. Pitch is a control signal in semitones for an oscillator's pitch input; Trig is high for the first half of every step."
   ],
   "usage": [
     "Pitch into an oscillator's pitch input at full depth (a MasterOsc's Pitch 1 at 127 is one semitone a semitone), the keyboard as usual: every key plays its chord.",

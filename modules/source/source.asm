@@ -6,7 +6,7 @@
 ; Control rate. On a rising edge of Clk the 16-bit register moves one bit down and a new bit comes in at
 ; the top: by Mode the bit leaving the loop (bit 16 - Length), the Data input, or the two XORed; then a
 ; coin may flip it. Prob 0 never flips (a loop of Length steps), 64 flips half the time, 127 always (the
-; loop comes back inverted, 2 x Length steps); Prob CV adds four knob steps a unit. Rst loads 16 fresh
+; loop comes back inverted, 2 x Length steps); Prob CV adds two knob steps a unit. Rst loads 16 fresh
 ; random bits. The coin is a 24-bit xorshift stepped every tick, mixed once with the instance's address
 ; so two Sources differ.
 ; X1 is the newest 8 bits as a level, X2 the 8 older ones (the same tune 8 clocks later); Bits keeps

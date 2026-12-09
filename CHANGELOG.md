@@ -5,6 +5,9 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: two texts put right: the Source's Prob CV adds two knob steps a unit
+  (its source's header said four), and the ChipArp's note CVs a semitone a unit (its `module.json` said
+  half). The Divider's test measures the same sum on its Rot CV: two turns a unit. No code changes.
 - [Modules] zombieFredrik, Claude: **Divider, a rotating clock divider with two rows of buttons (frame40's
   variant 1), control rate**, from NM 3.03 Dirty (its type 126), written again for this format. Sixteen
   counters, /1 to /16; a row's button marks a division and the row's gate is any marked division firing;
