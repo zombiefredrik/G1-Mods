@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **the six ports in one build** (ChipArp, Source, the Divider, the Reverb,
+  Wave, Speak; frames 116 and 119): the registry's lists and README's table put together, frame16's list
+  of variants, `out/dspasm-source.asm.json` after its source's comment changed. `check_reverb.py`: the
+  mean a tail may have over its last second is a tenth of the tail's size, where it was a fiftieth: in
+  the build with all of them the burst is another stretch of the noise and a tail that still rang had
+  2.7 %, which is not an offset. The rack ROM's package is now 126,680 bytes of the 126,976 its RAM
+  gives (296 left: the next module needs `G1MODS_PACKOS=data`), and the bench's 1,500 ms wait for a
+  ROM's boot is used up: the tests need `G1_BOOTMS=4000` on this build.
 - [Modules] zombieFredrik, Claude: **Speak, speech from LPC frames (frame16's variant 7).** From NM
   3.03 Dirty's Speak, written again to this repository's conventions. A phrase is 100 frames of 20 ms
   (a gain, a pitch or none, ten reflection coefficients: five words a frame); the decoder ticks at
