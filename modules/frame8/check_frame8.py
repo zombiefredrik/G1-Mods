@@ -12,6 +12,10 @@ output 2). Each case plays 1 s (the last half second measured):
 - Loaded as the frame (subtype 0), then the subtype sent live (the editor's sub-command $42,
   g1patchtest's --custom-at): the variant plays.
 - Stored in a bank from the panel (Store, Store) and loaded from it (Load, Load): both play.
+- relink.pch: a TZFM as the voice, sent to the common area, and a Fold there (two packets). Where
+  the second packet begins moves with the patch's name, so it is sent under names of 1 to 16
+  letters: under some of them a subtype comes in the second packet, when the slot is compiled
+  already and has to be linked again (it hung there until 2026-12-09). It plays the same under all.
 Exit code 0 when all hold. --custom-at is not in G1-Emu's g1patchtest yet: without it that case
 is left out and said so.
 """
@@ -30,8 +34,10 @@ BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", 
 SUB = "5 1 2 \n"         # module 5's custom value in both.pch
 
 
-def record(rom, xml, patch, tmp, *extra, env=None):
-    pch, wav = (os.path.join(tmp, "f." + e) for e in ("pch", "wav"))
+def record(rom, xml, patch, tmp, *extra, env=None, name="f"):
+    pch, wav = os.path.join(tmp, name + ".pch"), os.path.join(tmp, "f.wav")
+    if os.path.exists(wav):
+        os.remove(wav)
     open(pch, "w").write(patch)
     r = subprocess.run([BIN, rom, pch, "--note", "60", "--seconds", "1", "--wav", wav, *extra], check=True,
                        capture_output=True, text=True, env=dict(os.environ, G1_MODULES_XML=xml, **(env or {})))
@@ -79,6 +85,11 @@ def main():
             report("subtype sent live", near(l, fold) and near(r, tzfm), f"peaks {l:.4f} and {r:.4f}")
         else:
             print("subtype sent live: left out (this g1patchtest has no --custom-at)")
+        relink = open(os.path.join(HERE, "relink.pch")).read()
+        peaks = [record(rom, xml, relink, tmp, name="n" * n)[0] for n in range(1, 17)]
+        middle = sorted(peaks)[8]
+        report("a subtype in the second packet", middle > 0.01 and all(near(p, middle) for p in peaks),
+               f"under names of 1 to 16 letters the peak is {min(peaks):.4f} to {max(peaks):.4f}")
         l, r, text = record(rom, xml, both, tmp, env={"G1_PREPRESS": "0.6,0.6,d1,1.3,1.3"})
         shown = re.search(r"PREPRESS .*", text)
         report("from a bank", near(l, fold) and near(r, tzfm), f"peaks {l:.4f} and {r:.4f} ({shown.group(0) if shown else 'no panel report'})")

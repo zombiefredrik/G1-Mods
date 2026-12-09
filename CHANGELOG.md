@@ -3,6 +3,22 @@
 Everything that changes in G1-Mods, newest first. Every change that goes into the repo gets its
 line here, in the same commit (see `CLAUDE.md`).
 
+## 2026-12-09
+
+- [Frames] zombieFredrik, Claude: **a patch could hang the synth: a variant's subtype in a patch's
+  second packet.** A patch in packets is compiled at the end of its first; a subtype (section 91) in a
+  later packet changed the instance's type and asked for the packet road's compile again (bits 4-7 of
+  the change mask), which is for a slot that is not playing: in some patches it stopped in the middle
+  of its uploads and the synth answered nothing more (NME: "Upload timeout at packet 1"). Where the
+  second packet begins decided it, so the same file played under one name and hung under another.
+  `scan` now calls the OS's compile for a live change (`$10B6AE`) in that case and leaves the mask
+  alone (NOTES.md, "A slot that is compiled already"). Found on a later branch, with a module in the
+  common area. `check_frame8.py` has the case now: `relink.pch` (a TZFM as the voice, sent to the
+  common area, a Fold there; two packets) under names of 1 to 16 letters plays the same under all;
+  before the fix it was silent under a name of two letters. Checked here with `check_frame8.py`; the
+  whole suite was run with the fix on that later branch (44 tests: the five that fail on `main` for
+  their own reasons, nothing else).
+
 ## 2026-12-08
 
 - [Lab] zombieFredrik, Claude: `tests/run_all.py` with `G1MODS_PACKOS=data G1MODS_PARAMS=shared
