@@ -5,6 +5,28 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Wave, a wavetable oscillator (frame16's variant 6).** From NM
+  3.03 Dirty's Wave, written again to this repository's conventions. A bank is eight waves of 256
+  eight-bit samples; the output is between two samples of each of two waves and between the waves.
+  Wave picks the wave, Position and its CV scan all eight in a circle, a second CV steps whole waves;
+  Bank sends another bank's 688 words to the instance (`g1rom.bank_param`, its first user), in every
+  voice, when the knob moves and when a patch is linked. Master, Position CV and Wave CV in; Pitch,
+  Fine, Wave, Position, CV amount, Level, Bank (16 places; past the last bank built, the last).
+  Seven banks in `modules/wave/banks.json`: "basic", computed by `make_bank.py` (a sine, a triangle,
+  three sawtooths, a square, two pulses), and six cut from Adventure Kid Waveforms (CC0; the notice
+  in the module's `LICENSE`). A bank file of one's own through `G1MODS_WAVE_BANKS` (`make_bank.py`
+  makes one from folders of 256-byte waves), outside the repository. 154 cycles, 130 words of code;
+  a voice takes 714 X words, half of what a DSP has, so two voices a DSP and eight in all; the banks
+  are 14.4 KB of the build. A sample is read as half the word: the step between two samples or two
+  waves never clips (the first Wave's did where two waves were more than a full swing apart).
+  `check_wave.py`, 34 cases against a model worked out from the bank file, each wave's first twelve
+  harmonics within 0.5 % of the model's largest (0.19 % here): the note, Pitch, Fine, nothing in
+  Master; every bank's first and last wave; Wave, Position, both CVs through a Constant; Level; a
+  Bank past the last; Bank changed while the note sounds (the new bank's wave 0.5 ms after the first
+  changed sample in G1-Emu, the note not interrupted); sixteen voices asked for, eight given. Against
+  the original in NM 3.03 Dirty with its own eleven banks: the first eight harmonics within 0.01 dB
+  at six settings, and off by up to 15 dB at two where the original clipped between two far waves.
+
 - [Builder] zombieFredrik, Claude: **a parameter that sends a bank: `g1rom.bank_param`.** An audio
   type's parameter wrote one X word; a module that carries a wavetable or a phrase with the instance
   needs a knob that sends hundreds. `bank_param(name, x_word, rows)`: the value picks a row of 24-bit

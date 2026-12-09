@@ -1,0 +1,30 @@
+{
+  "frame": "frame16",
+  "sub": 6,
+  "name": "Wave",
+  "fullname": "Wavetable oscillator",
+  "summary": "A wavetable oscillator that scans a bank of eight waves, between the samples and between the waves; the bank is chosen with a knob and sent to the instance. A slave oscillator: Pitch, Fine, Wave, Position, CV amount, Level, Bank.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_wave.py"
+  ],
+  "about": [
+    "Eight waves of 256 samples, eight bits each, make a bank. Wave picks where in the bank the scan starts, Position moves through all eight and round again (after the eighth comes the first), and the Position CV does the same by CV amount; a second CV steps whole waves. Between two waves the output is a mix of both, so a sweep of Position is a smooth change of colour where the waves are alike and a sequence of timbres where they are not.",
+    "Bank chooses the bank. A bank travels with the instance: turning Bank makes the synth send that bank's 688 words to the module, in every voice, and a patch loads with its bank. The build has seven banks: basic (a sine, a triangle, three sawtooths, a square and two pulses, computed here) and six cut from Adventure Kid Waveforms (voice, fm, bits, organ, chip, distorted; CC0). Bank has 16 places; past the last bank built it stays on the last.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, 329.6 Hz, whatever the note, as Clavia's slaves are) and Pitch and Fine set its ratio to it."
+  ],
+  "usage": [
+    "Plug a MasterOsc into Master and an LFO or an envelope into the Position CV, CV amount up: the classic wavetable sweep.",
+    "A sequencer into the Wave CV steps through the eight waves, one a step.",
+    "A bank of your own: eight files of 256 bytes in a folder, make_bank.py, and G1MODS_WAVE_BANKS when you build (the module's folder has the how)."
+  ],
+  "notes": "From NM 3.03 Dirty's Wave (type 122 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 126 words of code, 154 cycles. A voice takes 714 X words, half of what a DSP has: two voices a DSP. A sample is read as half the word, so a step between two samples never clips (the first Wave's did on a full swing). The waves are eight bits and are not filtered: high notes fold, as a wavetable of the eighties does.",
+  "patch_notes": {
+    "wave.pch": "A MasterOsc into Master, Out to both outputs; bank 0, wave 0."
+  }
+}

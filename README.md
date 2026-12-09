@@ -82,6 +82,8 @@ connects to a 3.09.
 | 116 / 2 | Organ | A tonewheel organ's voice after Felucca-Engines' WHEEL: nine sine partials at the drawbars' footages, a percussion and a key click. Master, Gate; nine drawbars, Perc, Click, Pitch, Fine, Level. |
 | 116 / 5 | Reverb | A large reverb for the common area, after Clouds' as NM 3.03 Dirty has it: four diffusers and a loop of two tanks read at places that move; ten lines in X and Y memory. In L, In R, Mod 1, Mod 2; Size, Decay, Bright, Diff, Mix, Mod. |
 
+| 116 / 6 | Wave | A wavetable oscillator that scans a bank of eight waves, between the samples and between the waves; the bank is chosen with a knob and sent to the instance (seven banks in the build, a file of your own through `G1MODS_WAVE_BANKS`). A slave oscillator. Master, Position CV, Wave CV; Pitch, Fine, Wave, Position, CV amount, Level, Bank. |
+
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the
 catalogue grows by families: one type, several panels in NME. (On this lab branch 109, 116 and 119 are taken as
