@@ -5,6 +5,22 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Divider, a rotating clock divider with two rows of buttons (frame40's
+  variant 1), control rate**, from NM 3.03 Dirty (its type 126), written again for this format. Sixteen
+  counters, /1 to /16; a row's button marks a division and the row's gate is any marked division firing;
+  Rot (with a CV, two turns a unit) turns the divisions under the buttons within the Span lowest; Logic
+  is AND, OR, XOR or their inverses of the two gates; Val is the same on the single divisions as a level
+  (/1 half the high, /2 a quarter...); Rst is beat 0. A clock's edge is worked out over four ticks (the
+  counters, row A, row B, the logic and Val), so its dearest tick is 263 cycles where one tick for all of
+  it was about 590; the gates rise three ticks (12 samples) after the clock, together, and fall with it.
+  533 words, 77 of X. Checked: `modules/divider/check_divider.py`, 21 cases against a model of it (one
+  and several buttons a row, five settings of Rot and Span, the CV, the six kinds of Logic, Val for three
+  of them within 0.002 of the high, the gates' edges, a row's gate into Rst, the LEDs).
+- [Frames] zombieFredrik, Claude: **frame40 (type 119), a frame for up to forty parameters**: the
+  frame16's stub with forty, on the last free type number (a placeholder on the lab branch, as 109 and
+  116 are). For modules with rows of buttons or steps, which the editor wants as parameters of their own;
+  the Divider is its first. NOTES.md, "A third frame, forty parameters, and work spread over ticks".
+  Checked: `all` builds with three frames; the Divider's test plays a variant of it.
 - [Modules] zombieFredrik, Claude: **Source, a looping shift register with its values shaped (frame16's
   variant 4), control rate**, from NM 3.03 Dirty (its type 101), written again for this format. A 16-bit
   register moved on every clock; the new bit is the one leaving a loop of Length steps, the Data input

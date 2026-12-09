@@ -1,0 +1,30 @@
+{
+  "frame": "frame40",
+  "sub": 1,
+  "name": "Divider",
+  "fullname": "Rotating clock divider",
+  "summary": "A clock divider with two rows of sixteen buttons: a button marks a division, a row's gate is any of its marked divisions firing, and the divisions can be turned under the buttons. Clk, Rst, two rotation CVs; A, B, Logic, Val; 2 x 16 buttons, Rot A, Rot B, Logic, Span; three LEDs.",
+  "kind": "control",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_divider.py"
+  ],
+  "about": [
+    "Sixteen dividers count the clock: /1 fires on every clock, /2 on every second, up to /16. Each row has a button for every division; a row's output is high on the clocks where any of its marked divisions fires. Two buttons on one row give the sum of two rhythms: /3 and /4 together are a twelve-clock pattern.",
+    "Rot turns the divisions under the buttons: at 1 the button on /2 hears /3, and so on, round and round. A CV does the same, so an LFO or a sequencer moves the rhythm through its neighbours. Span says how many of the lowest divisions take part in the turning; the rest stand still, so /8 and /16 can stay as the ground while /1 to /4 change places.",
+    "Logic is AND, OR, XOR, NAND, NOR or XNOR of the two rows' gates. Val is a control level made from the same operation on the single divisions: /1 is worth half the full level, /2 a quarter, and so on down: a stepped level that follows the rhythm. Rst is beat 0: every division starts over, and a row's output plugged into Rst makes a loop as long as the division that fired."
+  ],
+  "usage": [
+    "A ClkGen into Clk, A to a kick's trigger and B to a hat's: mark /4 on A and /1 on B, then add a /3 to A.",
+    "An LFO into Rot A's CV with Span at 4: the fast divisions trade places while a marked /8 keeps time.",
+    "Val through a Scale Quantizer into an oscillator's pitch: a tune that belongs to the rhythm."
+  ],
+  "notes": "From NM 3.03 Dirty (its type 126), written again for G1-Mods' control-rate format; the first module of frame40, the frame for up to forty parameters. A clock's edge is worked out over four control ticks (the counters; row A; row B; the logic and Val), which makes the dearest tick 263 cycles where it was about 590, and puts the gates out three ticks (1/8000 s) after the edge, all four together; they fall with the clock. 533 words of code, 77 of X.",
+  "patch_notes": {
+    "divider.pch": "A ClkGen (24 pulses a beat, 48 Hz) into Clk; A on output 1, B on 2, Logic on 3, the clock on 4. The test moves outputs to Val and plugs a Constant and the outputs into the other inputs."
+  }
+}

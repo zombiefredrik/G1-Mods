@@ -1,0 +1,4 @@
+	<module component-id="m119" width="255" height="62">
+		<name>Frame40</name>
+		<label x="60" y="24">escape frame: its subtype says which module</label>
+	</module>

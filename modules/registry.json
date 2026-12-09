@@ -1,8 +1,6 @@
 {
   "_": "Type numbers, given for ever: a patch keeps a module's type, so a number once given is never given to another module. 'build' is the order the builder lays them out in (changing it changes the image, not what it does); 'nme' the order NME's data is written in.",
-  "free": [
-    119
-  ],
+  "free": [],
   "_quarantined": "93 was the Scope's, taken out of the repo on 2026-11-01 and kept in /mnt/SPEED/ARCHIVE/g1-mods-scope-cuarentena. It never shipped, but the number stays out of 'free' so it cannot land on another module if the Scope is ever brought back.",
   "given": {
     "120": "flipflop",
@@ -37,6 +35,7 @@
     "ctrl-send",
     "frame8",
     "frame16",
+    "frame40",
     "fold",
     "tzfm",
     "strikefold",
@@ -60,7 +59,8 @@
     "rotary",
     "monk",
     "chiparp",
-    "source"
+    "source",
+    "divider"
   ],
   "nme": [
     "flipflop",
@@ -79,6 +79,7 @@
     "ctrl-send",
     "frame8",
     "frame16",
+    "frame40",
     "fold",
     "tzfm",
     "strikefold",
@@ -102,12 +103,14 @@
     "rotary",
     "monk",
     "chiparp",
-    "source"
+    "source",
+    "divider"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
     "109": "frame8",
-    "116": "frame16"
+    "116": "frame16",
+    "119": "frame40"
   },
   "variants": {
     "frame8": {
@@ -137,6 +140,9 @@
       "2": "organ",
       "3": "chiparp",
       "4": "source"
+    },
+    "frame40": {
+      "1": "divider"
     }
   },
   "_aliases": "A demonstration (NOTES.md, 'Every module as a variant'): modules with a type of their own that are a frame's variants too, the same code under a second name. tests/check_aliases.py runs each one's own test on it.",

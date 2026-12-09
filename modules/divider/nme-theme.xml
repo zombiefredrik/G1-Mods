@@ -1,0 +1,169 @@
+	<module component-id="m119" width="255" height="90">
+		<name>Divider</name>
+		<connector x="5" y="14" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="clock" />
+		</connector>
+		<connector x="5" y="33" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="reset" />
+		</connector>
+		<connector x="5" y="52" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="rot A cv" />
+		</connector>
+		<connector x="5" y="71" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="rot B cv" />
+		</connector>
+		<connector x="236" y="33" size="13" class="cLOGIC">
+			<connector component-id="c5" alt="A" />
+		</connector>
+		<connector x="236" y="52" size="13" class="cLOGIC">
+			<connector component-id="c6" alt="B" />
+		</connector>
+		<connector x="236" y="71" size="13" class="cLOGIC">
+			<connector component-id="c7" alt="logic" />
+		</connector>
+		<connector x="236" y="14" size="13" class="cCONTROL">
+			<connector component-id="c8" alt="val" />
+		</connector>
+		<label x="216" y="16">Val</label>
+		<label x="20" y="16">Clk</label>
+		<label x="20" y="35">Rst</label>
+		<label x="20" y="54">rA</label>
+		<label x="20" y="73">rB</label>
+		<label x="214" y="35">A</label>
+		<label x="214" y="54">B</label>
+		<label x="206" y="73">Lgc</label>
+		<label x="41" y="21">1</label>
+		<label x="52" y="21">2</label>
+		<label x="63" y="21">3</label>
+		<label x="74" y="21">4</label>
+		<label x="85" y="21">5</label>
+		<label x="96" y="21">6</label>
+		<label x="107" y="21">7</label>
+		<label x="118" y="21">8</label>
+		<label x="129" y="21">9</label>
+		<label x="137" y="21">10</label>
+		<label x="148" y="21">11</label>
+		<label x="159" y="21">12</label>
+		<label x="170" y="21">13</label>
+		<label x="181" y="21">14</label>
+		<label x="192" y="21">15</label>
+		<label x="203" y="21">16</label>
+		<label x="64" y="6">Span</label>
+		<knob x="86" y="3" size="13">
+			<parameter component-id="p36" alt="span" />
+		</knob>
+		<label x="104" y="6">RotA</label>
+		<knob x="126" y="3" size="13">
+			<parameter component-id="p33" alt="rot A" />
+		</knob>
+		<label x="144" y="6">RotB</label>
+		<knob x="166" y="3" size="13">
+			<parameter component-id="p34" alt="rot B" />
+		</knob>
+		<button x="180" y="4" width="32" height="14" cyclic="true" landscape="true">
+			<parameter component-id="p35" alt="logic" />
+			<btn index="0">AND</btn>
+			<btn index="1">OR</btn>
+			<btn index="2">XOR</btn>
+			<btn index="3">NAND</btn>
+			<btn index="4">NOR</btn>
+			<btn index="5">XNOR</btn>
+		</button>
+		<button x="38" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p1" alt="A 1" />
+		</button>
+		<button x="49" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p2" alt="A 2" />
+		</button>
+		<button x="60" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p3" alt="A 3" />
+		</button>
+		<button x="71" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p4" alt="A 4" />
+		</button>
+		<button x="82" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p5" alt="A 5" />
+		</button>
+		<button x="93" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p6" alt="A 6" />
+		</button>
+		<button x="104" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p7" alt="A 7" />
+		</button>
+		<button x="115" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p8" alt="A 8" />
+		</button>
+		<button x="126" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p9" alt="A 9" />
+		</button>
+		<button x="137" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p10" alt="A 10" />
+		</button>
+		<button x="148" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p11" alt="A 11" />
+		</button>
+		<button x="159" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p12" alt="A 12" />
+		</button>
+		<button x="170" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p13" alt="A 13" />
+		</button>
+		<button x="181" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p14" alt="A 14" />
+		</button>
+		<button x="192" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p15" alt="A 15" />
+		</button>
+		<button x="203" y="32" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p16" alt="A 16" />
+		</button>
+		<button x="38" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p17" alt="B 1" />
+		</button>
+		<button x="49" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p18" alt="B 2" />
+		</button>
+		<button x="60" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p19" alt="B 3" />
+		</button>
+		<button x="71" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p20" alt="B 4" />
+		</button>
+		<button x="82" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p21" alt="B 5" />
+		</button>
+		<button x="93" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p22" alt="B 6" />
+		</button>
+		<button x="104" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p23" alt="B 7" />
+		</button>
+		<button x="115" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p24" alt="B 8" />
+		</button>
+		<button x="126" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p25" alt="B 9" />
+		</button>
+		<button x="137" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p26" alt="B 10" />
+		</button>
+		<button x="148" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p27" alt="B 11" />
+		</button>
+		<button x="159" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p28" alt="B 12" />
+		</button>
+		<button x="170" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p29" alt="B 13" />
+		</button>
+		<button x="181" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p30" alt="B 14" />
+		</button>
+		<button x="192" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p31" alt="B 15" />
+		</button>
+		<button x="203" y="51" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p32" alt="B 16" />
+		</button>
+		<light component-id="ledBits" type="led-array" steps="3" bits="true" x="213" y="24" width="21" height="6" />
+	</module>

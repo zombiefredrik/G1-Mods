@@ -1,0 +1,18 @@
+{
+  "type": 119,
+  "name": "Frame40",
+  "fullname": "Escape frame, 40 parameters",
+  "summary": "A type number that holds many modules: the subtype in its custom value 0 says which one an instance is.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 116,
+  "frame_params": 40,
+  "micro": false,
+  "tests": [],
+  "about": [
+    "The frame for modules with seventeen to forty parameters: rows of buttons, steps of a sequencer. It takes the last type number that was free, which is the reason it is a frame and not one module: thirty-two modules fit in it."
+  ],
+  "notes": "Variants in this build: 1 Divider."
+}

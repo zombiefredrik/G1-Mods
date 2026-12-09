@@ -1599,3 +1599,35 @@ A build without such a variant is the same bytes as before (`all` at 035b65e, co
 is full (32 subtypes with the eleven aliases), so the first one, ChipArp, is frame16's variant 3:
 its seven parameters ride in a record of sixteen.
 
+## A third frame, forty parameters, and work spread over ticks (2026-12-09, zombieFredrik)
+
+**frame40 (type 119).** The Divider has 36 parameters (two rows of sixteen buttons and four knobs),
+more than frame16 holds, and a button has to be a parameter of its own for the editor. A third
+frame takes them: `modules/frame40`, the frame16's stub with forty parameters, on 119, the last
+type number that was free; as a frame it is room for 32 modules where a module of its own would
+have been one. Nothing in the builder asked for more than the registry's line (`frames`):
+`variant_type` gives its variants the internal types 192 to 223, the moved type table has room for
+four frames, and a record of forty parameters (`$24 + 8 * 40 + 2` bytes) is laid out as any. A
+patch's parameter dump for one is 40 fields of 7 bits. Like 109 and 116 the number is a placeholder
+on the lab branch: which sizes and which numbers is to be settled before a patch exists.
+
+**A clock's edge over four ticks.** In one tick the Divider's edge was about 590 cycles (sixteen
+counters, two masks of sixteen buttons, two reductions of the turn modulo the span, the logic, Val's
+sixteen bits turned round), and a control-rate type is charged its dearest tick. Here the edge's own
+tick counts and the next three do lane A, lane B and the logic with Val, which also puts the four
+outputs out together; a word says which is next (`PH`). The dearest tick is 263 cycles. The price is
+that the gates rise three ticks (1/8000 s) after the clock, and that they need a rule of their own
+for when they fall: they are out from the last tick's work until the clock is low (`WIN`), so a
+clock pulse shorter than the three ticks still gives one tick of gate.
+
+**Short branches.** `dspasm` has only the one-word branches, which reach 255 words, and the
+Divider is 533: its blocks are laid out so that each branch is near (the edge's tick first, the
+logic's last and falling into the outputs), and the two that are not go by a `bra` at the end of
+the block between (`hop1`, `hop2`), four cycles each.
+
+**A button as its bit.** Each button's parameter is written to its own X word as `v << k` (the
+68k: `lsl.l #k,d0`, or by a register past 8), so a lane's mask is the sum of sixteen words read
+through a pointer in the adds' parallel moves, a cycle each. X words past 63 cannot be reached
+from r3 by a one-word displacement, so the counters and the buttons are walked with r2 from a
+`lua`, and r3 goes past the 77 words in two.
+
