@@ -58,7 +58,8 @@
     "organ",
     "trio",
     "rotary",
-    "monk"
+    "monk",
+    "chiparp"
   ],
   "nme": [
     "flipflop",
@@ -98,7 +99,8 @@
     "organ",
     "trio",
     "rotary",
-    "monk"
+    "monk",
+    "chiparp"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
@@ -130,7 +132,8 @@
       "32": "monk"
     },
     "frame16": {
-      "2": "organ"
+      "2": "organ",
+      "3": "chiparp"
     }
   },
   "_aliases": "A demonstration (NOTES.md, 'Every module as a variant'): modules with a type of their own that are a frame's variants too, the same code under a second name. tests/check_aliases.py runs each one's own test on it.",

@@ -5,6 +5,19 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **ChipArp, the home computers' arpeggio (frame16's variant 3), control
+  rate**, from NM 3.03 Dirty (its type 60), written again for this format. A chord of two to four notes
+  (Note 1-4, semitones, 64 = the note itself) played in turn, then again one or two octaves up (Oct).
+  On its own Rate is steps a second (50: a PAL frame); with a clock every edge steps and Rate is steps a
+  clock, 1 to 8, spread over the period last measured. Rst goes back to Note 1; two CV inputs add to
+  Notes 2 and 3 while they sound; Trig is high for the first half of a step; four LEDs show the note.
+  The parameters arrive as the words the code wants (the 68k: steps, semitones, the octaves' limit), the
+  step is a note and an octave's offset (no division), and the pitch follows a note knob at once. 231
+  cycles on its dearest tick, 165 words, 28 of X. Checked: `modules/chiparp/check_chiparp.py`, 17 cases
+  (the notes, a step's length at Rate 50 and 100 within 4 samples, Trig's half, Steps, Oct, the note
+  knobs, Rate 0, 1, 3 and 8 steps a clock within a tick of even, Rst, Clk and Rst together, both CVs, the
+  LEDs' bits in the OS's meter messages); and against the original in NM 3.03 Dirty's image, the same
+  notes and lengths step for step in 14 settings, free running and clocked.
 - [Builder] zombieFredrik, Claude: **`control_type` takes a frame's variant**, as `audio_type` does: an
   internal type gets the frame's number of parameters (its own first), one custom value and the
   record's size with them (NOTES.md, "A control-rate module as a frame's variant"). Until now a

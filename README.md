@@ -76,6 +76,7 @@ connects to a 3.09.
 | 109 / 30 | Trio | Three chip oscillators that work on each other, after Felucca-Engines' TRIO: 16 sets of waves with ring, sync and ANDed waves. Master, PW; Wave, Int2, Int3, Detune, PW, Pitch, Fine, Level. |
 | 109 / 31 | Rotary | A rotary speaker: a horn and a drum split at 800 Hz, each with its turning's pitch swing and tremolo, the horn in stereo; made for the Organ. Fast, In; Speed, Rate, Accel, Doppler, Tremolo, Horn, Drum. |
 | 109 / 32 | Monk | A voice that sings vowels, after MonkSynth: three formants and some breath rung at every period of the note. Master, Vowel; Vowel, Vowel CV, Head, Breath, Pitch, Fine, Level. |
+| 116 / 3 | ChipArp | The home computers' arpeggio, control rate: a chord's notes in turn, faster than a note is played. Clk, Rst, two note CVs; Pitch, Trig; Rate, Steps, four notes, Oct; four LEDs. |
 | 116 / 2 | Organ | A tonewheel organ's voice after Felucca-Engines' WHEEL: nine sine partials at the drawbars' footages, a percussion and a key click. Master, Gate; nine drawbars, Perc, Click, Pitch, Fine, Level. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,

@@ -1,0 +1,56 @@
+	<module component-id="m119" width="255" height="62">
+		<name>ChipArp</name>
+		<knob x="52" y="20" size="21">
+			<parameter component-id="p1" alt="rate" />
+		</knob>
+		<label x="50" y="6">Rate</label>
+		<knob x="78" y="20" size="21">
+			<parameter component-id="p2" alt="steps" />
+		</knob>
+		<label x="76" y="6">Steps</label>
+		<knob x="104" y="20" size="21">
+			<parameter component-id="p3" alt="note 1" />
+		</knob>
+		<label x="102" y="6">Note1</label>
+		<knob x="130" y="20" size="21">
+			<parameter component-id="p4" alt="note 2" />
+		</knob>
+		<label x="128" y="6">Note2</label>
+		<knob x="156" y="20" size="21">
+			<parameter component-id="p5" alt="note 3" />
+		</knob>
+		<label x="154" y="6">Note3</label>
+		<knob x="182" y="20" size="21">
+			<parameter component-id="p6" alt="note 4" />
+		</knob>
+		<label x="180" y="6">Note4</label>
+		<knob x="208" y="20" size="21">
+			<parameter component-id="p7" alt="oct" />
+		</knob>
+		<label x="206" y="6">Oct</label>
+		<connector x="2" y="46" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="clock" />
+		</connector>
+		<label x="17" y="48">Clk</label>
+		<connector x="38" y="46" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="reset" />
+		</connector>
+		<label x="53" y="48">Rst</label>
+		<connector x="74" y="46" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="note 2 cv" />
+		</connector>
+		<label x="89" y="48">N2</label>
+		<connector x="106" y="46" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="note 3 cv" />
+		</connector>
+		<label x="121" y="48">N3</label>
+		<light component-id="ledBits" type="led-array" steps="4" bits="true" x="138" y="49" width="36" height="7" />
+		<connector x="200" y="46" size="13" class="cLOGIC">
+			<connector component-id="c6" alt="trig" />
+		</connector>
+		<label x="180" y="48">Trig</label>
+		<connector x="238" y="46" size="13" class="cCONTROL">
+			<connector component-id="c5" alt="pitch" />
+		</connector>
+		<label x="221" y="48">Pch</label>
+	</module>

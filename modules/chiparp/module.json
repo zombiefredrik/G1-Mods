@@ -1,0 +1,30 @@
+{
+  "frame": "frame16",
+  "sub": 3,
+  "name": "ChipArp",
+  "fullname": "Chip arpeggio",
+  "summary": "The home computers' arpeggio: a chord's notes played in turn, faster than a note, so one voice sounds like a chord. Clk, Rst and two note CVs in; Pitch and Trig out; Rate, Steps, four notes, Oct; four LEDs.",
+  "kind": "control",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_chiparp.py"
+  ],
+  "about": [
+    "A chord of two to four notes, stepped through one note at a time and so fast that the ear hears the chord: what a three-voice sound chip did when a tune wanted four. Note 1 to Note 4 are semitones from the pitch it is added to (64 is none: 64, 68, 71 is a major chord, 64, 67, 71 a minor one), Steps says how many of them are played, and Oct repeats the pattern one or two octaves higher before it starts again.",
+    "On its own, Rate is steps a second: 50 is a PAL machine's frame, the classic speed; 0 stands still. With a clock in Clk every edge is a step, and Rate becomes steps a clock, 1 to 8 (Rate / 16 + 1), spread evenly over the clock's period as it was last measured: the arpeggio follows the tempo. The clock counts as there from its first edge until two seconds pass without one.",
+    "Rst goes back to Note 1 in the first octave. The two CV inputs add to Note 2 and Note 3 while they sound, half a semitone a unit: a chord whose third and fifth move. Pitch is a control signal in semitones for an oscillator's pitch input; Trig is high for the first half of every step."
+  ],
+  "usage": [
+    "Pitch into an oscillator's pitch input at full depth (a MasterOsc's Pitch 1 at 127 is one semitone a semitone), the keyboard as usual: every key plays its chord.",
+    "Trig into an envelope's gate for a click on every step, or leave the envelope to the keyboard for the smooth chip chord.",
+    "A ClkGen's 4 pulses a beat into Clk and Rate at 32: three steps a sixteenth, in time. A sequencer's CV into the N2 input turns major into minor on some steps."
+  ],
+  "notes": "From NM 3.03 Dirty (its type 60), written again for G1-Mods' control-rate format; the first control-rate module that is a frame's variant from the start. What differs from that one: the pitch follows a note knob at once, not at the next step. Control rate, 231 cycles on its dearest tick, 165 words of code, 28 of X.",
+  "patch_notes": {
+    "chiparp.pch": "ChipArp alone: Pitch on output 1, Trig on output 2, and a ClkGen's 4 pulses a beat on output 3 (not plugged into Clk: the test plugs it in)."
+  }
+}
