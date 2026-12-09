@@ -1579,3 +1579,23 @@ two alone:
   both gave main's `panel.m68k`). So a variant is stored and recalled with a variation, and no random
   moves it: curves for the variants are not there (a second bitmap, for the internal types, would do).
 
+## A control-rate module as a frame's variant (2026-12-09, zombieFredrik)
+
+`audio_type` knew frames from the start; `control_type` did not, and the aliases only showed that
+a control-rate type *runs* as a variant (the real type's entry copied at boot with four things
+changed). `control_type` now does those four itself when the type it is given is an internal one
+(128 and up): the parameter count at `+$18` and the parameter table are the frame's (its own
+parameters first, then `-` up to the frame's number), the descriptor says one custom value
+(`+$0A`), and the record's size (`+$24`) has the frame's parameters and that value in it. The
+routines need nothing: `param_routines` answers `$10C49C` for a parameter it has no routine for,
+which is what the padding parameters are.
+
+The frame's own type is an audio one (the Mixer (3)'s descriptor with nothing in it) and stays
+so: an instance is made as the frame and becomes the variant when its custom value arrives, and
+from then on the OS reads the variant's entry, whose descriptor is ClkDiv's control part. LEDs
+work as they do for a type of its own (`bits=`: the ChipArp's four).
+
+A build without such a variant is the same bytes as before (`all` at 035b65e, compared). frame8
+is full (32 subtypes with the eleven aliases), so the first one, ChipArp, is frame16's variant 3:
+its seven parameters ride in a record of sixteen.
+

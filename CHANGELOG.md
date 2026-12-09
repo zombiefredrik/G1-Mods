@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Builder] zombieFredrik, Claude: **`control_type` takes a frame's variant**, as `audio_type` does: an
+  internal type gets the frame's number of parameters (its own first), one custom value and the
+  record's size with them (NOTES.md, "A control-rate module as a frame's variant"). Until now a
+  control-rate module could only be a variant as an alias of a type of its own. Checked: `all` without
+  such a variant is the same image, byte for byte, as before the change.
 - [Tests] zombieFredrik, Claude: **`check_triple.py`, Clean: the mean of three pitches.** At Pitch 76
   alone what is not a harmonic fell by 5.8 to 7.4 dB over nine builds (it depends on where the three
   oscillators stand when the note comes, and that moves with the build), against a limit of 6: one

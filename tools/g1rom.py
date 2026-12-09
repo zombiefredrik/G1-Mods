@@ -1179,7 +1179,11 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     at +$18, the parameter table, the parameter routines (+$00, +$04, and ClkDiv's +$08, which
     answers 0: the value goes through our routine), the connection routine, and the descriptor
     (outputs, cycles, X and P words, the record's size). Each of those, copied by hand from a
-    donor, has broken once (NOTES.md)."""
+    donor, has broken once (NOTES.md).
+    As a frame's variant (new_type an internal type, 128 and up) it is made as the frame is, as an
+    audio type's variant: the frame's number of parameters (its own first), one custom value, the
+    subtype, and the record's size with them. The frame's own type is an audio one; what runs is
+    this entry, control part and all (the aliases showed that: tests/check_aliases.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import dspasm
     path = asm if os.path.isabs(asm) else os.path.join(
@@ -1191,11 +1195,17 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     assert all(len(v) == 1 for v in outputs.values()), "an output is written at one word"
     for p in params:
         assert p.x_word + (len(p.table[0]) if p.table else 1) <= len(x_init)
+    frame = frame_of(new_type)
+    n_params, n_custom = (frame[1], 1) if frame else (len(params), 0)
+    assert len(params) <= n_params and (not frame or all(p.maximum <= 127 for p in params))
+    if frame:
+        assert new_type >= 128, "a frame itself is an audio type"
+        b.variants[frame[0]] = max(b.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
     fields = {}
-    if params:
+    if n_params:
         fields[0x00], fields[0x04] = param_routines(
             b, [p.routine(b) for p in params])
-        fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params]))
+        fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
     led_at = b.put(led_routine(led)) if led is not None else None
     meter_at = (b.put(value_routine(*steps)) if steps is not None
                 else b.put(bits_routine(*bits)) if bits is not None else None)
@@ -1213,12 +1223,13 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     desc[0x1A:0x1C] = len(x_init).to_bytes(2, "big")         # control X words
     desc[0x1E:0x20] = (0).to_bytes(2, "big")                 # control Y words
     desc[0x20:0x24] = len(code).to_bytes(4, "big")           # control P words
-    desc[0x24:0x26] = record_words(len(params)).to_bytes(2, "big")   # its record
+    desc[0x0A:0x0C] = n_custom.to_bytes(2, "big")            # custom values (a variant's subtype)
+    desc[0x24:0x26] = ((0x24 + 8 * n_params + n_custom + 1) // 2).to_bytes(2, "big")   # its record, with them
     fields[0x28] = b.put(desc)
     fields[0x24] = b.put(words(x_at, x_at, p_at, x_at, x_at, p_at) + bytes.fromhex("fffe"))
     fields[0x08] = osa(0x136EFE)
-    fields[0x18] = (len(params) << 24) | (len(inputs) << 16) | (len(outputs) << 8)
-    b.specs[new_type] = ([p.maximum for p in params], len(inputs), len(outputs))
+    fields[0x18] = (n_params << 24) | (len(inputs) << 16) | (len(outputs) << 8)
+    b.specs[new_type] = ([p.maximum for p in params] + [127] * (n_params - len(params)), len(inputs), len(outputs))
     b.add_type(new_type, 69, fields)
 
 
