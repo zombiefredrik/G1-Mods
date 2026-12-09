@@ -83,6 +83,7 @@ connects to a 3.09.
 | 116 / 5 | Reverb | A large reverb for the common area, after Clouds' as NM 3.03 Dirty has it: four diffusers and a loop of two tanks read at places that move; ten lines in X and Y memory. In L, In R, Mod 1, Mod 2; Size, Decay, Bright, Diff, Mix, Mod. |
 
 | 116 / 6 | Wave | A wavetable oscillator that scans a bank of eight waves, between the samples and between the waves; the bank is chosen with a knob and sent to the instance (seven banks in the build, a file of your own through `G1MODS_WAVE_BANKS`). A slave oscillator. Master, Position CV, Wave CV; Pitch, Fine, Wave, Position, CV amount, Level, Bank. |
+| 116 / 7 | Speak | Speech from LPC frames, as the talking chips of the seventies made it: a pulse or noise through a lattice of ten stages at 8 kHz; a phrase of two seconds is chosen with a knob and sent to the instance (three computed phrases in the build, a file of your own through `G1MODS_SPEAK_PHRASES`). Trig, Pitch CV; Phrase, Speed, Pitch, Loop, Level. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the

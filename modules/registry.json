@@ -62,7 +62,8 @@
     "source",
     "divider",
     "reverb",
-    "wave"
+    "wave",
+    "speak"
   ],
   "nme": [
     "flipflop",
@@ -108,7 +109,8 @@
     "source",
     "divider",
     "reverb",
-    "wave"
+    "wave",
+    "speak"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
@@ -145,7 +147,8 @@
       "3": "chiparp",
       "4": "source",
       "5": "reverb",
-      "6": "wave"
+      "6": "wave",
+      "7": "speak"
     },
     "frame40": {
       "1": "divider"

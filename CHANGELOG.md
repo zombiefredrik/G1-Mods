@@ -5,6 +5,29 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Speak, speech from LPC frames (frame16's variant 7).** From NM
+  3.03 Dirty's Speak, written again to this repository's conventions. A phrase is 100 frames of 20 ms
+  (a gain, a pitch or none, ten reflection coefficients: five words a frame); the decoder ticks at
+  8 kHz: a 32-sample pulse at the frame's pitch or noise, times the gain, through a lattice of ten
+  stages whose coefficients move a 32nd of their way a tick, held between ticks and rounded by a
+  one-pole. Trig and Pitch CV in; Phrase, Speed, Pitch, Loop, Level. Phrase sends another phrase's 500
+  words to the instance (`g1rom.bank_param`); 16 places, past the last phrase built the last.
+  **A tick's work is eight jobs, one a sample** (the frame, the coefficients in two halves, the pitch,
+  the excitation, the lattice in two halves, five idle), so the dearest sample is 142 cycles where
+  the tick done at once was 460; 469 words of code; 615 X words an instance, two a DSP. Two changes
+  to the first one: a Trig starts the noise from its beginning (a phrase sounds the same each time),
+  and the frame's phase turns a hair below 1, so a frame is 160 ticks and not 161 at Speed 64.
+  Three phrases in `modules/speak/phrases.json`, computed by `make_phrases.py` from formant tables
+  (the five vowels, a wow, four syllables of hiss and vowel): no recording in the repository. A
+  phrase file of one's own through `G1MODS_SPEAK_PHRASES` (`.spk` files from NM 3.03 Dirty's
+  encoder). `check_speak.py`, 15 cases against the decoder in floats (`model.py`), the recording
+  laid over the model's: correlation 1.0000 for the voiced phrases and 0.9996 for the one with
+  noise, level 0.998; Speed and Pitch at twice and half, the Pitch CV an octave within a cent, Loop,
+  Level, no Trig, a Phrase past the last, a Phrase changed while the patch runs, a second Trig.
+  Against the original in NM 3.03 Dirty on its own three phrases (which are not here): the same
+  level (1.000), and the frames that sound fit the original's with a median correlation of 0.996 to
+  0.999 (the noise's frames do not: its sequence starts elsewhere now).
+
 - [Modules] zombieFredrik, Claude: **Wave, a wavetable oscillator (frame16's variant 6).** From NM
   3.03 Dirty's Wave, written again to this repository's conventions. A bank is eight waves of 256
   eight-bit samples; the output is between two samples of each of two waves and between the waves.

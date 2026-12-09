@@ -1,0 +1,35 @@
+	<module component-id="m119" width="255" height="62">
+		<name>Speak</name>
+		<connector x="2" y="46" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="trig" />
+		</connector>
+		<connector x="44" y="46" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="pitch cv" />
+		</connector>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+		<knob x="23" y="20" size="21">
+			<parameter component-id="p1" alt="phrase" />
+		</knob>
+		<label x="20" y="6">Phrase</label>
+		<knob x="71" y="20" size="21">
+			<parameter component-id="p2" alt="speed" />
+		</knob>
+		<label x="68" y="6">Speed</label>
+		<knob x="119" y="20" size="21">
+			<parameter component-id="p3" alt="pitch" />
+		</knob>
+		<label x="116" y="6">Pitch</label>
+		<knob x="167" y="20" size="21">
+			<parameter component-id="p4" alt="loop" />
+		</knob>
+		<label x="164" y="6">Loop</label>
+		<knob x="215" y="20" size="21">
+			<parameter component-id="p5" alt="level" />
+		</knob>
+		<label x="212" y="6">Level</label>
+		<label x="17" y="48">Trig</label>
+		<label x="59" y="48">Pitch</label>
+		<label x="150" y="48">LPC speech</label>
+	</module>

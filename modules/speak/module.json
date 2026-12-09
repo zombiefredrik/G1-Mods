@@ -1,0 +1,30 @@
+{
+  "frame": "frame16",
+  "sub": 7,
+  "name": "Speak",
+  "fullname": "LPC speech",
+  "summary": "Speech from LPC frames, as the talking chips of the seventies made it: a pulse or noise through a lattice of ten stages at 8 kHz. A phrase of two seconds is chosen with a knob and sent to the instance. Trig and Pitch CV in; Phrase, Speed, Pitch, Loop, Level.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_speak.py"
+  ],
+  "about": [
+    "A phrase is up to 100 frames of 20 ms: a gain, a pitch (or none, for a hiss) and ten reflection coefficients, 15 bytes a frame. The decoder runs at 8 kHz as the old chips did: a short pulse at the frame's pitch, or noise, goes through a lattice filter whose coefficients glide from frame to frame, and the result is held between ticks and only lightly smoothed, so the images above 4 kHz are there. That is the sound.",
+    "Trig starts the phrase. Speed is how fast the frames go by (64: as recorded; an octave of knob is twice or half), Pitch moves the voice without moving the vowels, and the Pitch CV does the same a semitone a unit, four octaves either way. Loop starts the phrase again at its end.",
+    "Phrase chooses the phrase. A phrase travels with the instance: turning Phrase makes the synth send that phrase's 500 words to the module, and a patch loads with its phrase. The build has three, computed from formant tables and not from any recording: the five vowels, a wow, and four syllables of hiss and vowel. They show what the decoder does; they are not words. A phrase of your own voice is a recording through an LPC encoder (make_phrases.py says how) and G1MODS_SPEAK_PHRASES when you build. Phrase has 16 places; past the last phrase built it stays on the last."
+  ],
+  "usage": [
+    "A Keyboard's gate into Trig and its note into the Pitch CV: every key says the phrase at its pitch.",
+    "A clock into Trig faster than the phrase is long: the phrase's beginning as a rhythm; Speed turned down stretches a vowel.",
+    "Loop on and Speed near 0: a frozen formant, a vowel that stands still; the Pitch CV then plays it as an oscillator."
+  ],
+  "notes": "From NM 3.03 Dirty's Speak (type 56 there), rewritten to this repository's conventions and cut into jobs: a tick's work (the frame, the coefficients, the pitch, the excitation, the lattice) is eight jobs, one a sample, so the module is charged 142 cycles where the tick done at once was 460. 469 words of code. An instance takes 615 X words, 43 % of what a DSP has: two a DSP, eight voices at most. A Trig starts the noise from its beginning too, so a phrase sounds the same each time. No de-emphasis, as the first one. speak.asm is written by NM 3.03 Dirty's tools/g1mods_port/speak/gen_speak.py (the words by name).",
+  "patch_notes": {
+    "speak.pch": "A Keyboard's gate into Trig and its note into the Pitch CV, Out to both outputs: a key says the phrase."
+  }
+}
