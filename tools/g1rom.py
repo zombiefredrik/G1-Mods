@@ -109,7 +109,7 @@ MICRO_ADDR = {
 # same code there; so are the type table ($1C3B20, 31 of 31 uses), the slots ($1AB9A8, 94 of 94) and the MIDI
 # OUT queue ($15E2F2, 4 of 4), with the same offsets inside them (NOTES.md, "The 3.03b update as the base").
 RACK303B_SHIFT = 0x20
-RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228,
+RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228, 0x160CB0, 0x10B6AE,
                                    0x100EE0, 0x10219E} | {   # the panel functions' hook (system/panel)
     0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E,   # the escape frames' (below)
     0x12349A, 0x1237B6}                                                      # the DSP libraries' (below)
@@ -199,6 +199,7 @@ ESC_SITE_LIVE = (0x11B000, "7400 1403 3002")           # the end of sub-command 
 ESC_SITE_INIT = (0x103E78, "4cdf 0c0c 4e75")           # the end of the instance initialiser $103E0C: movem.l (sp)+,d2-d3/a2-a3 / rts
 ESC_SITE_WRITER = (0x11DD08, "182c 000e 1413")         # the module dump writer: move.b (14,a4),d4 / move.b (a3),d2
 ESC_SITE_PARAMS, ESC_TYPE_OF = 0x11F23E, 0x112B6E      # the parameter dump writer's jsr, and what it calls for the type
+ESC_PACKET_MASK, ESC_LIVE_COMPILE = 0x160CB0, 0x10B6AE  # the change mask of a patch in packets; the compile of a live change
 SLOTS = {"rack": 0x1AB988, "rack303b": 0x1AB9A8}       # the slots; a slot's module pointers at +$467A (poly), +$4C66 (common)
 
 
@@ -306,6 +307,16 @@ def escape_code(frames):
       type, a2 = the custom values), or what the RAM held would choose the variant.
     writer and params, in the module and parameter dump writers: a variant goes out as its frame's type."""
     slots = SLOTS[TARGET]
+    # A patch arriving in packets whose module dumps came in an earlier packet is compiled and playing when its
+    # custom values come: the packet road's own compile (bit 7) is for a slot that is not, and stops in the
+    # middle of its uploads (found 2026-12-09: a patch of two packets with a common area, the subtypes in the
+    # second). There the slot is linked again as a live change is, by the OS's routine for that, at once.
+    relink = [] if TARGET == "micro" else [
+        "b9fc" + f"{osa(ESC_PACKET_MASK):08x}", ("bcc.s", 0x66, "other"),    # cmpa.l #the packets' mask,a4 / bne.s
+        "302c 0002 0240 00c0", ("bcc.s", 0x66, "done"),                     # its module dumps are in this packet: their compile comes
+        "3f2f 0006", "4eb9" + f"{osa(ESC_LIVE_COMPILE):08x}", "548f",        # move.w (6,sp),-(sp): the slot / jsr / addq.l #2,sp
+        ("bcc.s", 0x60, "done"),
+        ("label", "other")]
     items = [
         ("label", "hook91"),
         "3f2f 0008 2f2f 0006", "4eb9" + f"{osa(ESC_READER):08x}", "5c8f",   # the reader, its two arguments again
@@ -338,7 +349,9 @@ def escape_code(frames):
         ("label", "set"), "b028 000e", ("bcc.s", 0x67, "next"), "1140 000e 7601",   # a new type: write it, changed
         ("label", "next"), ("dbra", 1, "mod"),
         "d2fc 03f0", ("dbra", 2, "tbl"),                                    # adda.w: the common pointers
-        "4a03", ("bcc.s", 0x67, "done"), "006c 03f1 0002",                  # ori.w #$03F1,(2,a4)
+        "4a03", ("bcc.s", 0x67, "done"),
+        *relink,
+        "006c 03f1 0002",                                                   # ori.w #$03F1,(2,a4)
         ("label", "done"), "4cdf 0f1f 4e75",
         ("label", "writer"),
         "182c 000e", ("bcc.s", 0x6A, "wok"),                                # move.b (14,a4),d4 / bpl.s
