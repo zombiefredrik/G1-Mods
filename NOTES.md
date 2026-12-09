@@ -1309,6 +1309,21 @@ silence: the cables must be linked again), bits 8-9 so the parameters are writte
 every module's parameters at their initial values: found with Mux8-1 as a variant, below; it was `$00F1`
 until then), bit 0 for the live road. The OS then links the slot again with its own code.
 
+**A slot that is compiled already is linked again as a live change is** (2026-12-09). Setting bits 4-7
+runs the packet road's compile (`$10B9B6`) a second time; that compile is for a slot that is not playing,
+and in a patch of two packets with a common area and the subtypes in the second packet it stopped in the
+middle of its uploads to the DSPs and never came back (NME: "Upload timeout at packet 1", and the synth
+answers nothing after). Whether a patch did it depended on where its second packet began: the same file
+played under a name of twelve letters and hung under one of fourteen. A patch of Clavia's modules alone,
+the same shape and size, plays on both ROMs. So on that road, when `scan` changes a type and the packet has
+no module dump of its own (bits 6 and 7 of the mask are clear: the slot was compiled by an earlier packet),
+it calls the OS's compile for a live change itself (`$10B6AE`: it prepares all four slots, compiles and
+links cables and parameters again) and leaves the mask alone. With a module dump in the same packet the
+packet's own compile comes after and nothing is needed. Why the packet road's compile stops was not found
+(a guess: the DSP runs the first compile's code while it is overwritten). Traced with `G1_WATCH_PC` on
+`$11A8DC`, `$10B9B6`, `$11B00E` and the uploader `$122F72`. Not on the Micro, whose addresses for the two
+are not looked up: there the mask is set as before.
+
 **Checked** (the factory OS; `both.pch` plays the same on the 3.03b build): the frame twice in one patch
 of two packets, as Fold and as TZFM, each with the peak it has alone; subtype 0 and an unknown subtype
 silent; the patch fetched back carries the frame's type; a module loaded as the frame and given its
