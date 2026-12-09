@@ -57,7 +57,8 @@
     "hat9",
     "organ",
     "trio",
-    "rotary"
+    "rotary",
+    "monk"
   ],
   "nme": [
     "flipflop",
@@ -96,7 +97,8 @@
     "hat9",
     "organ",
     "trio",
-    "rotary"
+    "rotary",
+    "monk"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
@@ -124,7 +126,8 @@
       "28": "snare9",
       "29": "hat9",
       "30": "trio",
-      "31": "rotary"
+      "31": "rotary",
+      "32": "monk"
     },
     "frame16": {
       "2": "organ"

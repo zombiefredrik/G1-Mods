@@ -5,6 +5,34 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Monk, a voice that sings vowels (frame8's variant 32), after
+  MonkSynth's voice** (Jonathan Taylor; MIT, its notice in the module's `LICENSE`). MonkSynth adds a
+  grain of three damped formant sines and some breath at every period of the note; here a strike at
+  every period rings five resonators, the same sum without the grain's window. Its five vowels'
+  formants and the Catmull-Rom curve through them as three tables of 33 points, Head (all three
+  formants from 0.75 to 1.25), Breath (two resonators at 4950 and 3802 Hz), a Vowel input; the period
+  a whole number of samples, so the pitch goes in steps as MonkSynth's does and nothing folds. Master
+  and Vowel in; Vowel, Vowel CV, Head, Breath, Pitch, Fine, Level. No glide, vibrato or envelope:
+  other modules' work. The formants' coefficients are eight slow jobs, one a sample; the period is 1 /
+  the step by Newton's rule, no division. 134 cycles, 264 words of code, 55 of X and the tables' 99.
+  `check_monk.py`: fifteen cases, each harmonic that counts against what five such resonators give
+  (within 0.5 %), and the period: the patch, Vowel's five places, Head's and Breath's ends, the
+  Vowel input, Pitch, Fine, Level, nothing in Master.
+
+- [Frames] zombieFredrik, Claude: **a patch could hang the synth: a variant's subtype in a patch's
+  second packet.** A patch in packets is compiled at the end of its first; a subtype (section 91) in a
+  later packet changed the instance's type and asked for the packet road's compile again (bits 4-7 of
+  the change mask), which is for a slot that is not playing: in a patch with a common area it stopped
+  in the middle of its uploads and the synth answered nothing more (NME: "Upload timeout at packet
+  1"). Where the second packet begins decided it, so the same file played under a short name and hung
+  under a long one. `scan` now calls the OS's compile for a live change (`$10B6AE`) in that case and
+  leaves the mask alone (NOTES.md, "A slot that is compiled already"). Found with the Organ's voices
+  into a Rotary in the common area; a TZFM or a Trio there did the same. Checked: the three patches
+  that hung play at every length of name, the relinked module's and the voices' parameters are the
+  patch's, `check_frame8.py`, the whole suite (44 tests: the five that fail on `main` for their own
+  reasons, nothing else), and from NME on the 3.03b build the patch loads with its six voices and
+  the synth goes on answering.
+
 - [Modules] zombieFredrik, Claude: **Rotary, a rotary speaker (frame8's variant 31)**, the effect
   the Organ was built without. In is split at 800 Hz (one pole) into a horn and a drum; each half
   is written into a line of 64 samples and read back at a delay that swings with its rotor's sine

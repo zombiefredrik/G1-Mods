@@ -1,0 +1,32 @@
+{
+  "frame": "frame8",
+  "sub": 32,
+  "name": "Monk",
+  "fullname": "Singing voice",
+  "summary": "A voice that sings vowels, in the manner of the plug-in monks: three formants and some breath rung at every period of the note. A slave oscillator. Vowel, Vowel CV, Head, Breath, Pitch, Fine, Level.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_monk.py"
+  ],
+  "about": [
+    "At every period of the note the voice is struck once, and five resonators ring: the three formants of a vowel, and two high ones that are the breath. Vowel moves along oo, oh, ah, eh, ee on a smooth curve through the five; its input moves it too, by Vowel CV, so an envelope, an LFO or the keyboard's wheel sings.",
+    "Head is the size of the head: it moves all three formants together, from three quarters to one and a quarter. Breath is how much of the two high resonators there is.",
+    "The note's period is a whole number of samples, so the pitch goes in small steps (a few cents at middle C, more higher up). The voice it is made after does the same; it is part of the sound, and it leaves nothing to fold down.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, whatever the note) and Pitch and Fine set its ratio to it. It sings all the time: an envelope and a vibrato are other modules' work (an ADSR after it, an LFO into the MasterOsc).",
+    "After MonkSynth by Jonathan Taylor (MIT), itself after the Delay Lama plug-in: its vowels' formants and their curve, the formants' decays, the two sines of its breath. There a grain of damped sines is added at every period; here a strike rings resonators, which gives the same sum without the grain's window. Its glides, its vibrato, its envelope, its unison and its echo are not here."
+  ],
+  "usage": [
+    "A MasterOsc into Master, an ADSR after Out, an LFO a little into the MasterOsc's pitch: a monk.",
+    "An envelope or the wheel into Vowel with Vowel CV up: it says wow and yeah.",
+    "Head down for a child or a mouse, up for a giant. Pitch an octave or two down and Breath up: a throat singer."
+  ],
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Five resonators at the full rate, a count of samples for the period; the formants' coefficients are eight slow jobs, one a sample, each naming the next by its distance (bra r1); the period is 1 / the step by Newton's rule, no division. 134 cycles, 264 words of code, 55 of X and the vowels' tables' 99.",
+  "patch_notes": {
+    "monk.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}
