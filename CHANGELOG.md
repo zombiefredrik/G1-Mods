@@ -5,6 +5,20 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Source, a looping shift register with its values shaped (frame16's
+  variant 4), control rate**, from NM 3.03 Dirty (its type 101), written again for this format. A 16-bit
+  register moved on every clock; the new bit is the one leaving a loop of Length steps, the Data input
+  or the two XORed (Mode), flipped by a coin (Prob: 0 a locked loop, 64 chance, 127 the loop inverted;
+  with a CV). X1 is the newest 8 bits as a level and X2 the 8 older, both shaped by Bias (where the values
+  fall, with a CV) and Spread (gathered at the middle or pushed to the ends) and cut to 3-8 bits (Bits);
+  Smooth is X1 through a slew, Gate the newest bit while the clock is high; eight LEDs. Beside the Turing
+  Machine (type 124, eight gates) this one has the shaping, the second byte, the slew and the data input.
+  349 cycles on its dearest tick (a clock's edge), 259 words, 37 of X. Checked:
+  `modules/source/check_source.py`, 22 cases (loops of 3, 8 and 16, the bits moving, Prob 0, 64 and 127,
+  X2 eight clocks behind, the gate, Bits 3, six settings of Bias and Spread within 0.03 of a byte's step
+  of the formula, the slew at 0.635 after 256 ticks, both data modes, Rst, both CVs, the LEDs); and
+  against the original in NM 3.03 Dirty's image: X1, Smooth and Gate level for level in six settings, X2
+  after its first eight clocks.
 - [Modules] zombieFredrik, Claude: **ChipArp, the home computers' arpeggio (frame16's variant 3), control
   rate**, from NM 3.03 Dirty (its type 60), written again for this format. A chord of two to four notes
   (Note 1-4, semitones, 64 = the note itself) played in turn, then again one or two octaves up (Oct).

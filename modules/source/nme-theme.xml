@@ -1,0 +1,71 @@
+	<module component-id="m119" width="255" height="105">
+		<name>Source</name>
+		<knob x="44" y="20" size="21">
+			<parameter component-id="p1" alt="prob" />
+		</knob>
+		<label x="42" y="6">Prob</label>
+		<knob x="73" y="20" size="21">
+			<parameter component-id="p2" alt="length" />
+		</knob>
+		<label x="71" y="6">Length</label>
+		<knob x="102" y="20" size="21">
+			<parameter component-id="p3" alt="spread" />
+		</knob>
+		<label x="100" y="6">Spread</label>
+		<knob x="131" y="20" size="21">
+			<parameter component-id="p4" alt="bias" />
+		</knob>
+		<label x="129" y="6">Bias</label>
+		<knob x="160" y="20" size="21">
+			<parameter component-id="p5" alt="slew" />
+		</knob>
+		<label x="158" y="6">Slew</label>
+		<knob x="189" y="20" size="21">
+			<parameter component-id="p7" alt="bits" />
+		</knob>
+		<label x="187" y="6">Bits</label>
+		<button x="218" y="22" width="32" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p6" alt="mode" />
+			<btn index="0">Loop</btn>
+			<btn index="1">Data</btn>
+			<btn index="2">Xor</btn>
+		</button>
+		<label x="222" y="6">In</label>
+		<light component-id="ledBits" type="led-array" steps="8" bits="true" x="60" y="47" width="136" height="7" />
+		<connector x="2" y="62" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="clock" />
+		</connector>
+		<label x="17" y="64">Clk</label>
+		<connector x="46" y="62" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="reset" />
+		</connector>
+		<label x="61" y="64">Rst</label>
+		<connector x="90" y="62" size="13" class="cLOGIC">
+			<connector component-id="c3" alt="data" />
+		</connector>
+		<label x="105" y="64">Data</label>
+		<connector x="140" y="62" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="prob cv" />
+		</connector>
+		<label x="155" y="64">P cv</label>
+		<connector x="190" y="62" size="13" class="cCONTROL">
+			<connector component-id="c5" alt="bias cv" />
+		</connector>
+		<label x="205" y="64">B cv</label>
+		<connector x="60" y="86" size="13" class="cCONTROL">
+			<connector component-id="c6" alt="x1" />
+		</connector>
+		<label x="44" y="88">X1</label>
+		<connector x="110" y="86" size="13" class="cCONTROL">
+			<connector component-id="c7" alt="x2" />
+		</connector>
+		<label x="94" y="88">X2</label>
+		<connector x="176" y="86" size="13" class="cCONTROL">
+			<connector component-id="c8" alt="smooth" />
+		</connector>
+		<label x="140" y="88">Smooth</label>
+		<connector x="238" y="86" size="13" class="cLOGIC">
+			<connector component-id="c9" alt="gate" />
+		</connector>
+		<label x="214" y="88">Gate</label>
+	</module>

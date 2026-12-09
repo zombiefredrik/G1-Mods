@@ -1,0 +1,30 @@
+{
+  "frame": "frame16",
+  "sub": 4,
+  "name": "Source",
+  "fullname": "Source of patterns",
+  "summary": "A looping shift register that chance rewrites, with a choice of where its values fall and a data input: a Turing Machine, a Source of Uncertainty and a Rungler in one. Clk, Rst, Data and two CVs in; X1, X2, Smooth, Gate out; Prob, Length, Spread, Bias, Slew, Mode, Bits; eight LEDs.",
+  "kind": "control",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_source.py"
+  ],
+  "about": [
+    "A register of 16 bits. On every clock it moves one bit and a new bit comes in: the one that left a loop of Length steps, so the pattern comes round again, unless a coin flips it. Prob is the coin: at 0 the loop is locked, at 64 it is all chance, at 127 every bit is flipped and the pattern comes back upside down, twice as long. Rst throws 16 new random bits in.",
+    "X1 is the newest 8 bits as a level, X2 the 8 older ones: the same tune 8 clocks later, a canon for free. Bias moves where the values fall, toward low or high; Spread gathers them near the middle (the ends still come, rarely) or pushes them out to the ends. The shaping is the same for the same bits, so a locked loop stays a locked tune. Bits keeps only the top 3 to 8 bits of each: 3 is a coarse staircase of eight levels.",
+    "Smooth is X1 through a slew; Gate is the newest bit, as long as the clock is high. In chooses what the new bit is before the coin: the loop's own (Loop), the Data input (Data), or the two XORed (Xor). With Data, an oscillator's pulse in Data and another oscillator on Clk, and X1 back into both pitches, it is the heart of a Benjolin."
+  ],
+  "usage": [
+    "A ClkGen into Clk, X1 into an oscillator's pitch through a Scale Quantizer, Gate into an envelope: a tune that repeats at Prob 0 and drifts as Prob comes up.",
+    "X2 into a second voice's pitch: the same tune two bars behind.",
+    "Spread low and Bias high: mostly high notes with a rare low one. Smooth with Slew around 60 for a wandering control signal."
+  ],
+  "notes": "From NM 3.03 Dirty (its type 101), written again for G1-Mods' control-rate format. G1-Mods has a Turing Machine of its own (type 124), with eight gate outputs; this one has the shaping, the second byte, the slew and the data input. Control rate: 349 cycles on its dearest tick (a clock's edge; a tick without one is about 120), 259 words of code, 37 of X. The values change on a clock's edge only: Spread, Bias and Bits turned between clocks are heard at the next one.",
+  "patch_notes": {
+    "source.pch": "A ClkGen (24 pulses a beat, 48 Hz) into Clk; X1 on output 1, X2 on 2, Smooth on 3, the clock on 4. The test moves output 3 to Gate and plugs the clock and a Constant into the other inputs."
+  }
+}
