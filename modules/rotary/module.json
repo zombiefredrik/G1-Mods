@@ -1,0 +1,31 @@
+{
+  "frame": "frame8",
+  "sub": 31,
+  "name": "Rotary",
+  "fullname": "Rotary speaker",
+  "summary": "A rotary speaker: the sound split into a horn and a drum that turn at their own speeds, each with the pitch's rise and fall and the tremolo of its turning, the horn in stereo. Fast and In; Speed, Rate, Accel, Doppler, Tremolo, Horn, Drum.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_rotary.py"
+  ],
+  "about": [
+    "The sound is split at 800 Hz. What is above goes to a horn, what is below to a drum, and both turn. A turning speaker comes towards the listener and goes away, so its pitch rises and falls (Doppler: a delay that swings) and its level with it (Tremolo). The horn is heard from two sides, Left and Right, opposite each other; the drum from one, the same in both.",
+    "Speed is stop, slow or fast: 0.8 and 6.7 turns a second for the horn, 0.7 and 5.8 for the drum, and Rate moves both from half to one and a half of that. Neither jumps to a new speed: the horn takes about a third of a second and the drum four times that, which is the sound of the switch; Accel makes both quicker or slower. A high level at Fast is fast whatever Speed says: a gate, a pedal or a wheel there is the switch.",
+    "Horn and Drum are the two halves' levels. Stopped, with Doppler and Tremolo at 0, it leaves the sound as it was, a third of a millisecond late.",
+    "The speeds, the depths and the two times are those of the rotary effect in Felucca-Engines' WHEEL organ (Leo Kuroshita, Hügelton Instruments; MIT), which does it inside the organ's partials without a delay. Here it is an effect for any sound, made for the Organ: after the voices are mixed, in the common area, it is paid once."
+  ],
+  "usage": [
+    "The Organ's voices into the common area (a PolyAreaIn), then Rotary, then the outputs: Left and Right.",
+    "Speed at slow, and the keyboard's wheel or a pedal into Fast.",
+    "Tremolo 0 and Doppler up: a stereo vibrato or chorus for anything. Doppler 0 and Tremolo up: a tremolo that goes from side to side."
+  ],
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Two lines of 64 samples, each written twice (64 apart) so a reader never meets the end; three readers between two samples. The rotors' work is eight slow jobs, one a sample, each naming the next by its distance (bra r1). 161 cycles, 261 words of code, 39 of X and the lines' 256.",
+  "patch_notes": {
+    "rotary.pch": "A MasterOsc into a TZFM (a sine), the TZFM into In; Left and Right to the two outputs."
+  }
+}

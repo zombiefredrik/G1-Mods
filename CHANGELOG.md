@@ -5,6 +5,22 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Rotary, a rotary speaker (frame8's variant 31)**, the effect
+  the Organ was built without. In is split at 800 Hz (one pole) into a horn and a drum; each half
+  is written into a line of 64 samples and read back at a delay that swings with its rotor's sine
+  (the pitch's rise and fall) and by a level that follows its cosine (the tremolo); the horn is read
+  twice, from opposite sides, as Left and Right, the drum once. Speed is stop, slow or fast (0.8 and
+  6.7 turns a second for the horn, 0.7 and 5.8 for the drum), a high level at Fast is fast whatever
+  Speed says, and a rotor takes its time to change (the horn 0.37 s, the drum four times that);
+  Rate, Accel, Doppler, Tremolo, Horn, Drum. The speeds, depths and times are those of the rotary in
+  Felucca-Engines' WHEEL (MIT, its notice in the module's `LICENSE`), which has no delay line; this
+  one is written new. A line is written twice, 64 apart, so a reader never meets its end; the
+  rotors' work is eight slow jobs, one a sample (`bra r1`). 161 cycles, 261 words of code, 39 of X
+  and the lines' 256. `check_rotary.py`: 15 checks (stopped it leaves the sound as it was; the
+  tremolo's rate, depth and sides for horn and drum; the delay's swing, 11.7 and 5.3 samples for
+  11.3 and 5.2, the pitch by 0.51 and 0.19 %; slow, Rate's ends; the change from slow to fast
+  against 0.37 and 1.48 s; Fast; each half's share of a sine; silence).
+
 - [Modules] zombieFredrik, Claude: **Trio, three chip oscillators that work on each other (frame8's
   variant 30), after the TRIO engine of Felucca-Engines** (MIT, its notice in the module's
   `LICENSE`). Its sixteen sets of waves and levels: saws, pulses, triangles, the saw ANDed with the
