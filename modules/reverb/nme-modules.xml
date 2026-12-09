@@ -1,0 +1,33 @@
+  <module component-id="m119" index="119" name="Reverb" fullname="Reverb (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in l" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="in r" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="mod 1" type="input" signal="control" />
+    <connector component-id="c4" index="3" name="mod 2" type="input" signal="control" />
+    <connector component-id="c5" index="0" name="left" type="output" signal="audio" />
+    <connector component-id="c6" index="1" name="right" type="output" signal="audio" />
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="size" class="parameter" defaultValue="32" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="90" extension="m2" />
+    <parameter component-id="p3" index="2" name="bright" class="parameter" defaultValue="90" extension="m3" />
+    <parameter component-id="p4" index="3" name="diff" class="parameter" defaultValue="80" extension="m4" />
+    <parameter component-id="p5" index="4" name="mix" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="mod" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="m1" index="0" name="morph:size" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:bright" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:diff" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:mix" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:mod" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="20.0" />
+    <attribute name="x-mem" type="double" value="62.0" />
+    <attribute name="y-mem" type="double" value="90.0" />
+    <attribute name="prog-mem" type="double" value="1.25" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>

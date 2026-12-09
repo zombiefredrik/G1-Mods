@@ -5,6 +5,27 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Reverb, a large reverb for the common area (frame16's variant 5)**,
+  the reverb of Mutable Instruments' Clouds (Emilie Gillet; MIT, its notice in the module's `LICENSE`)
+  as NM 3.03 Dirty has it, written again: four diffusers, then a loop of two tanks (a low-pass, two
+  allpasses and a delay each) that feed each other, the first diffuser and tank 2's delay read at
+  places that two slow waves move. In L, In R, Mod 1, Mod 2; Left, Right; Size, Decay, Bright, Diff,
+  Mix, Mod. Ten lines, 2,125 words: seven in X after the module's 63 words by name, three in Y, the
+  first audio type with Y words. The network is four slow jobs, one a sample, and a wait of 0 to 15
+  samples (Size: the lines run at 24 kHz down to 5 kHz); the wet sound is smoothed and mixed every
+  sample. 150 cycles on its dearest sample, 393 words of code, 893 of X and 1,295 of Y. Unlike NM
+  3.03 Dirty's: the lines are 0.78 of its (with its 1,425 words of X an Organ's voice beside it was
+  refused: NOTES.md, "An audio type's Y words"), and the waves are 0.5 and 0.3 Hz, as its notes said
+  and its code did not (1 and 0.6 Hz). Checked: `modules/reverb/check_reverb.py`, seventeen checks,
+  with the network written once more in floating point and held against the recording of what went
+  in: at Mix 0 the input itself; at Mix 127 left and right are the model's by 1.00000 at Size 32, 0
+  and 127, Decay 60 and 120, Bright 30, Diff 20, with a Constant in Mod 1 or Mod 2, and with Mod at
+  127 once the two waves' places are found from the sound (over 3 s); the tail falls 60 dB in 0.99,
+  2.04 and 10.34 s at Decay 60, 90 and 120; no key gives nothing; with every knob at 127 the tail
+  falls and no level stays; eight voices of an Organ, a Rotary and the Reverb are granted. NM 3.03
+  Dirty's own Reverb, given the same burst, is the same model with its lines by 1.00000 too. The
+  patch plays on the 3.03b image and with the OS packed; a module added to the voice area while it
+  plays leaves the next burst's reverb as the one before. Not judged by ear yet.
 - [Tools] zombieFredrik, Claude: **`audio_type` gives a type Y words** (`y_init`, `y_words`): the
   descriptor's `+$12` and the Y data's pointer in `+$24`; the code finds them at `r4` and leaves `r4`
   past them. Checked: the rack ROM's and the 3.03b's `all` are the same bytes as before (no module

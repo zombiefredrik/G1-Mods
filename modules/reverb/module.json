@@ -1,0 +1,33 @@
+{
+  "frame": "frame16",
+  "sub": 5,
+  "name": "Reverb",
+  "fullname": "Reverb",
+  "summary": "A large reverb for the common area: four diffusers and a loop of two tanks whose delays are read at places that move. In L, In R, Mod 1, Mod 2; Size, Decay, Bright, Diff, Mix, Mod.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_reverb.py"
+  ],
+  "about": [
+    "The G1 has no reverb: its longest delay is 2.65 ms. This one keeps ten lines, 2,125 words in all, in the X and the Y memory of the DSP that has the common area, so it is a module for that area, after the voices are mixed (a PolyAreaIn before it): paid once, whatever the voices.",
+    "In L and In R are added and go through four diffusers, short allpasses that smear a click into a burst. Then a loop: two tanks, each a low-pass, two allpasses and a delay, each fed by the diffused input and by the other tank's delay. Left is tank 1 and Right is tank 2, so the two sides are different sounds of the same room. Decay is how much of a tank's delay goes on into the other: the tail falls 60 dB in 1 s at 60, 2 s at 90 and 10 s at 120 (Size 32). Bright is the low-passes: lower is a darker tail. Diff is the allpasses' share: lower is grainier, with the echoes heard apart.",
+    "Size is the room, and it is the lines' speed: the network runs once every 4 to 19 samples (4 + Size / 8), at 24 kHz down to 5 kHz, as a tape slowed down, so a larger room is also a darker one. Once round the loop is about 80 ms at Size 0 and about 390 ms at 127.",
+    "Two slow waves, 0.5 and 0.3 Hz, move the place where the first diffuser is read and the place where tank 1 reads tank 2's delay: the room never rings on one note. Mod is how far they go. Mod 1 and Mod 2 take a level that is added to each wave (twice it), so with Mod at 0 an LFO or an envelope of your own moves the room.",
+    "It is the reverb of Mutable Instruments' Clouds (Emilie Gillet; MIT, its notice in the module's LICENSE), as NM 3.03 Dirty has it, with the lines 0.13 of Clouds' in length: the DSP that takes the common area has to hold one voice as well, in memory as in cycles, and a Rotary beside the Reverb."
+  ],
+  "usage": [
+    "The voices' outputs to the common area (an output's Destination at CVA), a PolyAreaIn there into In L and In R, Left and Right to the outputs. Mix at 64 is half and half.",
+    "After a Rotary: the Organ's voices, the Rotary, the Reverb, the outputs.",
+    "Mix at 127 and the dry sound on outputs of its own: a send.",
+    "Mod at 0 and an LFO into Mod 1: a chorus on the first echoes only, at the speed you choose."
+  ],
+  "notes": "From NM 3.03 Dirty (its type 42), written again: there the network was three then four stages on a counter, here four slow jobs, one a sample, each naming the next by its distance (bra r1), and a wait. 150 cycles on its dearest sample, 393 words of code, 893 words of X (63 by name and seven lines) and 1,295 of Y (three lines). The first audio type with Y words (NOTES.md, \"An audio type's Y words\"). The loader fills neither memory's lines: the module clears them, a word of each a sample, in its first 13 ms. Unlike NM 3.03 Dirty's: the lines are 0.78 of its (it took 1,371 X and 1,383 Y words, and a voice of any size beside it was refused), and the two waves are 0.5 and 0.3 Hz as its notes said, where its code made them 1 and 0.6 Hz.",
+  "patch_notes": {
+    "reverb.pch": "A Noise through an ADSR (a burst while a key is held) to the common area; there a PolyAreaIn into the Reverb, Left and Right on outputs 1 and 2, and the PolyAreaIn itself on outputs 3 and 4: what goes in, beside what comes out."
+  }
+}

@@ -80,6 +80,7 @@ connects to a 3.09.
 | 116 / 4 | Source | A looping shift register that chance rewrites, with the values' spread and bias shaped and a data input (a Turing Machine, a Source of Uncertainty, a Rungler), control rate. Clk, Rst, Data, Prob CV, Bias CV; X1, X2, Smooth, Gate; Prob, Length, Spread, Bias, Slew, Mode, Bits; eight LEDs. |
 | 119 / 1 | Divider | A rotating clock divider with two rows of sixteen buttons, control rate: a button marks a division, a row's gate is any marked division firing, Rot turns the divisions under the buttons within Span. Clk, Rst, two rotation CVs; A, B, Logic (six kinds), Val; three LEDs. |
 | 116 / 2 | Organ | A tonewheel organ's voice after Felucca-Engines' WHEEL: nine sine partials at the drawbars' footages, a percussion and a key click. Master, Gate; nine drawbars, Perc, Click, Pitch, Fine, Level. |
+| 116 / 5 | Reverb | A large reverb for the common area, after Clouds' as NM 3.03 Dirty has it: four diffusers and a loop of two tanks read at places that move; ten lines in X and Y memory. In L, In R, Mod 1, Mod 2; Size, Decay, Bright, Diff, Mix, Mod. |
 
 Each has a test that plays it in G1-Emu. What is left of each, and the G2's modules still to port,
 are in [`PORTING.md`](PORTING.md). Four types are still free (93, 109, 116, 119), so the
