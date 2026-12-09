@@ -1,0 +1,32 @@
+{
+  "frame": "frame8",
+  "sub": 30,
+  "name": "Trio",
+  "fullname": "Three chip oscillators",
+  "summary": "Three oscillators that work on each other, in the manner of the early home computers' sound chips: ring, sync and ANDed waves in 16 sets. A slave oscillator. Wave, Int2, Int3, Detune, PW, Pitch, Fine, Level.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_trio.py"
+  ],
+  "about": [
+    "Three oscillators in one module, and what they do to each other. Wave picks one of 16 sets: three saws, three pulses, two pulses and a triangle, two saws and a triangle, three triangles; the saw ANDed with the triangle and the saw gated by the pulse (the hollow combined waves of such chips), each twice over a triangle; a pulse with noise, noise alone; Sync (oscillator 2 starts again whenever oscillator 1 starts a cycle) with saws, with pulses, and with a triangle under it; Ring (oscillator 1, a triangle, turns upside down for the second half of oscillator 3's cycle) alone, with oscillator 3 heard, and with a synced saw or pulse.",
+    "Oscillator 2 is Int2 semitones from the note and Detune cents up, oscillator 3 Int3 semitones and Detune down (24 is the note itself). In the Sync sets Int2 is the classic sweep; in the Ring sets Int3 is the bell's other pitch. The noise is oscillator 3's, so Int3 tunes it.",
+    "PW is the pulses' width, with an input that moves it. Nothing is band-limited: the steps and what they fold down are the sound, as in Chip. A high-pass at 5 Hz takes away the mean a narrow pulse has.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, whatever the note) and Pitch and Fine set its ratio to it.",
+    "After the TRIO engine of Felucca-Engines (Leo Kuroshita, Hügelton Instruments; MIT), written new for the G1's DSP: its sets and their levels, without its filter (the G1 has filters) and without its band limiting."
+  ],
+  "usage": [
+    "A MasterOsc into Master, Out into a filter and an envelope: a voice of three oscillators for the load of less than one Triple.",
+    "A Sync set, and Int2 turned by hand or by a morph: the sweep. A Ring set with Int3 at 31 or 43: bells.",
+    "An LFO into PW with a pulse set: the width moves in all three."
+  ],
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. Each oscillator's wave is a piece of code of its own, reached by a branch through a register (bra r1); the Wave knob's routine writes the distances. 154 cycles on its dearest sample as the OS is told (the dearest wave of each oscillator, which no set has together), 247 words of code, 26 of X.",
+  "patch_notes": {
+    "trio.pch": "A MasterOsc into Master, Out to both outputs."
+  }
+}

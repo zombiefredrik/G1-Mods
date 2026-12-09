@@ -5,6 +5,21 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Trio, three chip oscillators that work on each other (frame8's
+  variant 30), after the TRIO engine of Felucca-Engines** (MIT, its notice in the module's
+  `LICENSE`). Its sixteen sets of waves and levels: saws, pulses, triangles, the saw ANDed with the
+  triangle, the saw gated by the pulse, noise from a 24-bit shift register; Ring (oscillator 1 turned
+  over for the second half of oscillator 3's cycle) and Sync (oscillator 2 restarted by oscillator
+  1). Master and a PW input; Wave, Int2, Int3, Detune, PW, Pitch, Fine, Level. Without its filter
+  (the G1 has filters) and without its band limiting (as Chip: the steps are the sound). At the full
+  rate; each oscillator's wave is its own piece of code, reached by a branch through a register
+  whose distance the Wave knob's routine writes (build.py reads the labels' places from the text).
+  155 cycles as the OS is told (each oscillator's dearest wave; the sets measured in G1-Emu's
+  profile are 123 to 145), 248 words of code, 26 of X: a Triple is 533. `check_trio.py`: 24 checks,
+  each set's lines against what its waves give by their own rule (levels within 1 %, pitches within
+  0.3 cents), the pulse's width by the knob and the input, Sync, Ring, noise, the knobs' ends. The
+  test found Sync restarting oscillator 2 in the middle of its cycle; it now restarts at its start.
+
 - [Modules] zombieFredrik, Claude: **Organ, a tonewheel organ's voice (frame16's variant 2), after the
   WHEEL engine of Felucca-Engines** (Leo Kuroshita, Hügelton Instruments; MIT, its notice in the
   module's `LICENSE`). Nine sine partials at the drawbars' footages (0.5, 1.5, 1, 2, 3, 4, 5, 6 and 8

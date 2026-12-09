@@ -1,0 +1,47 @@
+	<module component-id="m119" width="255" height="62">
+		<name>Trio</name>
+		<knob x="48" y="20" size="21">
+			<parameter component-id="p1" alt="wave" />
+		</knob>
+		<label x="46" y="6">Wave</label>
+		<knob x="74" y="20" size="21">
+			<parameter component-id="p2" alt="interval 2" />
+		</knob>
+		<label x="72" y="6">Int2</label>
+		<knob x="100" y="20" size="21">
+			<parameter component-id="p3" alt="interval 3" />
+		</knob>
+		<label x="98" y="6">Int3</label>
+		<knob x="126" y="20" size="21">
+			<parameter component-id="p4" alt="detune" />
+		</knob>
+		<label x="124" y="6">Detun</label>
+		<knob x="152" y="20" size="21">
+			<parameter component-id="p5" alt="pulse width" />
+		</knob>
+		<label x="150" y="6">PW</label>
+		<knob x="178" y="20" size="21">
+			<parameter component-id="p6" alt="pitch" />
+		</knob>
+		<label x="176" y="6">Pitch</label>
+		<knob x="204" y="20" size="21">
+			<parameter component-id="p7" alt="fine" />
+		</knob>
+		<label x="202" y="6">Fine</label>
+		<knob x="230" y="20" size="21">
+			<parameter component-id="p8" alt="level" />
+		</knob>
+		<label x="228" y="6">Level</label>
+		<connector x="2" y="46" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<label x="17" y="48">Mst</label>
+		<connector x="44" y="46" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="pw" />
+		</connector>
+		<label x="59" y="48">PW</label>
+		<connector x="238" y="46" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+		<label x="220" y="48">Out</label>
+	</module>
