@@ -1,0 +1,32 @@
+{
+  "frame": "frame16",
+  "sub": 2,
+  "name": "Organ",
+  "fullname": "Tonewheel organ",
+  "summary": "A tonewheel organ's voice: nine sine partials at the drawbars' footages, a percussion and a key click. Master and Gate in; nine drawbars, Perc, Click, Pitch, Fine, Level.",
+  "kind": "audio",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_organ.py"
+  ],
+  "about": [
+    "Nine sines at the footages of an organ's drawbars: 16', 5 1/3', 8', 4', 2 2/3', 2', 1 3/5', 1 1/3' and 1', which are 0.5, 1.5, 1, 2, 3, 4, 5, 6 and 8 times the note. A drawbar goes from 0 to 8, about 3 dB a step, and the bars add up as they do on the instrument: more bars are louder. A partial above 6 kHz sounds an octave lower, as the top of a tonewheel set does.",
+    "The wheels turn all the time: a key finds each partial where it is, so no two notes start alike. Gate opens the voice (1.3 ms) and closes it (5 ms); Click is a short burst of noise at the key's contact, and half of it at its release.",
+    "Perc is a partial that dies away, on the 4' (2nd) or the 2 2/3' (3rd): normal, soft, or slow. Every key strikes it here, where a tonewheel organ's strikes only when no other key is held: a voice does not see the others. A tonewheel organ also loses its 1' drawbar and 3 dB while the percussion is on; this one does not.",
+    "It is a slave oscillator: Master takes a MasterOsc (with nothing plugged in it is at E4, whatever the note) and Pitch and Fine set its ratio to it.",
+    "After the WHEEL engine of Felucca-Engines (Leo Kuroshita, Hügelton Instruments; MIT), written new for the G1's DSP. Its rotary effect and its drive are not here: on a G1 they belong after the voices are mixed, a module of their own."
+  ],
+  "usage": [
+    "A MasterOsc into Master, a Keyboard's Gate into Gate, Out to a mixer: an organ, a voice a key.",
+    "16', 5 1/3' and 8' out (888000000) with Perc at 3rd: jazz. All nine out: a full organ. 8' alone: a flute.",
+    "An Overdrive and a chorus or a phaser after the voices, in the common area, for the growl and the speaker."
+  ],
+  "notes": "New in G1-Mods, not from NM 3.03 Dirty. The partials are worked out 24,000 times a second, three a sample, and the output is held for four samples: a partial above 4 kHz leaves an image between 18 and 20 kHz, about 10 dB under it. The slow work (the note, each partial's step, the gate, the envelopes) is one job a time, eighteen a round; a job names the next by its distance, and the code goes there by a branch through a register (bra r2). 401 words of code, 65 of X.",
+  "patch_notes": {
+    "organ.pch": "A MasterOsc into Master, a Keyboard's Gate into Gate, Out to both outputs."
+  }
+}

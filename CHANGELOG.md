@@ -5,6 +5,21 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-09
 
+- [Modules] zombieFredrik, Claude: **Organ, a tonewheel organ's voice (frame16's variant 2), after the
+  WHEEL engine of Felucca-Engines** (Leo Kuroshita, Hügelton Instruments; MIT, its notice in the
+  module's `LICENSE`). Nine sine partials at the drawbars' footages (0.5, 1.5, 1, 2, 3, 4, 5, 6 and 8
+  times the note; one above 6 kHz an octave lower), each a phase that runs on for ever and a parabola
+  set right into a sine; nine drawbars of 0..8 at 3 dB a step, a percussion on the 4' or the 2 2/3'
+  (normal, soft, slow), a key click, a gate. Master and Gate in; Pitch, Fine, Level. Its rotary effect
+  and its drive are left out: on a G1 they belong after the voices are mixed. The first module that is
+  a variant of frame16 (fourteen parameters). 81 cycles on its dearest sample (76 on average in
+  G1-Emu's profile), 303 words of code, 65 of X: the partials are worked out at 24 kHz, three a
+  sample in turns, and the slow work is eighteen jobs, one a turn, each naming the next by its
+  distance; the code goes to it by a branch through a register (`bra r2`), which `g1rom.cycles` now
+  follows to the labels the line names after `@to`. `check_organ.py`: fifteen checks against what the
+  module says it does (each partial's level within 0.8 % and its pitch within 0.03 cents, its
+  harmonics 64 dB under it, the drawbar's steps, the fold at C7, the six percussions' level and time,
+  the click, the gate, Pitch, Fine, Level, silence without a note).
 - [Frames] zombieFredrik, Claude: **a patch could hang the synth: a variant's subtype in a patch's
   second packet.** A patch in packets is compiled at the end of its first; a subtype (section 91) in a
   later packet changed the instance's type and asked for the packet road's compile again (bits 4-7 of

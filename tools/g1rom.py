@@ -1128,11 +1128,12 @@ def cycles(path, library=None):
     instruction on it is its own cost and the dearer of what can follow (the next one, or a branch's
     target; after a bra only its target); the code has no loop (a branch may go back to a shared piece, not
     to where it came from). A jsr is 4, the library's routine and its rts. A rep by a register is taken as
-    24 times (a shift)."""
-    code = [c for c in (line.split(";")[0].strip() for line in open(path)) if c]
+    24 times (a shift). A branch by a register ("bra r2") goes to one of the labels its line's comment
+    names after "@to"."""
+    code = [(c.strip(), note) for c, _, note in (line.partition(";") for line in open(path)) if c.strip()]
     labels, cost, target, falls = {}, [], [], []
     repeat = None
-    for c in code:
+    for c, note in code:
         if c.endswith(":"):
             labels[c[:-1]] = len(cost)
             continue
@@ -1147,7 +1148,11 @@ def cycles(path, library=None):
             count = re.search(r"#<?\$([0-9a-f]+)", c)
             repeat, n = int(count[1], 16) if count else 24, 5
         cost.append(n)
-        target.append(rest.strip() if branch and op not in ("jsr", "bsr") else None)
+        to = [rest.strip()] if branch and op not in ("jsr", "bsr") else []
+        if to and re.fullmatch(r"r\d", to[0]):
+            to = note.partition("@to")[2].split()
+            assert to, f"{path}: '{c}' names no labels (@to)"
+        target.append(to)
         falls.append(op != "bra")
     best, on_the_way = {len(cost): 0}, set()
 
@@ -1156,8 +1161,7 @@ def cycles(path, library=None):
             assert i not in on_the_way, f"{path}: a loop through word {i}"
             on_the_way.add(i)
             after = [from_here(i + 1)] if falls[i] else []
-            if target[i] is not None:
-                after.append(from_here(labels[target[i]]))
+            after += [from_here(labels[t]) for t in target[i]]
             best[i] = cost[i] + max(after)
             on_the_way.discard(i)
         return best[i]
