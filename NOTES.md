@@ -1764,3 +1764,35 @@ subtype 9 and subtype 60 are the frame, silent, and the patch's other module pla
 Subtypes 5-15 of frame8 and 1 of frame16 are `retired` in the registry (the builder refuses a module
 there): they were on a published branch as the aliases, so they are not given again. Frame16's 3-7, where
 the five were, had never left this machine and are free.
+
+## The data in the flash by default, and the panel's variations in half the room (2026-12-10, zombieFredrik)
+
+With 43 modules the package was 123,846 bytes of the 126,976 the RAM gives it, and `all+panel` had not
+built since the drums: beside the panel functions the package had 45,056. Two changes, on the branch
+`room`, make both build with room to spare.
+
+**The layout.** A build without `G1MODS_PACKOS` is now what `G1MODS_PACKOS=data` was: the OS stored
+packed, the package (what has to be written to, and the 68k code) copied to RAM at boot, and what a
+module only has read (its DSP words, its initial X words, tables, banks) left in the flash from
+`$340000` and read where it lies, with the patch store's erases waiting for their end ("The patch store's
+erase", above). `G1MODS_PACKOS=0` gives the layouts before it and, for `all`, the same image as before byte
+for byte. The Micro is as it was (it has neither).
+
+**The variations.** `system/panel/panel.s` kept 20 variations (4 slots x 5) in blocks of 4,096 bytes from
+`$1D4000`, 81,920 bytes, with the moved type table below them. A variation is 10 bytes and 4 + its
+parameters a module, a few hundred bytes for a patch of thirty modules; one that does not fit its block
+is refused ("too big"), as before. The blocks are 2,048 now (`VAR_SIZE`, the only place the size is, with
+`VARS` = `$1DE000` and the type table at `$1DB000`), so the package beside the panel has 86,016 bytes.
+`panel.m68k` is `panel.s` through `tools/m68kasm.sh`, which gave the committed file byte for byte before
+the change.
+
+| `all` on the 3.03b | Package in RAM | Left | Data in the flash (of 131,072) |
+|---|---|---|---|
+| before (`G1MODS_PACKOS=0`) | 123,846 | 3,130 of 126,976 | 0 |
+| now | 49,958 | 77,018 of 126,976 | 73,888 |
+| now, with the panel | 52,058 | 33,958 of 86,016 | 73,888 |
+
+`G1MODS_PARAMS=shared` takes another 15 KB off the package (34,618) and stays a switch. Not known: how
+large the variations of large patches from real use are; a block of 2,048 holds a patch of 200 modules
+with six parameters each.
+

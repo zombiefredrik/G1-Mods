@@ -31,7 +31,7 @@ CLAVIA = os.path.join(ROOT, "Roms", "clavia-original", "clavia-3.03b-os.bin")
 PATCH = os.path.join(ROOT, "modules", "frame8", "both.pch")
 STORE_A, RECALL_A = "h2.6,1.5,u2.6,0.2", "h2.6,1.7,u2.6,0.2"     # as system/panel/check_panel.py
 UP, DOWN = "h2.6,1.4,u2.6", "h2.6,1.6,u2.6"
-VARS = 0x1D4000 - 0x100000          # the variations in a RAM dump (system/panel/build.py)
+VARS = 0x1DE000 - 0x100000          # the variations in a RAM dump (system/panel/build.py)
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -96,7 +96,7 @@ def main():
             a = [int.from_bytes(raw[i:i + 3], "little", signed=True) / 2 ** 23 for i in range(0, len(raw), 3)]
             peak = lambda c: max(abs(v) for v in a[c::ch][n // 2:])
             ram = open(dump, "rb").read()
-            return peak(0), peak(1), ram[VARS:VARS + 4096], ram[table:table + 256 * 0x30], out
+            return peak(0), peak(1), ram[VARS:VARS + 2048], ram[table:table + 256 * 0x30], out
 
         l0, r0, _, table0, _ = play()
         l, r, var, table1, _ = play("0.2", STORE_A)

@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [Builder] zombieFredrik, Claude: **the modules' data left in the flash is the default layout**
+  (`G1MODS_PACKOS` unset is `data`; `G1MODS_PACKOS=0` gives the layouts before it, for `all` the same image
+  byte for byte), and **[Panel] the variations' blocks are 2,048 bytes, not 4,096** (`panel.s`: `VAR_SIZE`,
+  `VARS` at `$1DE000`; the moved type table at `$1DB000`; `panel.m68k` assembled again). `all` is 49,958
+  bytes of RAM where it was 123,846, and `all+panel` builds again (52,058 of the 86,016 it now has; it had
+  45,056). NOTES.md, "The data in the flash by default". Checked: `G1_BOOTMS=4000 tests/run_all.py`
+  ALL OK, 51 tests: `check_panel.py` and `check_panel_frames.py` with them (`all+panel` builds), and
+  `check_flipflop.py` and `check_ctrl_send.py`, whose cases follow what the RAM holds at the start (this
+  layout clears the RAM after the OS, as Clavia's own image leaves it). Both images through the Key boot
+  ROM's update utility in G1-Emu's bench, booted, played, a patch stored in a bank, and back to stock.
 - [Modules] zombieFredrik, Claude: **ChipArp, Source, the Reverb, Wave and Speak are frame8's variants 33
   to 37** (they were frame16's 3 to 7, with eight parameters of padding each: frame8 was full). Their
   patches, tests and texts follow; frame16's 3-7 had never been published and are free again. Checked:

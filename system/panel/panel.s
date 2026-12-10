@@ -43,8 +43,8 @@
         .set PNAMES,    0x1C3B1C     | + $1C: its parameters (12 bytes each, the maximum last)
         .set SLOT_SIZE, 0x6000
 
-        .set VARS,      0x1D4000     | the variations: RAM the OS never touches (not relocated)
-        .set VAR_SIZE,  4096         | 4 slots x 5 (4 variations and, later, the undo)
+        .set VARS,      0x1DE000     | the variations: RAM the OS never touches (not relocated)
+        .set VAR_SIZE,  2048         | 4 slots x 5 (4 variations and the randoms' base); 4096 until 2026-12-10
         .set MAGIC,     0x47314D56   | "G1MV"
         .set V_LEN,     4            | the entries' length (word)
         .set V_MORPH,   6            | the morph values, 4 bytes

@@ -79,8 +79,14 @@ EMU_STAGES = ((0x166574, 0x16B078), (0x16B07A, 0x16FB7E))   # the OS writes $16B
 ERASE_LEFT, ERASE_WAITS = 0x1259C8, 0x1258DA
 ERASE_SITES = (0x12624A, 0x126398, 0x1266DC, 0x12682A, 0x126B90, 0x126CDE, 0x12703E, 0x12718C,
                0x12772C, 0x12787E, 0x1279E6, 0x127CC4, 0x127E1A)       # each a jsr ERASE_LEFT
-PACKOS = os.environ.get("G1MODS_PACKOS") in ("1", "data")
-PACKOS_DATA = os.environ.get("G1MODS_PACKOS") == "data"
+# "data" is what a build is without the variable since 2026-12-10 (the rack and the rack's 3.03b; the Micro
+# has neither): all of the modules is 124 KB in RAM as one package, 50 KB like this, and beside the panel
+# functions there are 86. G1MODS_PACKOS=0 gives the layouts before it (the package after the OS, packed, or
+# in sector 6).
+_PACKOS = os.environ.get("G1MODS_PACKOS", "data")
+assert _PACKOS in ("0", "1", "data"), "G1MODS_PACKOS is 0, 1 or data"
+PACKOS = _PACKOS in ("1", "data")
+PACKOS_DATA = _PACKOS == "data"
 PKG_FLASH, DATA_FLASH, DATA_FLASH_END = 0x330000, 0x340000, 0x360000
 FREE = RUN = 0x1C6000      # where the package runs: every address in it is a RUN address
 FREE_END = 0x1E8000        # (the OS leaves $1C57F0-$1EFECF alone; 32 KB kept below its stacks)
@@ -219,11 +225,12 @@ FREE_TYPES = (6, 41, 42, 55, 56, 60, 93, 101, 109, 116, 119, 120, 121, 122, 123,
 # FRAMES: [(frame type, its parameters)], in the order of their indexes; None without frames.
 FRAMES = None
 # The moved table is 256 * 48 bytes. With the panel functions in the build it lies right below their
-# variations ($1D4000-$1E8000), which leaves the package $1C6000-$1D1000, 45,056 bytes. Without them nothing
+# variations ($1DE000-$1E8000 since their blocks are 2,048 bytes; they were 4,096, from $1D4000), which leaves
+# the package $1C6000-$1DB000, 86,016 bytes. Without them nothing
 # uses that RAM, and the table lies at the top of what the OS leaves alone: the package then has
 # $1C6000-$1E5000, 126,976 bytes (set_table; patch_rom.py says which it is. The default is the place below
 # the variations, which is right for any build).
-TABLE_BELOW_VARIATIONS, TABLE_AT_TOP = 0x1D1000, 0x1E5000
+TABLE_BELOW_VARIATIONS, TABLE_AT_TOP = 0x1DB000, 0x1E5000
 TABLE_MOVED = TABLE_BELOW_VARIATIONS
 
 
