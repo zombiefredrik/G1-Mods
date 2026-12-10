@@ -5,6 +5,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [NME data] zombieFredrik, Claude: **the long names of the modules by zombieFredrik end "(G1M-zF)"**
+  where they ended "(G1-Mods)": the 28 modules and the three frames whose `module.json` says that author,
+  their `nme-modules.xml` only. A module's long name is what NME shows in its browser and tooltips, and it
+  says whom to ask. Checked: `tests/check_nme_data.py` OK; NME's layer written again, 31 lines changed in
+  `mods-modules.xml`, all long names.
+
 - [Builder] zombieFredrik, Claude: **the modules' data left in the flash is the default layout**
   (`G1MODS_PACKOS` unset is `data`; `G1MODS_PACKOS=0` gives the layouts before it, for `all` the same image
   byte for byte), and **[Panel] the variations' blocks are 2,048 bytes, not 4,096** (`panel.s`: `VAR_SIZE`,
