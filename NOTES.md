@@ -1796,3 +1796,34 @@ the change.
 patch of 200 modules with six parameters each. Of the 553 patches in one Nord Modular Key's banks (factory
 and its owner's), a variation of the largest is 479 bytes (44 modules), the median 161, none over 512.
 
+## A margin on the cycles (2026-12-10)
+
+**What a real G1 showed.** On a Nord Modular Key (no expansion) with every module built in, a patch of
+six Organ voices and a Rotary in the common area had a bright digital noise, with one note held as with a
+chord. The same patch with five voices was clean, with three, with one, and with six voices and no Rotary.
+G1-Emu plays all of them clean and reports no overrun.
+
+**What G1-Emu says of the load** (`G1_CYCPROF=0 G1_JITBLOCK=1`): the OS puts all the voices and the common
+area on DSP 0 and leaves DSPs 1-3 idle. Of a sample's 864 cycles 146 are left with five voices and 53
+with six, on average (the waiting loop's turns, 13 cycles each); a voice with what comes with it is 93.
+The OS was told 81 for an Organ and 161 for the Rotary (`cycles()`: the costliest way through the code,
+as G1-Emu counts an instruction), so six voices and the Rotary looked like 647 of its 780.
+
+So a real 56303 needs more than a sample has where G1-Emu counts 811 of 864. Which of the two it is is
+not known: instructions that cost more on the chip than G1-Emu counts (an address register loaded and
+used by the next instruction is the one to suspect), or samples dearer than the average by more than
+what was left.
+
+**The margin.** `declared()` is what the OS is told: `cycles()` and `CYCLE_MARGIN` of it more
+(`G1MODS_CYCLE_MARGIN`, 0.15; 0 gives the images before it byte for byte). With it the OS moves a voice
+to the next DSP sooner. Where the six-voice patch lands, in G1-Emu's bench (work on each DSP):
+
+| Margin | Five voices | Six voices |
+| --- | --- | --- |
+| 0 | all on DSP 0 | all on DSP 0 (the noise on the real G1) |
+| 0.05, 0.10, 0.15 | all on DSP 0 (clean on the real G1) | DSP 0 and DSP 1 |
+| 0.20, 0.30 | DSP 0 and DSP 1 | DSP 0 and DSP 1 |
+
+0.15 is the largest that still lets one DSP take what the real G1 played clean. It is one patch on one
+synth: a margin that fits the Organ and the Rotary, not a measure of every module. NME's load figure for a
+module is the declared one, so it grows with it.

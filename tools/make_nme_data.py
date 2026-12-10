@@ -50,7 +50,7 @@ def with_load(m, mods):
         lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
         library = next((os.path.join(lib, f) for f in sorted(os.listdir(lib))
                         if re.search(rf"@{called[1]}\b", open(os.path.join(lib, f)).read())), None)
-    n = patch_rom.G.cycles(path, library)
+    n = patch_rom.G.declared(path, library)
     per_cent = n / CYCLES_A_PERCENT / (1 if m.meta.get("kind") == "audio" else 4)
     mods, done = re.subn(r'(<attribute name="cycles" type="double" value=")[^"]*(")', rf"\g<1>{per_cent:.1f}\g<2>", mods)
     assert done == 1, m.folder

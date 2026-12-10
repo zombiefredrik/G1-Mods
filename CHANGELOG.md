@@ -5,6 +5,13 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [Builder] zombieFredrik, Claude: **the cycles the OS is told have a margin of 15 %** (`declared()` in
+  `g1rom.py`, `G1MODS_CYCLE_MARGIN`; 0 is the count as before and gives the same image byte for byte). On a
+  real G1 (a Key) six Organ voices and a Rotary on one DSP ran out of time where five were clean, and the
+  OS, told G1-Emu's count, had put them all on one DSP with three idle. With the margin the sixth voice goes
+  to the next DSP and five still fit one, in the bench (`NOTES.md`, "A margin on the cycles"). NME's load
+  figures follow. Checked: the bench with margins 0 to 0.30, five and six voices; the suite below.
+
 - [NME data] zombieFredrik, Claude: **the modules' names are clear of their top row's labels in NME.** NME
   draws a module's name at the top left; on twelve of zombieFredrik's panels the first knob's label sat on
   it or the labels ran into each other. The top row moved right of the name and spaced evenly up to its

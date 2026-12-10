@@ -1197,6 +1197,19 @@ BRANCH = re.compile(r"^\s+(b|j)(cc|cs|ec|eq|es|ge|gt|lc|le|ls|lt|mi|ne|nn|nr|pl|
 _DISPLACED = re.compile(r"\(r\d[+-]\$[0-9a-f]+\)")
 
 
+# What the OS is told a module costs is more than G1-Emu counts for it. On a real G1 (a Key, 2026-12-10)
+# six Organ voices and a Rotary on one DSP ran out of time (a bright digital noise) where five were clean;
+# G1-Emu counts 811 of a sample's 864 cycles used with six and 718 with five and plays both clean, and the
+# OS, told 81 and 161, put all six on that DSP with three others idle. So the count gets a margin before the
+# OS hears it, and the OS moves a voice to the next DSP sooner. NOTES.md, "A margin on the cycles".
+CYCLE_MARGIN = float(os.environ.get("G1MODS_CYCLE_MARGIN", "0.15"))
+
+
+def declared(path, library=None):
+    """The cycles a sample the OS is told for a module: cycles(), and CYCLE_MARGIN of it more."""
+    return -(-cycles(path, library) * round(1000 * (1 + CYCLE_MARGIN)) // 1000)
+
+
 def cycles(path, library=None):
     """The cycles a sample of a module's code on its costliest way through, as the OS is to be told.
     One a word is not it: measured in G1-Emu (G1_CYCPROF), a move through a displacement, x:(r3+$n), is 2,
@@ -1295,7 +1308,7 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     desc = bytearray(b.rom_bytes(osa(0x14ADBC), 0x30))
     known = {0x06, 0x08, 0x1A, 0x1E, 0x20, 0x22, 0x24}
     assert all(desc[o:o + 2] == b"\0\0" for o in range(0, 0x30, 2) if o not in known)
-    desc[0x06:0x08] = cycles(path).to_bytes(2, "big")                # control cycles, the costliest way through
+    desc[0x06:0x08] = declared(path).to_bytes(2, "big")                # control cycles, the costliest way through
     desc[0x08:0x0A] = len(outputs).to_bytes(2, "big")        # outputs: the OS gives each its own word
     desc[0x1A:0x1C] = len(x_init).to_bytes(2, "big")         # control X words
     desc[0x1E:0x20] = (0).to_bytes(2, "big")                 # control Y words
@@ -1369,7 +1382,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     desc = bytearray(b.rom_bytes(osa(0x149382), 0x30))         # the Mixer (3)'s: audio only
     known = {0x02, 0x08, 0x0E, 0x12, 0x14, 0x16, 0x24}     # (+$0A, the custom values, is 0 in it)
     assert all(desc[o:o + 2] == b"\0\0" for o in range(0, 0x30, 2) if o not in known)
-    desc[0x02:0x04] = cycles(path, library).to_bytes(2, "big")        # audio cycles, the costliest way through
+    desc[0x02:0x04] = declared(path, library).to_bytes(2, "big")        # audio cycles, the costliest way through
     desc[0x08:0x0A] = len(outputs).to_bytes(2, "big")
     desc[0x0E:0x10] = x_words.to_bytes(2, "big")                      # audio X words
     desc[0x12:0x14] = y_words.to_bytes(2, "big")                      # audio Y words
