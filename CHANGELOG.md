@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **from 416 cycles a tick to 220** (Fredrik: "maybe a bit dense / heavy?
+  Anything to optimize?"). Two things: **one channel a tick** where it was two (a channel moves 6,000
+  times a second: an edge within 167 microseconds, a channel up to 125 after the first), so the channel's
+  code is there once, not twice; and **Wave as a branch by a register**, the shape's distance from the
+  branch written by the knob's routine (`build.py` reads the distances off the source's labels) where it
+  was five compares in a row. 199 words of code (370), 106 of X, 220 cycles on the dearest tick, 253 as
+  the OS is told: 8 % of a DSP (15). `check_lucy.py`, all ten: OK, the same figures.
+
 - [Lucy] zombieFredrik, Claude: **Loop, a Sine, and the outputs at the right** (Fredrik's list for the
   clock: its own multiplier or divider a channel, Euclidean rhythms, a chance a trigger, a phase offset,
   swing, LFO shapes in time, random sequences that loop, one reset; the first five and the last were

@@ -27,7 +27,7 @@
     "Wave Down with a short step into a filter: an envelope every step. Wave Rnd at x2 into a pitch: a new note every eighth.",
     "Swing 28 on the hi-hat's channel only: the hat swings against a straight kick."
   ],
-  "notes": "New in G1-Mods, a prototype: no clock input yet (it is the master), no level or offset a channel. Control rate, two channels a tick: a channel moves 12,000 times a second, so an edge is within 83 microseconds of where it should be. A channel's place in a pair of steps is 48 bits. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. 370 words of code, 106 of X; 416 cycles on its dearest tick, a quarter of that a sample.",
+  "notes": "New in G1-Mods, a prototype: no clock input yet (it is the master), no level or offset a channel. Control rate, one channel a tick: a channel moves 6,000 times a second, so an edge is within 167 microseconds of where it should be, and a channel is up to 125 microseconds after the first. A channel's place in a pair of steps is 48 bits. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. Wave is a branch by a register, the shape's distance written by the knob's routine. 199 words of code, 106 of X; 220 cycles on its dearest tick, a quarter of that a sample.",
   "patch_notes": {
     "lucy.pch": "120 beats a minute: Out 1 a beat, Out 2 eighths, Out 3 sixteenths with triplet swing, Out 4 sixteenths in the pattern of 3 in 8; on the synth's four outputs."
   }

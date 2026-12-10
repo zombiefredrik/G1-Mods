@@ -12,8 +12,8 @@ CH = (1, 2, 3, 4)
 RATES = [("/16", 3), ("/12", 4), ("/8", 6), ("/6", 8), ("/4", 12), ("/3", 16), ("/2", 24), ("/1.5", 32), ("x1", 48),
          ("x1.5", 72), ("x2", 96), ("x3", 144), ("x4", 192), ("x6", 288), ("x8", 384), ("x12", 576), ("x16", 768),
          ("x24", 1152), ("x32", 1536), ("x48", 2304)]
-# Tempo: 40 + the knob beats a minute. A channel's place in a pair of steps is -1..1 and it moves once in two
-# ticks, so its step is BPM * 48 * rate / (720,000 * 48); the code has Tempo's word by Rate's, 48 bits, seven
+# Tempo: 40 + the knob beats a minute. A channel's place in a pair of steps is -1..1 and it moves once in four
+# ticks, so its step is BPM * 48 * rate / (360,000 * 48); the code has Tempo's word by Rate's, 48 bits, eight
 # places up: Tempo's word is BPM * 2^39 / 34,560,000.
 TEMPO = round(2 ** 39 / 34_560_000)              # 15907
 # Swing, 0..63: the pair's second step starts at SP (0: half way; 0.75: seven eighths)
@@ -33,6 +33,19 @@ NAMES = (
     "DST2 NXP2 R3 PHS3 PHI3 PLO3 GENB3 SP3 RA3 RB3 REG3 STEPS3 FILL3 CNT3 ACC03 ACC3 SEEDK3 NSC3 PROB3 "
     "RV3 ACT3 WAVE3 WIDTH3 DST3 NXP3 R4 PHS4 PHI4 PLO4 GENB4 SP4 RA4 RB4 REG4 STEPS4 FILL4 CNT4 ACC04 "
     "ACC4 SEEDK4 NSC4 PROB4 RV4 ACT4 WAVE4 WIDTH4 DST4 NXP4").split()
+
+
+def shapes():
+    """Wave's six shapes as the code takes them: each one's distance, in words, from the branch that goes to it
+    (lucy.asm's labels: the branch at jumpwa)."""
+    place, n = {}, 0
+    for line in open(ASM):
+        c = line.split(";")[0].strip()
+        if c.endswith(":"):
+            place[c[:-1]] = n
+        elif c:
+            n += 1
+    return [place[l] - place["jumpwa"] for l in ("gatea", "downa", "upa", "tria", "sinea", "rnda")]
 
 
 def words(*pairs):
@@ -55,6 +68,9 @@ def build(b, new_type):
     look_up = lambda at: f"41f9 {at:08x} 2030 2c00"      # lea table,a0 / move.l (a0,d2.l*4),d0
     look_up3 = lambda at: f"41f9 {at:08x} 2030 3c00"     # the same by d3, inside words()
     rate = look_up(table([r for _, r in RATES]))
+    shape = shapes()
+    assert all(0 < d < 128 for d in shape), shape
+    wave_law = look_up(table(shape))
     sp, ra, rb = (look_up3(table([W(f(s)) for s in SWING])) for f in
                   (lambda s: s, lambda s: 1 / (1 + s), lambda s: 1 / (4 * (1 - s))))
     frac = "2002 7210 e3a0"                              # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
@@ -98,15 +114,15 @@ def build(b, new_type):
                        f"RB{k}": W(1 / (4 * (1 - s))), f"REG{k}": 0x400000, f"STEPS{k}": (steps + 1) << 16,
                        f"FILL{k}": min(fill, steps + 1) << 16, f"CNT{k}": 0x7E0000,
                        f"ACC0{k}": ((rot * min(fill, steps + 1)) % (steps + 1)) << 16,
-                       f"PROB{k}": prob << 16, f"WAVE{k}": wave << 16, f"WIDTH{k}": width << 16,
+                       f"PROB{k}": prob << 16, f"WAVE{k}": shape[wave], f"WIDTH{k}": width << 16,
                        f"DST{k}": at[f"OUT{k}"], f"SEEDK{k}": SEED(k), f"NSC{k}": SEED(k)})
-    values.update(NXP2=at["R3"], NXP4=at["R1"])
+    values.update(NXP1=at["R2"], NXP2=at["R3"], NXP3=at["R4"], NXP4=at["R1"])
     for n, v in values.items():
         x_init[at[n]] = v
 
     params = []
     for k in CH:
-        params += [Param(f"{k} Rate", len(RATES) - 1, at[f"R{k}"], rate), Param(f"{k} Wave", 5, at[f"WAVE{k}"], frac),
+        params += [Param(f"{k} Rate", len(RATES) - 1, at[f"R{k}"], rate), Param(f"{k} Wave", 5, at[f"WAVE{k}"], wave_law),
                    Param(f"{k} Width", 127, at[f"WIDTH{k}"], frac), Param(f"{k} Phase", 127, at[f"PHS{k}"], frac),
                    Param(f"{k} Swing", 63, at[f"SP{k}"], routine=(lambda k=k: lambda bd: bd.put(words(
                        (at[f"SP{k}"], sp), (at[f"RA{k}"], ra), (at[f"RB{k}"], rb))))()),
