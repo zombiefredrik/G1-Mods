@@ -31,7 +31,8 @@ CLAVIA = os.path.join(ROOT, "Roms", "clavia-original", "clavia-3.03b-os.bin")
 PATCH = os.path.join(ROOT, "modules", "frame8", "both.pch")
 STORE_A, RECALL_A = "h2.6,1.5,u2.6,0.2", "h2.6,1.7,u2.6,0.2"     # as system/panel/check_panel.py
 UP, DOWN = "h2.6,1.4,u2.6", "h2.6,1.6,u2.6"
-VARS = 0x1DE000 - 0x100000          # the variations in a RAM dump (system/panel/build.py)
+# the variations in a RAM dump (system/panel/build.py): above the moved type table, or with G1MODS_TABLE=top below it
+VARS = (0x1DB000 if os.environ.get("G1MODS_TABLE") == "top" else 0x1DE000) - 0x100000
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -69,6 +70,7 @@ def main():
 
         g1rom.set_target("rack303b")
         frames = patch_rom.registry().get("frames")
+        g1rom.set_table(True)               # as the build's: the place G1MODS_TABLE asks for, if it does
         table = g1rom.TABLE_MOVED - 0x100000
         code = g1rom.relocate_code(open(os.path.join(ROOT, "system", "panel", "panel.m68k"), "rb").read())
         g1rom.set_frames([(int(t), 8) for t in frames])
@@ -76,7 +78,7 @@ def main():
         g1rom.set_frames(None)
         old = [(g1rom.table_base() + off).to_bytes(4, "big") for off in (0x18, 0x1C)]
         new = [(g1rom.TABLE_MOVED + off).to_bytes(4, "big") for off in (0x18, 0x1C)]
-        report("the build", table + 256 * 0x30 <= VARS and all(o in code and o not in moved for o in old)
+        report("the build", (table + 256 * 0x30 <= VARS or VARS + 20 * 2048 <= table) and all(o in code and o not in moved for o in old)
                and all(n in moved for n in new),
                f"the table ${g1rom.TABLE_MOVED:06X}-${g1rom.TABLE_MOVED + 256 * 0x30:06X}, the variations from "
                f"${VARS + 0x100000:06X}; the panel's two pointers into the table follow it")

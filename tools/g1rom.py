@@ -236,9 +236,14 @@ TABLE_MOVED = TABLE_BELOW_VARIATIONS
 
 def set_table(panel):
     """Where a build with escape frames puts the type table: below the panel functions' variations, or,
-    in a build without them, at the top of the free RAM."""
+    in a build without them, at the top of the free RAM. G1MODS_TABLE=top or below asks for the other
+    place: below in a build without the panel functions (the RAM above it then lies unused), top in one
+    with them, whose variations then lie right below the table (system/panel/build.py). For telling
+    apart, on a real G1, what a place in RAM does from what the panel functions do."""
     global TABLE_MOVED
-    TABLE_MOVED = TABLE_BELOW_VARIATIONS if panel else TABLE_AT_TOP
+    where = os.environ.get("G1MODS_TABLE") or ("below" if panel else "top")
+    assert where in ("top", "below"), "G1MODS_TABLE is top or below"
+    TABLE_MOVED = TABLE_BELOW_VARIATIONS if where == "below" else TABLE_AT_TOP
     assert TABLE_MOVED + 256 * 0x30 <= FREE_END
 
 ESC_READER, ESC_SITE_91 = 0x11D86A, 0x11B00E          # the section 91 reader, and the handler's jsr to it
