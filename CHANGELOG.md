@@ -5,6 +5,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [Tests] zombieFredrik, Claude: **the whole suite with the margin and the changed Reverb: ALL OK**, 51
+  tests (`G1_BOOTMS=4000 tests/run_all.py`). `all` and `all+panel` built with them and local banks are
+  363,848 bytes each, 29,336 under an update's limit, and went through the Key's boot ROM's update utility
+  in the bench: update, boot (IAm 3.09), twelve patches within 0.3 dB of the same image from the rack ROM,
+  a store in a bank, a new boot, and back to Clavia's with sectors 0-5 as before.
+
 - [Reverb] zombieFredrik, Claude: **a large Size no longer sounds metallic.** On a real G1 the Reverb at
   full Size was "a little distorted, metallic". The network runs once every 4 to 19 samples and its output
   was held in between, a quarter of the way a sample: at Size 127 a 262 Hz sine came back with mirrors at
