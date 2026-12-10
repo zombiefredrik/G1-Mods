@@ -3,7 +3,7 @@
   "sub": 3,
   "name": "Lucy",
   "fullname": "Lucy's Gym: four clocked channels",
-  "summary": "A clock that works out: four channels off one tempo, each with a rate of its own (a sixteenth of a beat to forty-eight a beat), a shape, swing, a Euclidean pattern and dice. Rst in, four outputs; nine knobs a channel, Tempo and Run. A prototype.",
+  "summary": "A clock that works out: four channels off one tempo, each with a rate of its own (a sixteenth of a beat to forty-eight a beat), a shape, swing, a Euclidean pattern and dice, which Loop makes throw the same every round. Rst in, four outputs; nine knobs a channel, Tempo, Run and Loop. A prototype.",
   "kind": "control",
   "author": "zombieFredrik",
   "licence": "MIT",
@@ -15,9 +15,10 @@
   ],
   "about": [
     "One tempo (Tempo: 40 beats a minute and the knob) and four channels. A channel's Rate is its steps a beat: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. The four are worked out from the same two whole numbers, so they stay where they started against each other for ever.",
-    "Each step has a shape (Wave): Gate, high for Width of the step; Down, a ramp from the top; Up; Tri; Hump, a rounded bump; Rnd, a random value held for the step. The top is a logic high, the top of a control signal.",
+    "Each step has a shape (Wave): Gate, high for Width of the step; Down, a ramp from the top; Up; Tri; Sine, from 0 to the top and back; Rnd, a random value held for the step. A slow Rate makes the shapes LFOs in time with the rest. The top is a logic high, the top of a control signal.",
     "Swing makes every second step start later and shorter: 0 is straight, 28 is triplets (two thirds), 63 the second step in the last eighth of the pair. Phase moves the channel later by up to a step.",
     "Steps, Fill and Rot are a pattern: of Steps steps, Fill sound, spread as evenly as they go (a Euclidean rhythm), and Rot turns the pattern. Fill at Steps or more: every step. Prob is the chance a step that would sound does: 127 always, 0 never.",
+    "Loop makes the chance repeat: from 1 up, every round of a channel's pattern (its Steps) throws the same dice, so Prob's gaps and Rnd's values come back each round, a sequence of Steps steps. The knob's number is which sequence; 0 is free.",
     "Rst, or Run turned on, starts all four from the first step of their patterns."
   ],
   "usage": [
@@ -26,7 +27,7 @@
     "Wave Down with a short step into a filter: an envelope every step. Wave Rnd at x2 into a pitch: a new note every eighth.",
     "Swing 28 on the hi-hat's channel only: the hat swings against a straight kick."
   ],
-  "notes": "New in G1-Mods, a prototype: no clock input yet (it is the master), no level or offset a channel, no loop for the random. Control rate, two channels a tick: a channel moves 12,000 times a second, so an edge is within 83 microseconds of where it should be. A channel's place in a pair of steps is 48 bits. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. 340 words of code, 98 of X; 380 cycles on its dearest tick, a quarter of that a sample.",
+  "notes": "New in G1-Mods, a prototype: no clock input yet (it is the master), no level or offset a channel. Control rate, two channels a tick: a channel moves 12,000 times a second, so an edge is within 83 microseconds of where it should be. A channel's place in a pair of steps is 48 bits. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. 370 words of code, 106 of X; 416 cycles on its dearest tick, a quarter of that a sample.",
   "patch_notes": {
     "lucy.pch": "120 beats a minute: Out 1 a beat, Out 2 eighths, Out 3 sixteenths with triplet swing, Out 4 sixteenths in the pattern of 3 in 8; on the synth's four outputs."
   }

@@ -5,6 +5,19 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **Loop, a Sine, and the outputs at the right** (Fredrik's list for the
+  clock: its own multiplier or divider a channel, Euclidean rhythms, a chance a trigger, a phase offset,
+  swing, LFO shapes in time, random sequences that loop, one reset; the first five and the last were
+  there). **Loop** (a fortieth-frame knob, 0 to 127): from 1 up every round of a channel's pattern starts
+  the channel's dice from the knob's number and the channel's own, so Prob's gaps and Rnd's values come
+  back each round, a sequence as long as Steps; another number is another sequence, 0 is free. Each
+  channel has dice of its own for it. **Sine** takes Hump's place: a whole cycle a step from 0 to the top
+  and back (the parabola the oscillators' sines start from), so a slow Rate is an LFO in time. In NME the
+  four outputs are at the right of their rows ("output low or right, not left"); Op4's two already were
+  at the bottom right. 370 words of code, 106 of X, **416 cycles on its dearest tick** (479 as the OS is
+  told; control rate, so 15 % of a DSP). `check_lucy.py` with Sine's three places and Loop (three rounds
+  of eight the same at Loop 5 and at 6, other values at 6, no two alike at 0): OK.
+
 - [Lucy] zombieFredrik, Claude: **a new module, a prototype: Lucy's Gym, four clocked channels** (frame40's
   variant 3, control rate). One tempo (40 to 167 beats a minute) and four channels, each with a Rate (a
   sixteenth of a beat to forty-eight a beat, twenty of them), a Wave (Gate with Width, Down, Up, Tri, Hump,

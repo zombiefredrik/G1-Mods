@@ -24,13 +24,15 @@ DEFAULTS = {1: (8, 0, 64, 0, 0, 15, 16, 0, 127),
             2: (10, 0, 64, 0, 0, 15, 16, 0, 127),
             3: (12, 0, 64, 0, 0, 15, 16, 0, 127),
             4: (4, 0, 64, 0, 0, 15, 16, 0, 127)}
-TEMPO_KNOB, RUN = 80, 1
+TEMPO_KNOB, RUN, LOOP = 80, 1, 0
+SEED = lambda k: 0x1F3A5 * k                    # a channel's own part of a looped round's first dice
 NAMES = (
-    "PRST JP T TEFF RUN PRUN GEN NS CLCG OUT1 OUT2 OUT3 OUT4 NWORDS R1 PHS1 PHI1 PLO1 GENB1 SP1 RA1 RB1 "
-    "REG1 STEPS1 FILL1 CNT1 ACC01 ACC1 PROB1 RV1 ACT1 WAVE1 WIDTH1 DST1 NXP1 R2 PHS2 PHI2 PLO2 GENB2 SP2 "
-    "RA2 RB2 REG2 STEPS2 FILL2 CNT2 ACC02 ACC2 PROB2 RV2 ACT2 WAVE2 WIDTH2 DST2 NXP2 R3 PHS3 PHI3 PLO3 "
-    "GENB3 SP3 RA3 RB3 REG3 STEPS3 FILL3 CNT3 ACC03 ACC3 PROB3 RV3 ACT3 WAVE3 WIDTH3 DST3 NXP3 R4 PHS4 "
-    "PHI4 PLO4 GENB4 SP4 RA4 RB4 REG4 STEPS4 FILL4 CNT4 ACC04 ACC4 PROB4 RV4 ACT4 WAVE4 WIDTH4 DST4 NXP4").split()
+    "PRST JP T TEFF RUN PRUN GEN LOOP CLCG OUT1 OUT2 OUT3 OUT4 NWORDS R1 PHS1 PHI1 PLO1 GENB1 SP1 RA1 RB1 "
+    "REG1 STEPS1 FILL1 CNT1 ACC01 ACC1 SEEDK1 NSC1 PROB1 RV1 ACT1 WAVE1 WIDTH1 DST1 NXP1 R2 PHS2 PHI2 "
+    "PLO2 GENB2 SP2 RA2 RB2 REG2 STEPS2 FILL2 CNT2 ACC02 ACC2 SEEDK2 NSC2 PROB2 RV2 ACT2 WAVE2 WIDTH2 "
+    "DST2 NXP2 R3 PHS3 PHI3 PLO3 GENB3 SP3 RA3 RB3 REG3 STEPS3 FILL3 CNT3 ACC03 ACC3 SEEDK3 NSC3 PROB3 "
+    "RV3 ACT3 WAVE3 WIDTH3 DST3 NXP3 R4 PHS4 PHI4 PLO4 GENB4 SP4 RA4 RB4 REG4 STEPS4 FILL4 CNT4 ACC04 "
+    "ACC4 SEEDK4 NSC4 PROB4 RV4 ACT4 WAVE4 WIDTH4 DST4 NXP4").split()
 
 
 def words(*pairs):
@@ -46,7 +48,7 @@ def words(*pairs):
 
 
 def build(b, new_type):
-    """Lucy: four channels off one tempo. Rst in, four outputs; nine knobs a channel, Tempo, Run. The knobs'
+    """Lucy: four channels off one tempo. Rst in, four outputs; nine knobs a channel, Tempo, Run, Loop. The knobs'
     laws are worked out here; the three of a pattern (Steps, Fill, Rot) each write what the three make
     together (pattern, below)."""
     table = lambda values: b.put_once(b"".join(v.to_bytes(4, "big") for v in values))
@@ -87,7 +89,7 @@ def build(b, new_type):
             "4e75"))
 
     x_init = [0] * len(NAMES)
-    values = dict(JP=at["R1"], T=(40 + TEMPO_KNOB) * TEMPO, RUN=RUN << 16, PRUN=RUN << 16, GEN=1, NS=1,
+    values = dict(JP=at["R1"], T=(40 + TEMPO_KNOB) * TEMPO, RUN=RUN << 16, PRUN=RUN << 16, GEN=1, LOOP=LOOP << 16,
                   CLCG=0x0343FD, NWORDS=len(NAMES))
     for k in CH:
         r, wave, width, phase, swing, steps, fill, rot, prob = DEFAULTS[k]
@@ -97,7 +99,7 @@ def build(b, new_type):
                        f"FILL{k}": min(fill, steps + 1) << 16, f"CNT{k}": 0x7E0000,
                        f"ACC0{k}": ((rot * min(fill, steps + 1)) % (steps + 1)) << 16,
                        f"PROB{k}": prob << 16, f"WAVE{k}": wave << 16, f"WIDTH{k}": width << 16,
-                       f"DST{k}": at[f"OUT{k}"]})
+                       f"DST{k}": at[f"OUT{k}"], f"SEEDK{k}": SEED(k), f"NSC{k}": SEED(k)})
     values.update(NXP2=at["R3"], NXP4=at["R1"])
     for n, v in values.items():
         x_init[at[n]] = v
@@ -112,5 +114,6 @@ def build(b, new_type):
                    Param(f"{k} Fill", 32, at[f"FILL{k}"], routine=pattern(k, "fill")),
                    Param(f"{k} Rot", 31, at[f"ACC0{k}"], routine=pattern(k, "rot")),
                    Param(f"{k} Prob", 127, at[f"PROB{k}"], frac)]
-    params += [Param("Tempo", 127, at["T"], tempo), Param("Run", 1, at["RUN"], frac)]
+    params += [Param("Tempo", 127, at["T"], tempo), Param("Run", 1, at["RUN"], frac),
+               Param("Loop", 127, at["LOOP"], frac)]
     control_type(b, new_type, ASM, x_init, params)

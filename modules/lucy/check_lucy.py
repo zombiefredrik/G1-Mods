@@ -11,8 +11,10 @@ The four outputs on the synth's four, read as edges and levels.
 - The pattern: Steps and Fill (3, 5 and 7 in 8, 5 in 16, 2 in 5, none, all) and Rot, each against a
   channel that marks the pattern's first step; and Fill and Rot turned while it runs.
 - Prob 64: about half of the steps; 0: none.
-- Wave: Down, Up, Tri and Hump at three places of a step, Rnd held through a step and new at the
+- Wave: Down, Up, Tri and Sine at three places of a step, Rnd held through a step and new at the
   next; Width 32; Phase 64.
+- Loop: with it on, every round of a pattern has the same random values and the same dice; another
+  number, another round; off, no two alike.
 - Run off: nothing; turned on: the four start together.
 Exit code 0 when all hold.
 """
@@ -37,8 +39,8 @@ def ch(rate="x1", wave=0, width=64, phase=0, swing=0, steps=16, fill=16, rot=0, 
     return (RATES[rate], wave, width, phase, swing, steps - 1, fill, rot, prob)
 
 
-def patch(chans, tempo=80, run=1):
-    line = "1 119 40 " + " ".join(str(v) for c in chans for v in c) + f" {tempo} {run} 0 0 "
+def patch(chans, tempo=80, run=1, loop=0):
+    line = "1 119 40 " + " ".join(str(v) for c in chans for v in c) + f" {tempo} {run} {loop} 0 "
     block = lambda tag, rows: f"[{tag}]\n1 \n" + "".join(r + "\n" for r in rows) + f"[/{tag}]\n[{tag}]\n0 \n[/{tag}]\n"
     return ("[Header]\nVersion=Nord Modular patch 3.0\n0 127 0 127 2 0 0 1 4000 2 1 1 0 0 0 0 1 1 1 1 1 1 1 \n[/Header]\n"
             + block("ModuleDump", ["1 119 0 0 ", "2 4 0 10 ", "3 4 0 13 "])
@@ -164,10 +166,12 @@ def main():
         beat = edges(x[1], TOP / 100)[0]             # Up starts each step from 0, and is a hundredth up 5 ms on
         t0 = beat[1] - 0.005
         at = lambda c, f: x[c][int((t0 + f * 0.5) * FS)] / TOP * (0x7F / 128)
-        want = {0: lambda f: 0x7F / 128 - f, 1: lambda f: f, 2: lambda f: 0x7F / 128 - abs(2 * f - 1),
-                3: lambda f: 4 * f * (0x7F / 128 - f)}
+        def sine(f):                                 # the parabola's half sine, a cycle a step: 0 at the step's ends
+            p = (2 * f - 0.5 + 1) % 2 - 1
+            return min(0.5 + 2 * p * (1 - abs(p)), 1.0)
+        want = {0: lambda f: 0x7F / 128 - f, 1: lambda f: f, 2: lambda f: 0x7F / 128 - abs(2 * f - 1), 3: sine}
         rows, good = [], True
-        for c, name in enumerate(("Down", "Up", "Tri", "Hump")):
+        for c, name in enumerate(("Down", "Up", "Tri", "Sine")):
             got = [at(c, f) for f in (0.25, 0.5, 0.75)]
             good &= all(abs(g - want[c](f)) < 0.01 for g, f in zip(got, (0.25, 0.5, 0.75)))
             rows.append(f"{name}: {' '.join(f'{g:.3f}' for g in got)}")
@@ -182,6 +186,22 @@ def main():
         good &= near(high, 0.0625) and near(late, 0.125)
         rows.append(f"Width 32: high for {high:.4f} s of 0.25; Phase 64: {late:.4f} s after the others")
         report("Wave, Width, Phase", good, "; ".join(rows))
+
+        # Loop: a round of the pattern throws the same dice every time
+        def rounds(loop):
+            x = play([ch("x16", wave=5, steps=8), ch("x16", prob=64, steps=8), ch("x16", steps=8, fill=1), ch("x16")],
+                     1.6, loop=loop)
+            starts = edges(x[2])[0][1:4]             # three whole rounds of eight sixteenths
+            values = [[round(x[0][int((t + i * 0.03125 + 0.012) * FS)], 5) for i in range(8)] for t in starts]
+            hits = [[x[1][int((t + i * 0.03125 + 0.004) * FS)] > TOP / 2 for i in range(8)] for t in starts]
+            return values, hits
+        free, five, six = rounds(0), rounds(5), rounds(6)
+        same = lambda r: r[0][0] == r[0][1] == r[0][2] and r[1][0] == r[1][1] == r[1][2]
+        report("Loop", same(five) and same(six) and not same(free) and five[0][0] != six[0][0]
+               and len(set(five[0][0])) > 5 and 1 <= sum(five[1][0]) <= 7,
+               f"Loop 5: three rounds of eight the same, Rnd's values and Prob's dice ({sum(five[1][0])} of 8 sound): "
+               f"{same(five)}; Loop 6: the same again, and other values than 5's: {same(six) and five[0][0] != six[0][0]}; "
+               f"Loop 0: no two rounds alike: {not same(free)}")
 
         # Run
         x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 1.0, run=0)
