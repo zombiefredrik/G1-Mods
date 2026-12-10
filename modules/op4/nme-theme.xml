@@ -1,0 +1,176 @@
+	<module component-id="m119" width="255" height="150">
+		<name>Op4</name>
+		<label x="44" y="14">Ratio</label>
+		<label x="69" y="14">Fine</label>
+		<label x="95" y="14">Det</label>
+		<label x="118" y="14">Lvl</label>
+		<label x="141" y="14">Att</label>
+		<label x="164" y="14">Dec</label>
+		<label x="187" y="14">Sus</label>
+		<label x="210" y="14">Rel</label>
+		<label x="233" y="14">Vel</label>
+		<connector x="4" y="30" size="13" class="cAUDIO">
+			<connector component-id="c5" alt="in 1" />
+		</connector>
+		<label x="26" y="31">1</label>
+		<knob x="46" y="26" size="21">
+			<parameter component-id="p1" alt="ratio 1" />
+		</knob>
+		<knob x="69" y="26" size="21">
+			<parameter component-id="p2" alt="fine 1" />
+		</knob>
+		<knob x="92" y="26" size="21">
+			<parameter component-id="p3" alt="detune 1" />
+		</knob>
+		<knob x="115" y="26" size="21">
+			<parameter component-id="p4" alt="level 1" />
+		</knob>
+		<knob x="138" y="26" size="21">
+			<parameter component-id="p5" alt="attack 1" />
+		</knob>
+		<knob x="161" y="26" size="21">
+			<parameter component-id="p6" alt="decay 1" />
+		</knob>
+		<knob x="184" y="26" size="21">
+			<parameter component-id="p7" alt="sustain 1" />
+		</knob>
+		<knob x="207" y="26" size="21">
+			<parameter component-id="p8" alt="release 1" />
+		</knob>
+		<knob x="230" y="26" size="21">
+			<parameter component-id="p9" alt="velocity 1" />
+		</knob>
+		<connector x="4" y="53" size="13" class="cAUDIO">
+			<connector component-id="c6" alt="in 2" />
+		</connector>
+		<label x="26" y="54">2</label>
+		<knob x="46" y="49" size="21">
+			<parameter component-id="p10" alt="ratio 2" />
+		</knob>
+		<knob x="69" y="49" size="21">
+			<parameter component-id="p11" alt="fine 2" />
+		</knob>
+		<knob x="92" y="49" size="21">
+			<parameter component-id="p12" alt="detune 2" />
+		</knob>
+		<knob x="115" y="49" size="21">
+			<parameter component-id="p13" alt="level 2" />
+		</knob>
+		<knob x="138" y="49" size="21">
+			<parameter component-id="p14" alt="attack 2" />
+		</knob>
+		<knob x="161" y="49" size="21">
+			<parameter component-id="p15" alt="decay 2" />
+		</knob>
+		<knob x="184" y="49" size="21">
+			<parameter component-id="p16" alt="sustain 2" />
+		</knob>
+		<knob x="207" y="49" size="21">
+			<parameter component-id="p17" alt="release 2" />
+		</knob>
+		<knob x="230" y="49" size="21">
+			<parameter component-id="p18" alt="velocity 2" />
+		</knob>
+		<connector x="4" y="76" size="13" class="cAUDIO">
+			<connector component-id="c7" alt="in 3" />
+		</connector>
+		<label x="26" y="77">3</label>
+		<knob x="46" y="72" size="21">
+			<parameter component-id="p19" alt="ratio 3" />
+		</knob>
+		<knob x="69" y="72" size="21">
+			<parameter component-id="p20" alt="fine 3" />
+		</knob>
+		<knob x="92" y="72" size="21">
+			<parameter component-id="p21" alt="detune 3" />
+		</knob>
+		<knob x="115" y="72" size="21">
+			<parameter component-id="p22" alt="level 3" />
+		</knob>
+		<knob x="138" y="72" size="21">
+			<parameter component-id="p23" alt="attack 3" />
+		</knob>
+		<knob x="161" y="72" size="21">
+			<parameter component-id="p24" alt="decay 3" />
+		</knob>
+		<knob x="184" y="72" size="21">
+			<parameter component-id="p25" alt="sustain 3" />
+		</knob>
+		<knob x="207" y="72" size="21">
+			<parameter component-id="p26" alt="release 3" />
+		</knob>
+		<knob x="230" y="72" size="21">
+			<parameter component-id="p27" alt="velocity 3" />
+		</knob>
+		<connector x="4" y="99" size="13" class="cAUDIO">
+			<connector component-id="c8" alt="in 4" />
+		</connector>
+		<label x="26" y="100">4</label>
+		<knob x="46" y="95" size="21">
+			<parameter component-id="p28" alt="ratio 4" />
+		</knob>
+		<knob x="69" y="95" size="21">
+			<parameter component-id="p29" alt="fine 4" />
+		</knob>
+		<knob x="92" y="95" size="21">
+			<parameter component-id="p30" alt="detune 4" />
+		</knob>
+		<knob x="115" y="95" size="21">
+			<parameter component-id="p31" alt="level 4" />
+		</knob>
+		<knob x="138" y="95" size="21">
+			<parameter component-id="p32" alt="attack 4" />
+		</knob>
+		<knob x="161" y="95" size="21">
+			<parameter component-id="p33" alt="decay 4" />
+		</knob>
+		<knob x="184" y="95" size="21">
+			<parameter component-id="p34" alt="sustain 4" />
+		</knob>
+		<knob x="207" y="95" size="21">
+			<parameter component-id="p35" alt="release 4" />
+		</knob>
+		<knob x="230" y="95" size="21">
+			<parameter component-id="p36" alt="velocity 4" />
+		</knob>
+		<label x="3" y="121">Mst</label>
+		<connector x="4" y="134" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<label x="22" y="121">Gate</label>
+		<connector x="26" y="134" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="gate" />
+		</connector>
+		<label x="47" y="121">Vel</label>
+		<connector x="48" y="134" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="vel" />
+		</connector>
+		<label x="69" y="121">Brt</label>
+		<connector x="70" y="134" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="bright" />
+		</connector>
+		<label x="100" y="121">Algo</label>
+		<knob x="100" y="131" size="21">
+			<parameter component-id="p37" alt="algorithm" />
+		</knob>
+		<label x="132" y="121">Fbk</label>
+		<knob x="129" y="131" size="21">
+			<parameter component-id="p38" alt="feedback" />
+		</knob>
+		<label x="153" y="121">Bright</label>
+		<knob x="158" y="131" size="21">
+			<parameter component-id="p39" alt="bright" />
+		</knob>
+		<label x="185" y="121">Level</label>
+		<knob x="187" y="131" size="21">
+			<parameter component-id="p40" alt="level" />
+		</knob>
+		<label x="222" y="121">3</label>
+		<connector x="218" y="134" size="13" class="cAUDIO">
+			<connector component-id="c10" alt="out 3" />
+		</connector>
+		<label x="235" y="121">Out</label>
+		<connector x="238" y="134" size="13" class="cAUDIO">
+			<connector component-id="c9" alt="out" />
+		</connector>
+	</module>

@@ -63,7 +63,8 @@
     "organ",
     "trio",
     "rotary",
-    "monk"
+    "monk",
+    "op4"
   ],
   "nme": [
     "flipflop",
@@ -110,7 +111,8 @@
     "divider",
     "reverb",
     "wave",
-    "speak"
+    "speak",
+    "op4"
   ],
   "_frames": "Escape frames: a frame is a type number that holds many modules (tools/g1rom.py, 'Escape frames'). 'frames' gives each frame its type; 'variants' gives each of a frame's modules its subtype. Both for ever, as a type is: a patch keeps the frame's type and the subtype.",
   "frames": {
@@ -151,7 +153,8 @@
       "2": "organ"
     },
     "frame40": {
-      "1": "divider"
+      "1": "divider",
+      "2": "op4"
     }
   },
   "_wide": "A frame with more than one block of 32 subtypes (tools/g1rom.py, 'Escape frames'): how many it has. The OS has four blocks for all the frames together, so with frame8's two none is left for a fourth frame.",

@@ -5,6 +5,29 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [Op4] zombieFredrik, Claude: **a new module: a voice of four operators** (frame40's variant 2, the first
+  audio module in that frame, and the first with forty parameters). Four sines that move each other's
+  phase, wired by one of eight algorithms; each has Ratio, Fine, Detune, Level, an envelope (Attack, Decay,
+  Sustain, Release) and Velocity; Feedback on operator 4, Bright on all the modulation inside, with an
+  input. An input into each operator's phase, as strong as an operator: another Op4 there makes eight
+  operators, anything else modulation no algorithm has. A second output with operator 3 alone. A new key
+  starts the four phases from 0.
+  How it is made: the operators are worked out 48,000 times a second, two a sample (4 and 3, then 2 and 1),
+  the output held for two samples; one operator's envelope each turn A (12,000 times a second each), one
+  of twelve other jobs each turn B (the gate, the steps, the velocity, Bright, the levels: 4,000 times a
+  second each). The four envelopes are one piece of code on four blocks of words; a block says where its
+  operator's two levels are and where the next block is. An envelope that rises is kept below 0, as its
+  level less 1, so its sign is its state. 329 words of code, 105 of X, 133 cycles on its dearest sample,
+  153 as the OS is told: four voices a DSP beside a MasterOsc and an output (G1-Emu counts 128.5 a sample
+  on average, and 215 of 864 left on a DSP with four). It takes 5,496 bytes of the package, the most of
+  any module: forty parameters, three tables of 128.
+  `modules/op4/check_op4.py`, 27 cases against the module worked out in floats: each operator alone (level
+  within 0.01 %, pitch within 0.03 cents, harmonics 63 dB under), Ratio, Fine and Detune, Level's half a
+  decibel a step, every line of the eight algorithms, of Feedback at 40, 80 and 127, of Bright and its
+  input, of a second Op4 into In 1 and of Out 3 within 0.01 dB of the model's; Attack's, Decay's and
+  Release's times, Sustain's level, Velocity's rule; nothing without a note. Written by
+  `tools/g1mods_port/op4/gen_op4.py` and `gen_nme.py` in zombieFredrik's work repository.
+
 - [Tests] zombieFredrik, Claude: **the whole suite with the margin and the changed Reverb: ALL OK**, 51
   tests (`G1_BOOTMS=4000 tests/run_all.py`). `all` and `all+panel` built with them and local banks are
   363,848 bytes each, 29,336 under an update's limit, and went through the Key's boot ROM's update utility
