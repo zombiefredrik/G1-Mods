@@ -18,7 +18,7 @@ JOBS = 4                                # the network's jobs a round; Size adds 
 NAMES = ("JN CL KXL CNT W MODD DECAY BRIGHT DIFF MIX LP1 LP2 APOUT TACC KS1 KS2 KD2 AP1END AP1L DEL2END DEL2L "
          "NWORDS NY STEP1 PH1 TRI1 STEP2 PH2 TRI2 AP1BOT AP1TOP AP1P AP2BOT AP2TOP AP2P AP3BOT AP3TOP AP3P "
          "AP4BOT AP4TOP AP4P DAP1ABOT DAP1ATOP DAP1AP DAP1BBOT DAP1BTOP DAP1BP DEL1BOT DEL1TOP DEL1P "
-         "DAP2ABOT DAP2ATOP DAP2AP DAP2BBOT DAP2BTOP DAP2BP DEL2BOT DEL2TOP DEL2P WETL SML WETR SMR").split()
+         "DAP2ABOT DAP2ATOP DAP2AP DAP2BBOT DAP2BTOP DAP2BP DEL2BOT DEL2TOP DEL2P WETL SML WETR SMR RN ACC").split()
 
 
 def words(*pairs):
@@ -47,7 +47,7 @@ def layout():
             first += length
     v.update(AP1END=v["AP1TOP"] + 1, AP1L=dict(XLINES)["ap1"], DEL2END=v["DEL2TOP"] + 1, DEL2L=dict(YLINES)["del2"])
     size, decay, bright, diff, mix, mod = DEFAULTS
-    v.update(W=size >> 3, STEP1=(JOBS + (size >> 3)) * STEPS[0], STEP2=(JOBS + (size >> 3)) * STEPS[1],
+    v.update(RN=(0xFFFF // (JOBS + (size >> 3))) << 7, W=size >> 3, STEP1=(JOBS + (size >> 3)) * STEPS[0], STEP2=(JOBS + (size >> 3)) * STEPS[1],
              DECAY=decay << 16, BRIGHT=bright << 16, DIFF=diff << 16, MIX=mix << 16, MODD=mod << 16)
     return at, v, len(NAMES) + x_lines, y_lines
 
@@ -70,9 +70,12 @@ def build(b, new_type):
     frac = "2002 7210 e3a0"                             # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
     wait = "2003 e688"                                  # move.l d3,d0 / lsr.l #3,d0: value / 8
     step = lambda k: f"2003 e688 5880 c0fc {k:04x}"     # ... / addq.l #4,d0 / mulu.w #k,d0: (4 + value / 8) * k
+    # one by a round's samples, as a fraction: move.l d3,d1 / lsr.l #3,d1 / addq.l #4,d1 / move.l #$ffff,d0 /
+    # divu.w d1,d0 / andi.l #$ffff,d0 / lsl.l #7,d0
+    one_by = "2203 e689 5881 203c 0000 ffff 80c1 0280 0000 ffff ef88"
     audio_type(b, new_type, ASM, x_init,
                [Param("Size", 127, at["W"], routine=lambda bd: bd.put(words(
-                   (at["W"], wait), (at["STEP1"], step(STEPS[0])), (at["STEP2"], step(STEPS[1]))))),
+                   (at["W"], wait), (at["STEP1"], step(STEPS[0])), (at["STEP2"], step(STEPS[1])), (at["RN"], one_by)))),
                 Param("Decay", 127, at["DECAY"], frac), Param("Bright", 127, at["BRIGHT"], frac),
                 Param("Diff", 127, at["DIFF"], frac), Param("Mix", 127, at["MIX"], frac),
                 Param("Mod", 127, at["MODD"], frac)],

@@ -6,16 +6,19 @@
 ; it, the lines 0.13 of Clouds' in length.
 ;   inputs 0 In L, 1 In R, 2 Mod 1, 3 Mod 2        outputs 0 Left, 1 Right
 ;   parameters 0 Size, 1 Decay, 2 Bright, 3 Diff, 4 Mix, 5 Mod
-; Every sample: the wet sound of the last round, smoothed, mixed with In (Mix), left and right.
-; One slow job a sample: lfo (the two waves, and the first diffuser's smear), diffuse (In L
-; and In R, halved, through the four diffusers), tank1, tank2, and then wait, 0 to 15 samples
+; Every sample: the wet sound, a step nearer the last round's (a line from round to round, not a
+; held value: a hold's mirrors of the sound round the lines' rate are a hiss at a large Size), mixed
+; with In (Mix), left and right; and In L and In R added to their sum since the last round.
+; One slow job a sample: lfo (the two waves, and the first diffuser's smear), diffuse (the mean of
+; In L and In R over the round, halved, through the four diffusers: what a round cannot carry
+; is averaged away, not folded), tank1, tank2, and then wait, 0 to 15 samples
 ; (Size): a round is 4 to 19 samples, the lines run at 24 kHz down to 5 kHz, so a higher Size
 ; is a longer and darker room, as a slower tape is. A job leaves the next one's distance from
 ; the branch, halved, in JN. At the start the job is clear: one word of the X lines and one
 ; of the Y lines a sample (the loader fills neither), 13 ms, and then the rounds begin.
 ; A line is read and written at one place that moves down a word a round and from the line's
 ; first word to its last: what is read there is what was written a line's length ago.
-; X data (63 words, then the X lines; the Y data is the Y lines alone):
+; X data (65 words, then the X lines; the Y data is the Y lines alone):
 ;   X lines: ap1 16, ap2 23, ap3 34, ap4 55, dap1a 218, dap1b 265, dap2b 219
 ;   Y lines: del1 452, dap2a 250, del2 593
 ; [0] the next slow job, as half its distance, [1] the line word to clear next (at the start),
@@ -37,8 +40,10 @@
 ; [50] dap2a: its first word (from r4), [51] its last, [52] where it is now,
 ; [53] dap2b: its first word (from r3), [54] its last, [55] where it is now,
 ; [56] del2: its first word (from r4), [57] its last, [58] where it is now,
-; [59] the wet sound, left, as the last round left it, [60] the same, smoothed, [61] and,
-; [62] right.
+; [59] the left side's step a sample, [60] the left side as it sounds,
+; [61] the right side's step, [62] the right side as it sounds,
+; [63] one by the round's samples (Size),
+; [64] In L and In R since the last round, a 32nd of each.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
@@ -60,6 +65,7 @@ clear:
     move r3,x1
     add x1,a
     add #<$3f,a
+    add #<$2,a              ;       past the words by name
     move a1,r1
     move r4,a
     add y0,a
@@ -71,11 +77,12 @@ clear:
     sub #<$1,a
     move a1,x:(r3+$1)
     move #$1,x1
-    move #$d,y1
+    move #$e,y1
     tfr x1,b
     tmi y1,b                ;       all of them done: the rounds begin
     move b1,x:(r3)
     bra relay
+    nop                     ;       (a job lies an even number of words from the branch)
 ; --- the two slow waves, and the smear: the first diffuser read 2 to 10 words on, between two
 ;     samples, and that written 13 words on
 lfo:
@@ -152,16 +159,19 @@ lfo:
     add x1,a
     move a1,r1
     move y1,x:(r1)
-    move #$33,x1
+    move #$34,x1
     move x1,x:(r3)
     bra relay
-; --- In L and In R, halved, through the four diffusers
+; --- the mean of In L and In R over the round, halved, through the four diffusers
 diffuse:
+    lua (r3+$3f),r2
+    move x:(r2)+,y1         ;       one by the round's samples
+    move x:(r2),x1          ;       In L and In R of every sample since the last round, a 32nd of each
+    mpy y1,x1,b
+    asl #$4,b,b             ;       their mean, halved
+    clr a
+    move a,x:(r2)
     lua (r3+$1d),r2
-    move x:$0,b             ; @in0  In L
-    move x:$0,y0            ; @in1  In R
-    add y0,b
-    asr b
     move x:(r3+$8),x0
     move r3,x1
     move x:(r2)+,y0
@@ -229,11 +239,12 @@ diffuse:
     tfr y0,b
     mac -x0,y1,b
     move b,x:(r3+$c)
-    move #$59,x1
+    move #$5c,x1
     move x1,x:(r3)
     bra audio
 relay:
     bra audio               ;       (the first jobs are too far from the end for a branch of one word)
+    nop                     ;       (a job lies an even number of words from the branch)
 ; --- tank 1: the diffused input and Decay of tank 2's delay, read 580 to 592 words on between
 ;     two samples; the low-pass, two allpasses; its sum is kept for del1 and is the left wet sound
 tank1:
@@ -315,17 +326,23 @@ tank1:
     mac -x0,y1,b
     move b,x:(r3+$d)
     asl b
-    move b,x:(r3+$3b)
-    move #$87,x1
+    move x:(r3+$3c),x0      ;       the left side as it sounds now
+    sub x0,b
+    move b,x1
+    move x:(r3+$3f),y1      ;       one by the round's samples
+    mpy y1,x1,b
+    move b,x:(r3+$3b)       ;       its step a sample: at this round's sound when the next one comes
+    move #$8d,x1
     move x1,x:(r3)
     bra audio
+    nop                     ;       (a job lies an even number of words from the branch)
 ; --- how many samples to wait
 wait:
     move x:(r3+$3),a
     sub #<$1,a
     move a1,x:(r3+$3)
-    move #$82,x1
-    move #$d,y1
+    move #$88,x1
+    move #$e,y1
     tfr x1,b
     tle y1,b
     move b1,x:(r3)
@@ -408,11 +425,16 @@ tank2:
     move b,y1
     move y1,y:(r1)
     asl b
-    move b,x:(r3+$3d)
+    move x:(r3+$3e),x0      ;       the right side as it sounds now
+    sub x0,b
+    move b,x1
+    move x:(r3+$3f),y1
+    mpy y1,x1,b
+    move b,x:(r3+$3d)       ;       its step a sample
     move x:(r3+$4),a
     move a1,x:(r3+$3)
-    move #$82,x1
-    move #$d,y1
+    move #$88,x1
+    move #$e,y1
     tfr x1,b
     tst a
     teq y1,b                ;       no wait: the next round at once
@@ -423,27 +445,31 @@ audio:
     move x:(r3+$9),y0
     move x:(r2)+,a
     move x:(r2),x0
-    sub x0,a
-    asr #$2,a,a
-    add x0,a                ;       the wet sound comes a quarter of the way a sample
+    add x0,a                ;       the wet sound, a step nearer this round's
     move a,x:(r2)+
     move x:$0,x0            ; @in0  In L
     sub x0,a
     move a,x1
     mpy x1,y0,a
     add x0,a                ;       In, and Mix of the way to the wet
+    move x0,y1              ;       In L, for the mean
     move a,x:$0             ; @out0 Left
     move x:(r2)+,b
     move x:(r2),x0
-    sub x0,b
-    asr #$2,b,b
-    add x0,b                ;       the wet sound comes a quarter of the way a sample
+    add x0,b                ;       the wet sound, a step nearer this round's
     move b,x:(r2)+
     move x:$0,x0            ; @in1  In R
     sub x0,b
     move b,x1
     mpy x1,y0,b
     add x0,b                ;       In, and Mix of the way to the wet
+    move x0,a
+    add y1,a
+    asr #$5,a,a             ;       a 32nd of In L and In R
+    move x:(r2)+,x1         ;       (past one by the round's samples)
+    move x:(r2),x1
+    add x1,a
+    move a,x:(r2)           ;       with those since the last round
     move r4,a
     move x:(r3+$16),x0
     add x0,a

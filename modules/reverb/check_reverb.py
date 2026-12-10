@@ -44,13 +44,15 @@ full = lambda v: max(-1.0, min(v, 1.0 - 2 ** -23))
 
 def model(in_l, in_r, size, decay, bright, diff, mix, mod=0, at=0, cv=(0.0, 0.0), place=(0.0, 0.0), stop=None):
     """What the module makes of these inputs, left and right. A round is 4 + Size / 8 samples and begins `at`
-    samples in: the two waves and the smear, the diffusers, tank 1, tank 2, then the wait. cv: the levels at
+    samples in: the two waves and the smear, the diffusers (fed the mean of the inputs since the last round),
+    tank 1, tank 2, then the wait; every sample the wet sound goes a step along a line to the round's. cv: the levels at
     Mod 1 and Mod 2; place: where the two waves are as it starts (0 to 1)."""
     n_round = 4 + (size >> 3)
     k, krt, klp, kmix, kmod = diff / 128, decay / 128, bright / 128, mix / 128, mod / 128
     buf = {n: [0.0] * length for n, length in LINES.items()}
     p = dict.fromkeys(LINES, 0)
-    lp1 = lp2 = apout = kept = wet_l = wet_r = sm_l = sm_r = 0.0
+    lp1 = lp2 = apout = kept = step_l = step_r = sm_l = sm_r = since = 0.0
+    one_by = ((0xFFFF // n_round) << 7) / 2 ** 23      # one by a round's samples, as Size's routine writes it
     tri, place = [0.0, 0.0], list(place)
     out_l, out_r = [], []
 
@@ -77,7 +79,7 @@ def model(in_l, in_r, size, decay, bright, diff, mix, mod=0, at=0, cv=(0.0, 0.0)
                 tri[w] = min(max(abs(x) * kmod + 2 * cv[w], 0.0), 1.0 - 2 ** -23)
             buf["ap1"][(p["ap1"] + SMEAR[2]) % LINES["ap1"]] = full(between("ap1", SMEAR[0] + SMEAR[1] * tri[0]))
         elif job == 1:
-            acc = (in_l[s] + in_r[s]) / 2
+            acc, since = since * one_by * 16, 0.0       # the mean of In L and In R over the round, halved
             for n in ("ap1", "ap2", "ap3", "ap4"):
                 acc = allpass(n, acc, k)
             apout = full(acc)
@@ -85,7 +87,7 @@ def model(in_l, in_r, size, decay, bright, diff, mix, mod=0, at=0, cv=(0.0, 0.0)
             acc = full(between("del2", TAP2[0] + TAP2[1] * tri[1])) * krt + apout
             lp1 = full(lp1 + full(acc - lp1) * klp)
             acc = allpass("dap1b", allpass("dap1a", lp1, -k), k)
-            kept, wet_l = full(acc), full(2 * acc)
+            kept, step_l = full(acc), full(full(2 * acc) - sm_l) * one_by   # a line to this round's sound
         elif job == 3:
             b, i = buf["del1"], p["del1"]
             tail, b[i] = b[i], kept
@@ -96,11 +98,12 @@ def model(in_l, in_r, size, decay, bright, diff, mix, mod=0, at=0, cv=(0.0, 0.0)
             b, i = buf["del2"], p["del2"]
             b[i] = full(acc)
             p["del2"] = i - 1 if i else len(b) - 1
-            wet_r = full(2 * acc)
-        sm_l += (wet_l - sm_l) / 4
-        sm_r += (wet_r - sm_r) / 4
+            step_r = full(full(2 * acc) - sm_r) * one_by
+        sm_l += step_l
+        sm_r += step_r
         out_l.append(in_l[s] + full(sm_l - in_l[s]) * kmix)
         out_r.append(in_r[s] + full(sm_r - in_r[s]) * kmix)
+        since += (in_l[s] + in_r[s]) / 32
     return out_l, out_r
 
 

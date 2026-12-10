@@ -5,6 +5,17 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [Reverb] zombieFredrik, Claude: **a large Size no longer sounds metallic.** On a real G1 the Reverb at
+  full Size was "a little distorted, metallic". The network runs once every 4 to 19 samples and its output
+  was held in between, a quarter of the way a sample: at Size 127 a 262 Hz sine came back with mirrors at
+  4,791 and 5,314 Hz only 29 dB under it. Now the wet sound goes along a line from one round's to the
+  next's (a step a sample, worked out when a tank is done), and the diffusers get the mean of In L and In R
+  over the round, not one sample of them. The same sine, fully wet, everything but the tone: -72.3 dB at
+  Size 0 (was -48.7), -58.2 at 48 (-35.0), -47.7 at 127 (-25.6); the mirrors at Size 127 at -51; the levels
+  the same. Size's routine writes one more word (one by a round's samples); 161 cycles (was 150), 414
+  words of code, two more X words. Checked: `check_reverb.py` with its model changed the same way, 17
+  cases; the suite below.
+
 - [Builder] zombieFredrik, Claude: **the cycles the OS is told have a margin of 15 %** (`declared()` in
   `g1rom.py`, `G1MODS_CYCLE_MARGIN`; 0 is the count as before and gives the same image byte for byte). On a
   real G1 (a Key) six Organ voices and a Rotary on one DSP ran out of time where five were clean, and the
