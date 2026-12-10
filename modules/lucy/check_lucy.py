@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Checks Lucy (frame40's variant 3) in G1-Emu with the G1-Mods ROM.
+
+    modules/lucy/check_lucy.py
+
+The four outputs on the synth's four, read as edges and levels.
+- The patch as it is, 120 beats a minute: a beat, eighths, sixteenths with triplet swing, and 3 in
+  8; the four on one grid.
+- Tempo at 20 and 127 (60 and 167 beats a minute); Rate from /2 to x48.
+- Swing 0, 28 and 63: where the pair's second step starts.
+- The pattern: Steps and Fill (3, 5 and 7 in 8, 5 in 16, 2 in 5, none, all) and Rot, each against a
+  channel that marks the pattern's first step; and Fill and Rot turned while it runs.
+- Prob 64: about half of the steps; 0: none.
+- Wave: Down, Up, Tri and Hump at three places of a step, Rnd held through a step and new at the
+  next; Width 32; Phase 64.
+- Run off: nothing; turned on: the four start together.
+Exit code 0 when all hold.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import wave
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (patch_rom.py)
+EMU = os.path.join(ROOT, "..", "G1-Emu")
+BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
+FS = 96000
+TOP = 0x7F / 128 * 0x7F / 128 * 0.25 * 0.4951   # a sounding step's top at the synth's output
+RATES = {"/2": 6, "x1": 8, "x2": 10, "x3": 11, "x4": 12, "x8": 14, "x16": 16, "x48": 19}
+PER_BEAT = {"/2": 0.5, "x1": 1, "x2": 2, "x3": 3, "x4": 4, "x8": 8, "x16": 16, "x48": 48}
+
+
+def ch(rate="x1", wave=0, width=64, phase=0, swing=0, steps=16, fill=16, rot=0, prob=127):
+    return (RATES[rate], wave, width, phase, swing, steps - 1, fill, rot, prob)
+
+
+def patch(chans, tempo=80, run=1):
+    line = "1 119 40 " + " ".join(str(v) for c in chans for v in c) + f" {tempo} {run} 0 0 "
+    block = lambda tag, rows: f"[{tag}]\n1 \n" + "".join(r + "\n" for r in rows) + f"[/{tag}]\n[{tag}]\n0 \n[/{tag}]\n"
+    return ("[Header]\nVersion=Nord Modular patch 3.0\n0 127 0 127 2 0 0 1 4000 2 1 1 0 0 0 0 1 1 1 1 1 1 1 \n[/Header]\n"
+            + block("ModuleDump", ["1 119 0 0 ", "2 4 0 10 ", "3 4 0 13 "])
+            + "[CurrentNoteDump]\n64 0 0 64 0 0 \n[/CurrentNoteDump]\n"
+            + block("CableDump", ["1 2 0 0 1 0 1 ", "1 2 1 0 1 1 1 ", "1 3 0 0 1 2 1 ", "1 3 1 0 1 3 1 "])
+            + block("ParameterDump", [line, "2 4 3 127 0 0 ", "3 4 3 127 1 0 "])
+            + "[MorphMapDump]\n0 0 0 0 \n[/MorphMapDump]\n[KeyboardAssignment]\n0 0 0 0 \n[/KeyboardAssignment]\n"
+            "[KnobMapDump]\n[/KnobMapDump]\n[CtrlMapDump]\n[/CtrlMapDump]\n"
+            + block("CustomDump", ["1 1 3 "]) + block("NameDump", ["1 Lucy", "2 Out 1 2", "3 Out 3 4"]))
+
+
+def record(rom, xml, text, tmp, seconds, *extra):
+    pch, wav = (os.path.join(tmp, "o." + e) for e in ("pch", "wav"))
+    open(pch, "w").write(text)
+    if os.path.exists(wav):
+        os.remove(wav)
+    subprocess.run([BIN, rom, pch, "--wav", wav, "--note", "-1", "--seconds", str(seconds), *extra], check=True,
+                   capture_output=True, env=dict(os.environ, G1_MODULES_XML=xml, G1_BOOTMS=os.environ.get("G1_BOOTMS", "4000")))
+    w = wave.open(wav)
+    n, c = w.getnframes(), w.getnchannels()
+    raw = w.readframes(n)
+    return [[int.from_bytes(raw[i + 3 * k:i + 3 * k + 3], "little", signed=True) / 2 ** 23
+             for i in range(0, len(raw), 3 * c)] for k in range(4)]
+
+
+def edges(x, level=TOP / 2):
+    """The times (s) at which x goes above the level, and below it."""
+    up = [i / FS for i in range(1, len(x)) if x[i] > level >= x[i - 1]]
+    down = [i / FS for i in range(1, len(x)) if x[i] <= level < x[i - 1]]
+    return up, down
+
+
+def main():
+    rom = os.path.join(ROOT, "out", f"rom-{BUILD}.bin")
+    xml = os.path.join(ROOT, "out", "nme-data", "modules.xml")
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "patch_rom.py"), BUILD,
+                    os.path.join(EMU, "Roms", "NORD-MODULAR-RACK-VER-3.03.BIN"), rom], check=True)
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "make_nme_data.py"),
+                    os.path.join(ROOT, "..", "Nomad2026", "data"), os.path.dirname(xml)], check=True)
+    ok = True
+
+    def report(what, good, detail):
+        nonlocal ok
+        print(f"{what}: {detail} -> {'ok' if good else 'WRONG'}")
+        ok &= bool(good)
+
+    near = lambda a, b, tol=0.0004: abs(a - b) < tol
+    with tempfile.TemporaryDirectory() as tmp:
+        play = lambda chans, seconds=2.6, *extra, **more: record(rom, xml, patch(chans, **more), tmp, seconds, *extra)
+        gaps = lambda t: [b - a for a, b in zip(t, t[1:])]
+
+        # the patch as it is
+        x = record(rom, xml, open(os.path.join(HERE, "lucy.pch")).read(), tmp, 4.2)
+        up = [edges(c)[0] for c in x]
+        down = [edges(c)[1] for c in x]
+        swung = gaps(up[2])
+        report("lucy.pch at 120 beats a minute",
+               all(near(g, 0.5) for g in gaps(up[0])) and all(near(g, 0.25) for g in gaps(up[1]))
+               and {round(g, 3) for g in swung} == {0.083, 0.167} and sorted(round(g, 3) for g in gaps(up[3])[:3]) == [0.25, 0.375, 0.375]
+               and near(next(d for d in down[0] if d > up[0][0]) - up[0][0], 0.25) and near(max(x[0]), TOP, 0.001),
+               f"Out 1 every {gaps(up[0])[0]:.4f} s, high for {next(d for d in down[0] if d > up[0][0]) - up[0][0]:.4f}, its top "
+               f"{max(x[0]):.4f} ({TOP:.4f}); Out 2 every {gaps(up[1])[0]:.4f}; Out 3 {swung[0]:.4f} and {swung[1]:.4f}; "
+               f"Out 4 {' '.join(f'{g:.3f}' for g in gaps(up[3])[:3])}")
+        grid = all(min(abs(t - u) for c in (1, 2, 3) for u in up[c]) < 0.0002 for t in up[0])
+        report("the four on one grid", grid, f"every beat of Out 1 has an edge of each of the others within 0.2 ms: {grid}")
+
+        # Tempo and Rate
+        rows, good = [], True
+        for tempo in (20, 127):
+            x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 4.2, tempo=tempo)
+            g = gaps(edges(x[0])[0])[0]
+            good &= near(g, 60 / (40 + tempo), 0.0005)
+            rows.append(f"Tempo {tempo}: a beat {g:.4f} s ({60 / (40 + tempo):.4f})")
+        x = play([ch("/2"), ch("x3"), ch("x16"), ch("x48")], 4.2)
+        for c, rate in enumerate(("/2", "x3", "x16", "x48")):
+            g = gaps(edges(x[c])[0])
+            good &= all(near(v, 0.5 / PER_BEAT[rate], 0.0002) for v in g) and len(g) > 1
+            rows.append(f"{rate}: {g[0]:.5f} s ({0.5 / PER_BEAT[rate]:.5f})")
+        report("Tempo and Rate", good, "; ".join(rows))
+
+        # Swing
+        rows, good = [], True
+        x = play([ch("x4", swing=0), ch("x4", swing=28), ch("x4", swing=63), ch("x2")])
+        pairs = edges(x[3])[0]                       # eighths: where each pair of sixteenths starts
+        for c, swing in enumerate((0, 28, 63)):
+            up = edges(x[c])[0]
+            second = [u - p for p in pairs[1:-1] for u in up if 0.01 < u - p < 0.24]
+            want = 0.25 * (1 + swing * 0.75 / 63) / 2
+            good &= len(second) > 3 and all(near(s, want, 0.0003) for s in second)
+            rows.append(f"Swing {swing}: the second step {second[0]:.4f} s into the pair ({want:.4f})")
+        report("Swing", good, "; ".join(rows))
+
+        # the pattern, against a channel that marks its first step
+        def pattern(steps, fill, rot, seconds=None, *extra):
+            mark = ch("x16", steps=steps, fill=1)
+            x = play([mark, ch("x16", steps=steps, fill=fill, rot=rot), mark, mark], seconds or 0.2 + steps * 0.07, *extra)
+            starts, hits = edges(x[0])[0], edges(x[1])[0]
+            a, b = starts[-2], starts[-1]            # the last whole round of the pattern
+            return sorted({round((h - a) / 0.03125) for h in hits if a - 0.001 < h < b - 0.001})
+        rule = lambda steps, fill, rot: [i for i in range(steps) if ((i + rot) * fill) % steps < fill]
+        rows, good = [], True
+        for steps, fill, rot in ((8, 3, 0), (8, 5, 0), (8, 7, 0), (16, 5, 0), (5, 2, 0), (8, 3, 1), (8, 3, 5), (16, 5, 7),
+                                 (12, 0, 0)):
+            got = pattern(steps, fill, rot)
+            good &= got == rule(steps, fill, rot)
+            rows.append(f"{fill} in {steps}" + (f", Rot {rot}" if rot else "") + f": {got}")
+        x = play([ch("x16", steps=8, fill=8), ch("x16", steps=8, fill=20), ch("x16"), ch("x16")], 1.0)
+        all_on = [len(edges(c)[0]) for c in x[:2]]
+        good &= all(30 <= n <= 33 for n in all_on)
+        rows.append(f"8 in 8 and 20 in 8: {all_on[0]} and {all_on[1]} steps in a second, of 32")
+        report("Steps, Fill and Rot", good, "; ".join(rows))
+        live = pattern(8, 3, 0, 2.0, "--param-at", "0.5:1:1:15:5", "--param-at", "0.5:1:1:16:2")
+        report("Fill turned to 5 and Rot to 2 while it runs", live == rule(8, 5, 2), f"{live} ({rule(8, 5, 2)})")
+
+        # Prob
+        x = play([ch("x16", prob=64), ch("x16", prob=0), ch("x16", prob=127), ch("x16", prob=20)], 4.2)
+        n = [len(edges(c)[0]) for c in x]
+        report("Prob", 0.3 * n[2] < n[0] < 0.7 * n[2] and n[1] == 0 and n[3] < n[0] and n[2] > 120,
+               f"of {n[2]} steps: {n[0]} at Prob 64, {n[1]} at 0, {n[3]} at 20")
+
+        # Wave
+        x = play([ch("x1", wave=1), ch("x1", wave=2), ch("x1", wave=3), ch("x1", wave=4)], 2.2)
+        beat = edges(x[1], TOP / 100)[0]             # Up starts each step from 0, and is a hundredth up 5 ms on
+        t0 = beat[1] - 0.005
+        at = lambda c, f: x[c][int((t0 + f * 0.5) * FS)] / TOP * (0x7F / 128)
+        want = {0: lambda f: 0x7F / 128 - f, 1: lambda f: f, 2: lambda f: 0x7F / 128 - abs(2 * f - 1),
+                3: lambda f: 4 * f * (0x7F / 128 - f)}
+        rows, good = [], True
+        for c, name in enumerate(("Down", "Up", "Tri", "Hump")):
+            got = [at(c, f) for f in (0.25, 0.5, 0.75)]
+            good &= all(abs(g - want[c](f)) < 0.01 for g, f in zip(got, (0.25, 0.5, 0.75)))
+            rows.append(f"{name}: {' '.join(f'{g:.3f}' for g in got)}")
+        x = play([ch("x2", wave=5), ch("x2"), ch("x2", width=32), ch("x2", phase=64)], 4.2)
+        steps = edges(x[1])[0]
+        held = [(x[0][int((s + 0.02) * FS)], x[0][int((s + 0.22) * FS)]) for s in steps[:-1]]
+        good &= all(abs(a - b) < 1e-6 for a, b in held) and len({round(a, 5) for a, _ in held}) > len(held) // 2
+        rows.append(f"Rnd: {len({round(a, 5) for a, _ in held})} values in {len(held)} steps, each held")
+        up, down = edges(x[2])
+        high = next(d for d in down if d > up[1]) - up[1]
+        late = min(u - steps[1] for u in edges(x[3])[0] if u > steps[1] - 0.001)
+        good &= near(high, 0.0625) and near(late, 0.125)
+        rows.append(f"Width 32: high for {high:.4f} s of 0.25; Phase 64: {late:.4f} s after the others")
+        report("Wave, Width, Phase", good, "; ".join(rows))
+
+        # Run
+        x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 1.0, run=0)
+        still = max(max(abs(v) for v in c) for c in x)
+        x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 2.0, "--param-at", "1.0:1:1:37:1", run=0)
+        first = [edges(c)[0][0] for c in x]
+        before = max(max(abs(v) for v in c[:int(0.99 * FS)]) for c in x)
+        report("Run", still == 0 and before == 0 and max(first) - min(first) < 0.0002 and 1.0 <= min(first) < 1.2,
+               f"off: peak {still}; turned on at 1 s: the four start at {min(first):.4f} s, within "
+               f"{(max(first) - min(first)) * 1e6:.0f} microseconds of each other")
+
+    print("OK" if ok else "FAILED")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

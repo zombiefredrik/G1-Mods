@@ -3,6 +3,37 @@
 Everything that changes in G1-Mods, newest first. Every change that goes into the repo gets its
 line here, in the same commit (see `CLAUDE.md`).
 
+## 2026-12-11
+
+- [Lucy] zombieFredrik, Claude: **a new module, a prototype: Lucy's Gym, four clocked channels** (frame40's
+  variant 3, control rate). One tempo (40 to 167 beats a minute) and four channels, each with a Rate (a
+  sixteenth of a beat to forty-eight a beat, twenty of them), a Wave (Gate with Width, Down, Up, Tri, Hump,
+  Rnd), Phase, Swing (the pair's second step later, to seven eighths), a Euclidean pattern (Steps, Fill,
+  Rot) and Prob. Rst in, Run, four outputs. After what the racks' clock and modulation modules do; written
+  new.
+  How it is made: two channels a tick, one piece of code written out twice on four blocks of words. A
+  channel's place in a pair of steps is 48 bits and its step is Tempo's word by Rate's, whole numbers
+  both, so the four never part. A new step moves the pattern's count Fill up and Steps down and sounds
+  when the count is under Fill. **A pattern's three knobs each write what the three make together**
+  (Fill held at Steps; where the count starts, (Rot * Fill) mod Steps): a value routine is given the
+  writer's request, not the module's record, so it takes the record as the OS's loop that calls it has it
+  at that moment, a4's entry for the module in a2's place (read in the OS at `$10DA00`: the one caller of
+  a type's value routine; seen with `G1_WATCH_PC`). 340 words of code, 98 of X; 380 cycles on its dearest
+  tick, a quarter of that a sample. 4,240 bytes of the package.
+  `modules/lucy/check_lucy.py`: the patch (a beat, eighths, sixteenths swung 0.0833 and 0.1667 s, 3 in 8) on
+  one grid; Tempo 20 and 127; six rates; Swing 0, 28, 63; ten patterns against the rule, with Rot, and Fill
+  and Rot turned while it runs; Prob; the five other shapes, Width, Phase; Run off (nothing) and on (the
+  four start within a tick). No clock input, level or offset yet.
+
+- [Build] zombieFredrik, Claude: **`G1MODS_TABLE=top` or `below`: the moved type table at the other of its
+  two places.** `below` in a build without the panel functions puts it at `$1DB000` (where a build with
+  them has it); `top` in a build with them leaves it at `$1E5000` and puts their variations right below
+  it, `$1DB000`-`$1E5000` (the one address of theirs in `panel.m68k`, `lea VARS,a1`, is changed when the
+  build places it). For a real G1 that hangs at a start with `all+panel` and not with `all`: the two
+  builds differ in the panel functions and in where the table is, and these tell the two apart. Both
+  panel tests pass either way (`G1MODS_TABLE=top system/panel/check_panel.py`, 19 checks, and
+  `tests/check_panel_frames.py`); the default is unchanged, image for image.
+
 ## 2026-12-10
 
 - [Op4] zombieFredrik, Claude: **a new module: a voice of four operators** (frame40's variant 2, the first
@@ -21,11 +52,12 @@ line here, in the same commit (see `CLAUDE.md`).
   153 as the OS is told: four voices a DSP beside a MasterOsc and an output (G1-Emu counts 128.5 a sample
   on average, and 215 of 864 left on a DSP with four). It takes 5,496 bytes of the package, the most of
   any module: forty parameters, three tables of 128.
-  `modules/op4/check_op4.py`, 27 cases against the module worked out in floats: each operator alone (level
+  `modules/op4/check_op4.py`, 28 cases against the module worked out in floats: each operator alone (level
   within 0.01 %, pitch within 0.03 cents, harmonics 63 dB under), Ratio, Fine and Detune, Level's half a
   decibel a step, every line of the eight algorithms, of Feedback at 40, 80 and 127, of Bright and its
   input, of a second Op4 into In 1 and of Out 3 within 0.01 dB of the model's; Attack's, Decay's and
-  Release's times, Sustain's level, Velocity's rule; nothing without a note. Written by
+  Release's times, Sustain's level, the key let go while the envelope rises, Velocity's rule; nothing
+  without a note. The whole suite with it: ALL OK, 52 tests. Written by
   `tools/g1mods_port/op4/gen_op4.py` and `gen_nme.py` in zombieFredrik's work repository.
 
 - [Tests] zombieFredrik, Claude: **the whole suite with the margin and the changed Reverb: ALL OK**, 51
