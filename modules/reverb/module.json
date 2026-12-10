@@ -1,6 +1,6 @@
 {
-  "frame": "frame16",
-  "sub": 5,
+  "frame": "frame8",
+  "sub": 35,
   "name": "Reverb",
   "fullname": "Reverb",
   "summary": "A large reverb for the common area: four diffusers and a loop of two tanks whose delays are read at places that move. In L, In R, Mod 1, Mod 2; Size, Decay, Bright, Diff, Mix, Mod.",

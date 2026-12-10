@@ -1,4 +1,4 @@
-; Reverb (G1-Mods, frame16's variant 5): a large reverb, for the common area. Four diffusers
+; Reverb (G1-Mods, frame8's variant 35): a large reverb, for the common area. Four diffusers
 ; (allpasses) and then a loop of two tanks, each a low-pass, two allpasses and a delay, that
 ; feed each other; the first diffuser is read at a place that moves and tank 1 reads tank 2's
 ; delay at one, by two slow waves (0.5 and 0.3 Hz) or by what comes in at Mod 1 and Mod 2.

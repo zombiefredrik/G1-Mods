@@ -1,4 +1,4 @@
-; ChipArp (G1-Mods, frame16's variant 3): the C64 arpeggio as a module, a chord stepped faster than a
+; ChipArp (G1-Mods, frame8's variant 33): the C64 arpeggio as a module, a chord stepped faster than a
 ; note is played. From NM 3.03 Dirty (its type 60), written again for this dialect.
 ;   inputs 0 Clk, 1 Rst, 2 Note 2 CV, 3 Note 3 CV      outputs 0 Pitch, 1 Trig
 ;   parameters 0 Rate, 1 Steps (2-4), 2-5 Note 1-4 (64 = the note itself), 6 Oct (1-3)

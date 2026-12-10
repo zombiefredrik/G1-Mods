@@ -1,4 +1,4 @@
-; Wave (G1-Mods, frame16's variant 6): a wavetable oscillator that scans a bank of eight waves.
+; Wave (G1-Mods, frame8's variant 36): a wavetable oscillator that scans a bank of eight waves.
 ;   inputs 0 Master, 1 Position CV, 2 Wave CV        output 0 Out
 ;   parameters 0 Pitch, 1 Fine, 2 Wave, 3 Position, 4 CV amount, 5 Level, 6 Bank
 ; Audio rate. A slave oscillator: Master brings the master's increment (a MasterOsc's; E4's,

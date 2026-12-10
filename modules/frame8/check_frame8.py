@@ -7,7 +7,8 @@ both.pch: the frame twice in one patch, long enough to go in two packets: module
 1 (Fold, an OscA through it to output 1) and module 5 with subtype 2 (TZFM, on a MasterOsc, to
 output 2). Each case plays 1 s (the last half second measured):
 - Both play, each as it does alone in its own patch (fold.pch, tzfm.pch): the same peaks.
-- Subtype 0, and a subtype the build does not have (9): module 5 is the frame itself, silent.
+- Subtype 0, a subtype between two the build has (9: frame8's 5-15 are given to no module) and one
+  past the last (60): module 5 is the frame itself, silent, and the other module plays on.
 - The patch fetched back: its module dump is the one sent (the frame's type, not a variant's).
 - Loaded as the frame (subtype 0), then the subtype sent live (the editor's sub-command $42,
   g1patchtest's --custom-at): the variant plays.
@@ -73,7 +74,7 @@ def main():
         near = lambda a, b: abs(a / b - 1) < 0.01
         report("both variants", near(l, fold) and near(r, tzfm) and "uploaded in 2 packets" in text,
                f"peaks {l:.4f} and {r:.4f} (alone: {fold:.4f}, {tzfm:.4f}), {re.search(r'uploaded in . packets', text).group(0)}")
-        for sub in (0, 31):       # 31: a subtype no build has
+        for sub in (0, 9, 60):    # 9 and 60: subtypes no build has, between two it has and past the last
             l, r, _ = record(rom, xml, both.replace(SUB, f"5 1 {sub} \n"), tmp)
             report(f"subtype {sub}", near(l, fold) and r < tzfm / 100, f"peaks {l:.4f} and {r:.6f}")
         _, _, text = record(rom, xml, both, tmp, env={"G1_FETCHCHECK": "1"})

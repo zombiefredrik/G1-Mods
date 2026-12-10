@@ -213,7 +213,8 @@ FREE_TYPES = (6, 41, 42, 55, 56, 60, 93, 101, 109, 116, 119, 120, 121, 122, 123,
 # an instance of it is, its custom value 0 says (the subtype, 1..n; 0 is the frame itself, a stub). Inside the
 # OS each variant is a type of its own, 128 + 32 * (the frame's index) + subtype - 1, which no patch ever
 # carries: the OS keeps a module's type as a whole byte and indexes its type table with it, so the table only
-# has to hold 256. Right after the table the OS keeps variables, so a build with frames moves it: every
+# has to hold 256. That is four blocks of 32 for all the frames together; a frame may have more than one
+# (registry.json, "wide": frame8 has two, subtypes 1-64), which is what FRAMES says by listing it twice. Right after the table the OS keeps variables, so a build with frames moves it: every
 # `movea.l #imm,An` whose immediate lies in the table (183 of them) gets the new base.
 # FRAMES: [(frame type, its parameters)], in the order of their indexes; None without frames.
 FRAMES = None
@@ -287,7 +288,8 @@ def entry(t):
 def variant_type(frame, sub):
     """The internal type of a frame's variant."""
     index = [f for f, _ in FRAMES].index(frame)
-    assert 1 <= sub <= 32 and index < 4
+    width = [f for f, _ in FRAMES].count(frame)
+    assert 1 <= sub <= 32 * width and index + width <= 4
     return 128 + 32 * index + sub - 1
 
 
@@ -329,11 +331,14 @@ def _asm68k(items):
     return bytes(out), labels
 
 
-def escape_code(frames):
+def escape_code(frames, built=()):
     """The frames' 68k code, as (bytes, entry offsets). frames: [(frame type, variants, parameters)].
     scan (d1.w = a slot, a4 = the change mask): every instance in the slot's two tables of pointers (127 each,
       as the OS's own loop) that is a frame or a variant gets the type its custom value 0 asks for: 1..variants
-      the variant's internal type, anything else the frame. If one changed, the mask gets what a new set of
+      the variant's internal type if the build has it (built: the internal types it has, a bit each after the
+      frames' table), anything else the frame. A frame listed at several indexes one after the other is that
+      many blocks wide (32 subtypes a block): a variant in a later block is found by its own block's entry,
+      which gives the frame's type, and then counted from the frame's first. If one changed, the mask gets what a new set of
       modules sets, so the OS links the slot again by itself: bits 4-7 for a patch arriving in packets (cables,
       prepare, compile: $11A8DC acts on them) and bit 0 for a live message and a patch loaded from a bank
       ($11A9DC compiles on it).
@@ -377,13 +382,16 @@ def escape_code(frames):
         ("label", "mod"), "2059 7000 1028 000e", ("bcc.s", 0x67, "next"),   # movea.l (a1)+,a0 / d0 = its type; none: next
         ("lea.pc", 0x45FA, "table"), "7800",                                # lea table(pc),a2 / moveq #0,d4: the frame's index
         "0c00 0080", ("bcc.s", 0x65, "byframe"),                            # cmpi.b #128,d0 / bcs.s
-        "3800 0444 0080 ea4c 3004 e548 d4c0", ("bcc.s", 0x60, "have"),      # a variant: index = (type - 128) >> 5, a2 its entry
+        "3800 0444 0080 ea4c 3004 e548 d4c0",                               # a variant: index = (type - 128) >> 5, a2 its entry
+        "1012", ("lea.pc", 0x45FA, "table"), "7800",                        # its frame's type; then the frame's first entry (a wide frame has several)
         ("label", "byframe"), "4a12", ("bcc.s", 0x67, "next"),              # tst.b (a2) / beq.s: not a frame
         "b012", ("bcc.s", 0x67, "have"), "588a 5244", ("bcc.s", 0x60, "byframe"),   # cmp.b (a2),d0 / beq.s / next entry
         ("label", "have"),
         "302a 0002 47f0 0000 7000 1013", ("bcc.s", 0x67, "frame"),          # d0 = the custom value 0; 0: the frame
         "b02a 0001", ("bcc.s", 0x62, "frame"),                              # cmp.b (1,a2),d0 / bhi.s: past the variants
-        "eb4c d044 0640 007f", ("bcc.s", 0x60, "set"),                      # 128 + 32 * index + value - 1
+        "eb4c d044 0640 007f",                                              # 128 + 32 * index + value - 1
+        "3800 e64c 0444 0010", ("lea.pc", 0x47FA, "built"), "0133 4000",    # a variant the build has? btst d0,(a3,d4.w): bit type & 7 of byte (type - 128) >> 3
+        ("bcc.s", 0x66, "set"),                                             # bne.s; a subtype between two that are built is the frame, as one past the last
         ("label", "frame"), "1012",                                         # move.b (a2),d0
         ("label", "set"), "b028 000e", ("bcc.s", 0x67, "next"), "1140 000e 7601",   # a new type: write it, changed
         ("label", "next"), ("dbra", 1, "mod"),
@@ -406,6 +414,8 @@ def escape_code(frames):
     for frame, variants, params in frames:
         items.append(f"{frame:02x}{variants:02x}{0x24 + 8 * params:04x}")   # the frame, its variants, its custom values' offset
     items.append("0000")
+    # which internal types the build has, a bit each (128-255): a frame's subtypes need not be one after the other
+    items += [("label", "built"), bytes(sum(1 << b for b in range(8) if 128 + 8 * i + b in built) for i in range(16)).hex()]
     return _asm68k(items)
 
 
@@ -490,7 +500,7 @@ class Build:
         maxima, n_in, n_out = self.specs[real]
         n, total = len(maxima), frame[1]
         assert n <= total and 0x28 in f and (not n or 0x1C in f), (real, n, total, sorted(f))
-        self.variants[frame[0]] = max(self.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
+        self.variants[frame[0]] = max(self.variants.get(frame[0], 0), (new_type - 128 - 32 * [f for f, _ in FRAMES].index(frame[0]) + 1))
         fields = {0x18: (total << 24) | (n_in << 16) | (n_out << 8)}
         table = self.get(f[0x1C], 12 * n) if n else b""
         assert [table[12 * i + 11] for i in range(n)] == list(maxima)
@@ -645,7 +655,7 @@ class Build:
     def _frames(self):
         """The escape frames' part of the build: their code into the package, the OS's five places pointed at
         it, and the type table moved (every movea.l #imm,An with its immediate in the table)."""
-        code, at = escape_code([(f, self.variants.get(f, 0), p) for f, p in FRAMES])
+        code, at = escape_code([(f, self.variants.get(f, 0), p) for f, p in FRAMES], {t for t in self.fields if t >= 128})
         base = self.put(code)
         self.redirect_call(ESC_SITE_91, ESC_READER, base + at["hook91"])
         self.redirect_call(ESC_SITE_PARAMS, ESC_TYPE_OF, base + at["params"])
@@ -1260,7 +1270,7 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     assert len(params) <= n_params and (not frame or all(p.maximum <= 127 for p in params))
     if frame:
         assert new_type >= 128, "a frame itself is an audio type"
-        b.variants[frame[0]] = max(b.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
+        b.variants[frame[0]] = max(b.variants.get(frame[0], 0), (new_type - 128 - 32 * [f for f, _ in FRAMES].index(frame[0]) + 1))
     fields = {}
     if n_params:
         fields[0x00], fields[0x04] = param_routines(
@@ -1336,7 +1346,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     n_params, n_custom = (frame[1], 1) if frame else (len(params), 0)
     assert len(params) <= n_params and all(p.maximum <= 127 for p in params)
     if new_type >= 128:
-        b.variants[frame[0]] = max(b.variants.get(frame[0], 0), ((new_type - 128) & 31) + 1)
+        b.variants[frame[0]] = max(b.variants.get(frame[0], 0), (new_type - 128 - 32 * [f for f, _ in FRAMES].index(frame[0]) + 1))
     fields = {}
     if n_params:
         fields[0x00], fields[0x04] = param_routines(

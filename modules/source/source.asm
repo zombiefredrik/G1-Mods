@@ -1,4 +1,4 @@
-; Source (G1-Mods, frame16's variant 4): a looping shift register that chance rewrites (a Turing Machine)
+; Source (G1-Mods, frame8's variant 34): a looping shift register that chance rewrites (a Turing Machine)
 ; with the Source of Uncertainty's way of shaping where the values fall, and a data input that makes it
 ; a Rungler. From NM 3.03 Dirty (its type 101), written again for this dialect.
 ;   inputs 0 Clk, 1 Rst, 2 Data, 3 Prob CV, 4 Bias CV      outputs 0 X1, 1 X2, 2 Smooth, 3 Gate

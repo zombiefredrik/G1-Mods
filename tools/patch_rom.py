@@ -47,7 +47,8 @@ class Module:
             frames = registry()["frames"]
             ftype = next(int(t) for t, f in frames.items() if f == self.meta["frame"])
             self.variant = (ftype, self.meta["sub"])
-            index = sorted(int(t) for t in frames).index(ftype)
+            wide = registry().get("wide", {})
+            index = sorted(int(t) for t, f in frames.items() for _ in range(wide.get(f, 1))).index(ftype)
             self.type = 128 + 32 * index + self.meta["sub"] - 1
         else:
             self.type = self.meta["type"]
@@ -72,6 +73,7 @@ def modules(order="build"):
     for m in out:
         if m.variant:
             assert variants[m.meta["frame"]].get(str(m.variant[1])) == m.folder, f"{m.folder}: not that frame's subtype {m.variant[1]}"
+            assert m.variant[1] not in reg.get("retired", {}).get(m.meta["frame"], ()), f"{m.folder}: subtype {m.variant[1]} is not given again"
         elif "frame_params" in m.meta:
             assert frames.get(str(m.type)) == m.folder, f"{m.folder}: type {m.type} is not given to it as a frame"
         else:
@@ -166,7 +168,7 @@ def new_build(rom, types):
     if any(m.variant or "frame_params" in m.meta for m in mods):
         reg = registry()
         params = {f: json.load(open(os.path.join(MODULES, f, "module.json")))["frame_params"] for f in reg["frames"].values()}
-        G.set_frames([(int(t), params[f]) for t, f in reg["frames"].items()])
+        G.set_frames([(int(t), params[f]) for t, f in reg["frames"].items() for _ in range(reg.get("wide", {}).get(f, 1))])
     else:
         G.set_frames(None)
     # the frames' type table: below the panel functions' variations, or without them at the top of the free RAM

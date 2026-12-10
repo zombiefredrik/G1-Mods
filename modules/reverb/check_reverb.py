@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks Reverb (frame16's variant 5) in G1-Emu with the G1-Mods ROM.
+"""Checks Reverb (frame8's variant 35) in G1-Emu with the G1-Mods ROM.
 
     modules/reverb/check_reverb.py
 
@@ -33,7 +33,7 @@ BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (pat
 EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
 FS = 96000
-BASE = "1 116 16 32 90 90 80 64 100 0 0 0 0 0 0 0 0 0 0 "     # Reverb's line in reverb.pch's ParameterDump
+BASE = "1 109 8 32 90 90 80 64 100 0 0 "     # Reverb's line in reverb.pch's ParameterDump
 ON, OFF = 0.1, 0.4                                            # the key, seconds
 # the lines, as build.py has them, and where two of them are read
 LINES = dict(ap1=16, ap2=23, ap3=34, ap4=55, dap1a=218, dap1b=265, dap2b=219, del1=452, dap2a=250, del2=593)
@@ -173,7 +173,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def play(size=32, decay=90, bright=90, diff=80, mix=127, mod=0, seconds=2.0, patch=None, key=True):
-            p = (patch or shipped).replace(BASE, f"1 116 16 {size} {decay} {bright} {diff} {mix} {mod} " + "0 " * 10)
+            p = (patch or shipped).replace(BASE, f"1 109 8 {size} {decay} {bright} {diff} {mix} {mod} 0 0 ")
             notes = ("--note", "60", "--note-at", str(ON), "--note-off-at", str(OFF)) if key else ("--note", "-1")
             left, right, in_l, in_r = record(rom, xml, p, tmp, *notes, "--seconds", str(seconds))
             # what went in reaches the module a sample after it reaches the outputs' module
@@ -287,10 +287,10 @@ def main():
                          ("[CustomDump]\n1 \n[/CustomDump]", "[CustomDump]\n1 \n5 1 0 \n10 1 2 \n[/CustomDump]"),
                          ("5 Noise\n", "5 MasterOsc\n10 Organ\n"),
                          ("0 127 0 127 2 0 0 1 4000", "0 127 0 127 2 0 0 8 4000"),
-                         ("1 116 0 4 \n8 4 0 9 \n", "1 116 0 4 \n11 109 0 21 \n8 4 0 9 \n"),
+                         ("1 109 0 4 \n8 4 0 9 \n", "1 109 0 4 \n11 109 0 21 \n8 4 0 9 \n"),
                          ("0 1 0 0 7 0 1 \n0 1 1 0 7 1 1 \n", "0 11 1 0 7 0 1 \n0 1 0 0 11 0 1 \n0 1 1 0 11 1 1 \n"),
                          ("7 127 1 0 \n", "7 127 1 0 \n11 109 8 1 64 64 50 64 100 100 0 \n"),
-                         ("[CustomDump]\n0 \n1 1 5 \n", "[CustomDump]\n0 \n1 1 5 \n11 1 31 \n"),
+                         ("[CustomDump]\n0 \n1 1 35 \n", "[CustomDump]\n0 \n1 1 35 \n11 1 31 \n"),
                          ("7 PolyAreaIn\n", "7 PolyAreaIn\n11 Rotary\n")):
             assert poly.count(old) == 1, old
             poly = poly.replace(old, new)

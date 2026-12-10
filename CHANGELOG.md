@@ -3,6 +3,30 @@
 Everything that changes in G1-Mods, newest first. Every change that goes into the repo gets its
 line here, in the same commit (see `CLAUDE.md`).
 
+## 2026-12-10
+
+- [Modules] zombieFredrik, Claude: **ChipArp, Source, the Reverb, Wave and Speak are frame8's variants 33
+  to 37** (they were frame16's 3 to 7, with eight parameters of padding each: frame8 was full). Their
+  patches, tests and texts follow; frame16's 3-7 had never been published and are free again. Checked:
+  each one's own test at its new place; `G1_BOOTMS=4000 tests/run_all.py`: 51 tests, the four that fail
+  are `check_ctrl_send.py` and `check_flipflop.py` (the layout's pair, as before) and `check_panel.py` and
+  `check_panel_frames.py` (`all+panel` does not fit its 45,056 bytes, as before); `check_aliases.py` has
+  nothing to run and passes. Through NME on the emulator's app each of the five loads and gets its voices.
+- [Builder] zombieFredrik, Claude: **the aliases are out** (`registry.json`: `aliases` empty, their
+  subtypes `retired`, which `patch_rom.py` refuses to give again). They showed that any module can be a
+  variant (NOTES.md, "Every module as a variant") and took 2,356 bytes of a package with 296 left.
+  `Build.alias` and `tests/check_aliases.py` stay. The package of `all` on the 3.03b: 126,680 to 123,846
+  bytes with the line above.
+- [Builder] zombieFredrik, Claude: **a frame two blocks wide, and a subtype the build does not have.**
+  `registry.json`'s `wide` gives frame8 two of the OS's four blocks of 32 internal types (subtypes 1-64 on
+  type 109; frame16 and frame40 have the other two, none is left for a fourth frame). The frames' scan
+  counted a variant in a second block from its own block; it now looks the frame up from the table's start.
+  And a subtype between two that are built made the whole patch silent (an internal type nothing had
+  registered): the frames' table is followed by a bit for each internal type the build has, and the scan
+  gives the frame where it is clear. NOTES.md, "A frame two blocks wide". Checked:
+  `modules/frame8/check_frame8.py` with its new cases (subtype 9 between two built ones and 60 past the
+  last are the frame, the patch's other module plays), Speak's test at 109/33 and then 109/37.
+
 ## 2026-12-09
 
 - [Tests] zombieFredrik, Claude: **five tests follow the image's layout.** With the six ports in `all`,

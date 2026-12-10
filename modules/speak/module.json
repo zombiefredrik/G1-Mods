@@ -1,6 +1,6 @@
 {
-  "frame": "frame16",
-  "sub": 7,
+  "frame": "frame8",
+  "sub": 37,
   "name": "Speak",
   "fullname": "LPC speech",
   "summary": "Speech from LPC frames, as the talking chips of the seventies made it: a pulse or noise through a lattice of ten stages at 8 kHz. A phrase of two seconds is chosen with a knob and sent to the instance. Trig and Pitch CV in; Phrase, Speed, Pitch, Loop, Level.",

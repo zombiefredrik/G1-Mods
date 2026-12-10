@@ -1,4 +1,4 @@
-; Speak (G1-Mods, frame16's variant 7): speech from LPC frames, as the talking chips of the
+; Speak (G1-Mods, frame8's variant 37): speech from LPC frames, as the talking chips of the
 ; seventies made it.
 ;   inputs 0 Trig, 1 Pitch CV        output 0 Out
 ;   parameters 0 Phrase, 1 Speed, 2 Pitch, 3 Loop, 4 Level

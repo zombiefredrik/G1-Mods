@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the Wave (frame16's variant 6) in G1-Emu with the G1-Mods ROM.
+"""Checks the Wave (frame8's variant 36) in G1-Emu with the G1-Mods ROM.
 
     modules/wave/check_wave.py
 
@@ -38,7 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (patch_rom.py)
 EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
-BASE = "2 116 16 64 64 0 0 0 100 0 0 0 0 0 0 0 0 0 0 "
+BASE = "2 109 8 64 64 0 0 0 100 0 0 "
 C4 = 440 * 2 ** (-9 / 12)
 HALF = 0.5          # g1patchtest's samples are half the DSP's word
 OUT = 127 / 128     # the patch's 2Output, its level at 127
@@ -122,7 +122,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def setting(pitch=64, fine=64, wave=0, position=0, amount=0, level=100, bank=0):
-            return base.replace(BASE, f"2 116 16 {pitch} {fine} {wave} {position} {amount} {level} {bank} 0 0 0 0 0 0 0 0 0 ")
+            return base.replace(BASE, f"2 109 8 {pitch} {fine} {wave} {position} {amount} {level} {bank} 0 ")
 
         def play(patch=None, **knobs):
             return record(rom, xml, (patch or setting)(**knobs) if callable(patch or setting) else patch, tmp)
@@ -201,7 +201,7 @@ def main():
         assert head in base
         y, said = record(rom, xml, setting().replace(head, "0 127 0 127 2 0 0 16 4000"), tmp, whole=True, verbose=True)
         sent = [int(m) for m in re.findall(r"^DSP\d  vectors:.*?\$64=(\d+)", said, re.M)]
-        _, said = record(rom, xml, setting().replace("2 116 0 13 \n", "").replace("0 2 0 0 4 0 1 \n0 3 0 0 2 0 1 \n0 3 1 0 2 0 1 \n", ""),
+        _, said = record(rom, xml, setting().replace("2 109 0 13 \n", "").replace("0 2 0 0 4 0 1 \n0 3 0 0 2 0 1 \n0 3 1 0 2 0 1 \n", ""),
                          tmp, whole=True, verbose=True)        # the same patch without the Wave
         empty = [int(m) for m in re.findall(r"^DSP\d  vectors:.*?\$64=(\d+)", said, re.M)]
         voices = [(a - b) / 714 for a, b in zip(sent, empty)]

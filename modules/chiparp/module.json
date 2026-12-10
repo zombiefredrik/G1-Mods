@@ -1,6 +1,6 @@
 {
-  "frame": "frame16",
-  "sub": 3,
+  "frame": "frame8",
+  "sub": 33,
   "name": "ChipArp",
   "fullname": "Chip arpeggio",
   "summary": "The home computers' arpeggio: a chord's notes played in turn, faster than a note, so one voice sounds like a chord. Clk, Rst and two note CVs in; Pitch and Trig out; Rate, Steps, four notes, Oct; four LEDs.",

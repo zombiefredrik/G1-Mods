@@ -50,7 +50,7 @@ def main():
             print(f"type {t}: {b.aliases[t]} as a variant, an alias -> not in NME's data")
             continue
         # a frame's variant is in NME's data as frame * 1000 + subtype (make_nme_data.py)
-        index = t if t < 128 else frames[(t - 128) >> 5][0] * 1000 + ((t - 128) & 31) + 1
+        index = t if t < 128 else frames[(t - 128) >> 5][0] * 1000 + t - 128 - 32 * frames.index(frames[(t - 128) >> 5]) + 1
         m = re.search(r'\n  <module component-id="m%d" .*?\n  </module>' % index, xml, re.S)
         if not m:
             print(f"type {t}: not in modules.xml -> WRONG")

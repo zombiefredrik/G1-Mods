@@ -140,37 +140,46 @@
       "29": "hat9",
       "30": "trio",
       "31": "rotary",
-      "32": "monk"
+      "32": "monk",
+      "33": "chiparp",
+      "34": "source",
+      "35": "reverb",
+      "36": "wave",
+      "37": "speak"
     },
     "frame16": {
-      "2": "organ",
-      "3": "chiparp",
-      "4": "source",
-      "5": "reverb",
-      "6": "wave",
-      "7": "speak"
+      "2": "organ"
     },
     "frame40": {
       "1": "divider"
     }
   },
-  "_aliases": "A demonstration (NOTES.md, 'Every module as a variant'): modules with a type of their own that are a frame's variants too, the same code under a second name. tests/check_aliases.py runs each one's own test on it.",
+  "_wide": "A frame with more than one block of 32 subtypes (tools/g1rom.py, 'Escape frames'): how many it has. The OS has four blocks for all the frames together, so with frame8's two none is left for a fourth frame.",
+  "wide": {
+    "frame8": 2
+  },
+  "_aliases": "A demonstration (NOTES.md, 'Every module as a variant'): modules with a type of their own that are a frame's variants too, the same code under a second name. tests/check_aliases.py runs each one's own test on it. None since 2026-12-10: the twelve there were took 2,356 bytes of the package, and it was full.",
   "aliases": {
-    "frame8": {
-      "5": "flipflop",
-      "6": "mix1-1a",
-      "7": "turing-machine",
-      "8": "scale-quantizer",
-      "9": "counter8",
-      "10": "mux8",
-      "11": "random",
-      "12": "bits",
-      "13": "level",
-      "14": "envelope",
-      "15": "osc-string"
-    },
-    "frame16": {
-      "1": "step-seq-5"
-    }
+    "frame8": {},
+    "frame16": {}
+  },
+  "_retired": "Subtypes that were given once and are not given again: the aliases' (frame8's 5-15, frame16's 1), which were on a published branch. A patch that asks for one gets the frame.",
+  "retired": {
+    "frame8": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "frame16": [
+      1
+    ]
   }
 }

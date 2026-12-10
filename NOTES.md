@@ -1471,6 +1471,11 @@ What this is not: a proposal to move these modules. Their numbers are given for 
 It shows that a variant can be any module this builder makes, so a **new** module needs no number of its
 own: 109 and 116 hold up to 32 variants each (the internal types 128-255 are four frames of 32).
 
+**Taken out on 2026-12-10** ("A frame two blocks wide", below): the twelve aliases were 2,356 bytes of a
+package that had 296 left, and eleven of frame8's 32 subtypes. `Build.alias` and `tests/check_aliases.py`
+are still there for the next question of this kind; `registry.json`'s `aliases` is empty and their subtypes
+are `retired`.
+
 ## The package's packing, again (2026-12-07, zombieFredrik)
 
 With two frames, four variants of ours, a library and twelve aliases on top of the fourteen modules the
@@ -1719,3 +1724,43 @@ set their own starting point, a change in `all`'s layout can move a failure from
 another, and the order in `registry.json` is kept as the one where the two known ones fail:
 a new failure then still shows as a new name.
 
+## A frame two blocks wide, and a subtype the build does not have (2026-12-10, zombieFredrik)
+
+Frame8 was full: 21 modules and the eleven aliases. Five modules with five to seven parameters (ChipArp,
+Source, the Reverb, Wave, Speak) had gone into frame16 for that reason, each with eight parameters of
+padding: 104 bytes of the package a module (eight rows of the parameter table) and eight seven-bit
+parameters in every saved instance.
+
+**The ceiling is the type table, not the type numbers.** The OS keeps a type as a byte, so there are 128
+internal types past the stock ones, four blocks of 32. Three frames had three; the fourth had no type
+number to stand on (none is free). A frame can have it without one: `registry.json`'s `wide` says how many
+blocks a frame has, and the builder lists a wide frame that many times in `FRAMES`, at indexes one after
+the other. Frame8 has two, subtypes 1-64, internal types 128-191; frame16 is the third block and frame40
+the fourth. Nothing a patch carries changes: the frame's type and the subtype, as before. No block is left
+for a fourth frame.
+
+What had to change in the frames' code is one place. The scan gives an instance the internal type its
+subtype asks for; for an instance that **is** a variant already it took the entry of the variant's own block
+and counted from there, which for subtype 33 gave 128 + 32 + 32, frame16's first. It now takes the frame's
+type from that entry and looks the frame up from the table's start, as it does for an instance that is still
+the frame (three words). The dump writers already asked the variant's own block for the frame's type, which
+is right for any block.
+
+**A subtype the build does not have.** A subtype past the frame's last gave the frame itself; one between
+two that are built gave an internal type nothing had registered, **and the whole patch was silent** (measured:
+a Kick9 beside a frame module at an empty subtype, peak 0.0000 against 0.0910). With the aliases out,
+frame8's 5-15 are such subtypes, and a smaller build (`patch_rom.py fold,speak`) has more of them. The
+frames' table is now followed by sixteen bytes, a bit for each internal type the build has, and the scan
+gives the frame for a subtype whose bit is clear (seven words). `modules/frame8/check_frame8.py` has both:
+subtype 9 and subtype 60 are the frame, silent, and the patch's other module plays on.
+
+**The package**, `all` on the 3.03b, of the 126,976 bytes the RAM gives it:
+
+| Build | Package | Left | Packed |
+|---|---|---|---|
+| before (aliases in, the five in frame16) | 126,680 | 296 | 49,457 |
+| now (aliases out, the five at frame8's 33-37, the bitmap) | 123,846 | 3,130 | 48,839 |
+
+Subtypes 5-15 of frame8 and 1 of frame16 are `retired` in the registry (the builder refuses a module
+there): they were on a published branch as the aliases, so they are not given again. Frame16's 3-7, where
+the five were, had never left this machine and are free.

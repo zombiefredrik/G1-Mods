@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the Source (frame16's variant 4) in G1-Emu with the G1-Mods ROM.
+"""Checks the Source (frame8's variant 34) in G1-Emu with the G1-Mods ROM.
 
     modules/source/check_source.py
 
@@ -36,7 +36,7 @@ BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", 
 SETTLE = 9600          # 100 ms at 96 kHz: the patch being set up
 HIGH = 428167          # the logic high, 64 units, in the recording
 LSB = HIGH / 256       # X1 is the byte << 13: 256 of them make the high
-PARAMS = "3 116 16 64 7 64 64 0 0 5 0 0 0 0 0 0 0 0 0 "
+PARAMS = "3 109 8 64 7 64 64 0 0 5 0 "
 SMOOTH, CLKGEN = "0 2 2 0 3 2 1 \n", "1 68 2 64 1 \n"
 DATA, RST, PCV, BCV = "0 3 2 0 1 0 1 \n", "0 3 1 0 1 0 1 \n", "0 3 3 0 4 0 1 \n", "0 3 4 0 4 0 1 \n"
 
@@ -99,7 +99,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def play(prob=0, length=7, spread=64, bias=64, slew=0, mode=0, bits=5, cables="", third=2, slow=False):
-            p = base.replace(PARAMS, f"3 116 16 {prob} {length} {spread} {bias} {slew} {mode} {bits} 0 0 0 0 0 0 0 0 0 ")
+            p = base.replace(PARAMS, f"3 109 8 {prob} {length} {spread} {bias} {slew} {mode} {bits} 0 ")
             p = p.replace(SMOOTH, f"0 2 2 0 3 {third} 1 \n" + cables)
             if slow:    # the ClkGen's 4 pulses a beat (8 Hz) where its 24 were
                 p = p.replace("0 3 0 0 1 0 1 \n", "0 3 0 0 1 1 1 \n").replace("0 2 3 0 1 0 1 \n", "0 2 3 0 1 1 1 \n")

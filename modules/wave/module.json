@@ -1,6 +1,6 @@
 {
-  "frame": "frame16",
-  "sub": 6,
+  "frame": "frame8",
+  "sub": 36,
   "name": "Wave",
   "fullname": "Wavetable oscillator",
   "summary": "A wavetable oscillator that scans a bank of eight waves, between the samples and between the waves; the bank is chosen with a knob and sent to the instance. A slave oscillator: Pitch, Fine, Wave, Position, CV amount, Level, Bank.",

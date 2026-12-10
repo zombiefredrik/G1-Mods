@@ -15,7 +15,8 @@
   ],
   "about": [
     "Not a module to play: the frame its variants share. A patch carries this type and, in the module's custom value 0, a subtype; the OS runs the variant with that subtype (tools/g1rom.py, 'Escape frames'). Every variant has the frame's eight parameters, its own first.",
-    "The frame's parameter count is for ever, as a type's parameters are: a patch's parameter dump follows it."
+    "The frame's parameter count is for ever, as a type's parameters are: a patch's parameter dump follows it.",
+    "Two blocks wide since 2026-12-10 (registry.json, 'wide'): subtypes 1-64. Most modules have eight parameters or fewer, so this is the frame that fills first. Subtypes 5-15 were the aliases' and are given to no module; a patch that asks for one of them, or for any subtype the build does not have, gets the frame itself."
   ],
   "notes": "Variants in this build: 1 Fold, 2 TZFM."
 }

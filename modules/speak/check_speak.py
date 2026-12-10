@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the Speak (frame16's variant 7) in G1-Emu with the G1-Mods ROM.
+"""Checks the Speak (frame8's variant 37) in G1-Emu with the G1-Mods ROM.
 
     modules/speak/check_speak.py
 
@@ -37,7 +37,7 @@ import model
 BUILD = os.environ.get("G1MODS_BUILD", "all")   # which modules the ROM has (patch_rom.py)
 EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
-BASE = "1 116 16 0 64 64 0 100 0 0 0 0 0 0 0 0 0 0 0 "
+BASE = "1 109 8 0 64 64 0 100 0 0 0 "
 HALF = 0.5          # g1patchtest's samples are half the DSP's word
 OUT = 127 / 128     # the patch's 2Output, its level at 127
 TRIG = 0.2          # when the Constant is raised
@@ -106,7 +106,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def play(seconds=2.4, phrase=0, speed=64, pitch=64, loop=0, level=100, cv=0, trig=True, extra=()):
-            patch = base.replace(BASE, f"1 116 16 {phrase} {speed} {pitch} {loop} {level} 0 0 0 0 0 0 0 0 0 0 0 ")
+            patch = base.replace(BASE, f"1 109 8 {phrase} {speed} {pitch} {loop} {level} 0 0 0 ")
             patch = patch.replace("6 43 2 0 1 \n", f"6 43 2 {cv} 1 \n")
             more = ("--param-at", f"{TRIG}:1:5:0:100") if trig else ()
             return record(rom, xml, patch, tmp, seconds, (*more, *extra))

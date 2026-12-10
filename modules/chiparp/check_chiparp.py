@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the ChipArp (frame16's variant 3) in G1-Emu with the G1-Mods ROM.
+"""Checks the ChipArp (frame8's variant 33) in G1-Emu with the G1-Mods ROM.
 
     modules/chiparp/check_chiparp.py
 
@@ -36,7 +36,7 @@ SETTLE = 9600          # 100 ms at 96 kHz: the patch being set up
 HIGH = 428167          # the logic high, 64 units, in the recording
 SEMI = HIGH / 64       # a semitone of Pitch
 FRAME = 96000 * 2 ** 23 / (350 * 24000)     # samples a step at Rate 1: the accumulator gains 350 a tick
-PARAMS = "3 116 16 50 1 64 68 71 76 0 0 0 0 0 0 0 0 0 0 "
+PARAMS = "3 109 8 50 1 64 68 71 76 0 0 "
 CABLES = "0 2 2 0 1 1 1 \n"
 CLK, RST, N2, N3 = "0 3 0 0 1 1 1 \n", "0 3 1 0 1 1 1 \n", "0 3 2 0 4 0 1 \n", "0 3 3 0 4 0 1 \n"
 
@@ -95,7 +95,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         def play(rate=50, stp=1, notes=(64, 68, 71, 76), octs=0, cables=""):
-            p = base.replace(PARAMS, f"3 116 16 {rate} {stp} {' '.join(map(str, notes))} {octs} 0 0 0 0 0 0 0 0 0 ")
+            p = base.replace(PARAMS, f"3 109 8 {rate} {stp} {' '.join(map(str, notes))} {octs} 0 ")
             p = p.replace(CABLES, CABLES + cables)
             pitch, trig, clk, const = record(rom, xml, p, tmp)
             return steps(pitch), trig, clk, const
