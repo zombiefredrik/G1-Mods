@@ -9,30 +9,30 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="out" />
 		</connector>
-		<knob x="14" y="20" size="21">
+		<knob x="28" y="20" size="21">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="12" y="6">Pitch</label>
-		<knob x="49" y="20" size="21">
+		<label x="26" y="6">Pitch</label>
+		<knob x="61" y="20" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="47" y="6">Fine</label>
-		<knob x="84" y="20" size="21">
+		<label x="59" y="6">Fine</label>
+		<knob x="93" y="20" size="21">
 			<parameter component-id="p3" alt="wave a" />
 		</knob>
-		<label x="82" y="6">WaveA</label>
-		<knob x="119" y="20" size="21">
+		<label x="91" y="6">WaveA</label>
+		<knob x="126" y="20" size="21">
 			<parameter component-id="p4" alt="wave b" />
 		</knob>
-		<label x="117" y="6">WaveB</label>
-		<knob x="154" y="20" size="21">
+		<label x="124" y="6">WaveB</label>
+		<knob x="159" y="20" size="21">
 			<parameter component-id="p5" alt="window" />
 		</knob>
-		<label x="152" y="6">Wind</label>
-		<knob x="189" y="20" size="21">
+		<label x="157" y="6">Wind</label>
+		<knob x="191" y="20" size="21">
 			<parameter component-id="p6" alt="dcw" />
 		</knob>
-		<label x="187" y="6">DCW</label>
+		<label x="189" y="6">DCW</label>
 		<knob x="224" y="20" size="21">
 			<parameter component-id="p7" alt="level" />
 		</knob>

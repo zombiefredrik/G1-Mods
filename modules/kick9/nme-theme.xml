@@ -19,7 +19,7 @@
 		<knob x="74" y="20" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="72" y="6">Decay</label>
+		<label x="72" y="6">Dec</label>
 		<knob x="100" y="20" size="21">
 			<parameter component-id="p3" alt="tone" />
 		</knob>
@@ -27,7 +27,7 @@
 		<knob x="126" y="20" size="21">
 			<parameter component-id="p4" alt="punch" />
 		</knob>
-		<label x="124" y="6">Punch</label>
+		<label x="124" y="6">Pun</label>
 		<knob x="152" y="20" size="21">
 			<parameter component-id="p5" alt="bend" />
 		</knob>
@@ -39,7 +39,7 @@
 		<knob x="204" y="20" size="21">
 			<parameter component-id="p7" alt="accent" />
 		</knob>
-		<label x="202" y="6">Accen</label>
+		<label x="202" y="6">Acc</label>
 		<knob x="230" y="20" size="21">
 			<parameter component-id="p8" alt="level" />
 		</knob>

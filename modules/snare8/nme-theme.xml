@@ -12,26 +12,26 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="46" y="20" size="21">
+		<knob x="54" y="20" size="21">
 			<parameter component-id="p1" alt="tune" />
 		</knob>
-		<label x="44" y="6">Tune</label>
-		<knob x="81" y="20" size="21">
+		<label x="52" y="6">Tune</label>
+		<knob x="87" y="20" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="79" y="6">Decay</label>
-		<knob x="116" y="20" size="21">
+		<label x="85" y="6">Decay</label>
+		<knob x="121" y="20" size="21">
 			<parameter component-id="p3" alt="tone" />
 		</knob>
-		<label x="114" y="6">Tone</label>
-		<knob x="151" y="20" size="21">
+		<label x="119" y="6">Tone</label>
+		<knob x="154" y="20" size="21">
 			<parameter component-id="p4" alt="snappy" />
 		</knob>
-		<label x="149" y="6">Snappy</label>
-		<knob x="186" y="20" size="21">
+		<label x="152" y="6">Snappy</label>
+		<knob x="188" y="20" size="21">
 			<parameter component-id="p5" alt="accent" />
 		</knob>
-		<label x="184" y="6">Accent</label>
+		<label x="186" y="6">Accent</label>
 		<knob x="221" y="20" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>

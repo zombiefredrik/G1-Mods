@@ -31,7 +31,7 @@
 		<knob x="228" y="20" size="21">
 			<parameter component-id="p5" alt="feedback" />
 		</knob>
-		<label x="226" y="6">Feedbk</label>
+		<label x="226" y="6">Fbk</label>
 		<label x="17" y="48">Mst</label>
 		<label x="59" y="48">FM</label>
 		<label x="101" y="48">CV</label>

@@ -1,29 +1,29 @@
 	<module component-id="m119" width="255" height="105">
 		<name>Source</name>
-		<knob x="44" y="20" size="21">
+		<knob x="54" y="20" size="21">
 			<parameter component-id="p1" alt="prob" />
 		</knob>
-		<label x="42" y="6">Prob</label>
-		<knob x="73" y="20" size="21">
+		<label x="52" y="6">Prob</label>
+		<knob x="82" y="20" size="21">
 			<parameter component-id="p2" alt="length" />
 		</knob>
-		<label x="71" y="6">Length</label>
-		<knob x="102" y="20" size="21">
+		<label x="80" y="6">Len</label>
+		<knob x="111" y="20" size="21">
 			<parameter component-id="p3" alt="spread" />
 		</knob>
-		<label x="100" y="6">Spread</label>
-		<knob x="131" y="20" size="21">
+		<label x="109" y="6">Sprd</label>
+		<knob x="139" y="20" size="21">
 			<parameter component-id="p4" alt="bias" />
 		</knob>
-		<label x="129" y="6">Bias</label>
-		<knob x="160" y="20" size="21">
+		<label x="137" y="6">Bias</label>
+		<knob x="167" y="20" size="21">
 			<parameter component-id="p5" alt="slew" />
 		</knob>
-		<label x="158" y="6">Slew</label>
-		<knob x="189" y="20" size="21">
+		<label x="165" y="6">Slew</label>
+		<knob x="196" y="20" size="21">
 			<parameter component-id="p7" alt="bits" />
 		</knob>
-		<label x="187" y="6">Bits</label>
+		<label x="194" y="6">Bits</label>
 		<button x="218" y="22" width="32" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p6" alt="mode" />
 			<btn index="0">Loop</btn>

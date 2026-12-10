@@ -12,30 +12,30 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="14" y="20" size="21">
+		<knob x="41" y="20" size="21">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="12" y="6">Pitch</label>
-		<knob x="48" y="20" size="21">
+		<label x="39" y="6">Pitch</label>
+		<knob x="70" y="20" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="46" y="6">Fine</label>
-		<knob x="82" y="20" size="21">
+		<label x="68" y="6">Fine</label>
+		<knob x="100" y="20" size="21">
 			<parameter component-id="p3" alt="wave" />
 		</knob>
-		<label x="80" y="6">Wave</label>
-		<knob x="116" y="20" size="21">
+		<label x="98" y="6">Wave</label>
+		<knob x="130" y="20" size="21">
 			<parameter component-id="p4" alt="position" />
 		</knob>
-		<label x="114" y="6">Pos</label>
-		<knob x="150" y="20" size="21">
+		<label x="128" y="6">Pos</label>
+		<knob x="159" y="20" size="21">
 			<parameter component-id="p5" alt="cv amount" />
 		</knob>
-		<label x="148" y="6">CV</label>
-		<knob x="184" y="20" size="21">
+		<label x="157" y="6">CV</label>
+		<knob x="188" y="20" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="182" y="6">Level</label>
+		<label x="186" y="6">Level</label>
 		<knob x="218" y="20" size="21">
 			<parameter component-id="p7" alt="bank" />
 		</knob>

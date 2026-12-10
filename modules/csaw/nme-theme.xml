@@ -12,26 +12,26 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="23" y="20" size="21">
+		<knob x="41" y="20" size="21">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="21" y="6">Pitch</label>
-		<knob x="64" y="20" size="21">
+		<label x="39" y="6">Pitch</label>
+		<knob x="78" y="20" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="62" y="6">Fine</label>
-		<knob x="105" y="20" size="21">
+		<label x="76" y="6">Fine</label>
+		<knob x="116" y="20" size="21">
 			<parameter component-id="p3" alt="width" />
 		</knob>
-		<label x="103" y="6">Width</label>
-		<knob x="146" y="20" size="21">
+		<label x="114" y="6">Width</label>
+		<knob x="153" y="20" size="21">
 			<parameter component-id="p4" alt="notch" />
 		</knob>
-		<label x="144" y="6">Notch</label>
-		<knob x="187" y="20" size="21">
+		<label x="151" y="6">Notch</label>
+		<knob x="191" y="20" size="21">
 			<parameter component-id="p5" alt="level" />
 		</knob>
-		<label x="185" y="6">Level</label>
+		<label x="189" y="6">Level</label>
 		<knob x="228" y="20" size="21">
 			<parameter component-id="p6" alt="clean" />
 		</knob>

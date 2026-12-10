@@ -18,26 +18,26 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c6" alt="out" />
 		</connector>
-		<knob x="23" y="20" size="21">
+		<knob x="52" y="20" size="21">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="21" y="6">Pitch</label>
-		<knob x="60" y="20" size="21">
+		<label x="50" y="6">Pitch</label>
+		<knob x="83" y="20" size="21">
 			<parameter component-id="p2" alt="structure" />
 		</knob>
-		<label x="58" y="6">Struct</label>
-		<knob x="97" y="20" size="21">
+		<label x="81" y="6">Stru</label>
+		<knob x="114" y="20" size="21">
 			<parameter component-id="p3" alt="brightness" />
 		</knob>
-		<label x="95" y="6">Bright</label>
-		<knob x="134" y="20" size="21">
+		<label x="112" y="6">Brt</label>
+		<knob x="146" y="20" size="21">
 			<parameter component-id="p4" alt="damping" />
 		</knob>
-		<label x="132" y="6">Damp</label>
-		<knob x="171" y="20" size="21">
+		<label x="144" y="6">Damp</label>
+		<knob x="177" y="20" size="21">
 			<parameter component-id="p5" alt="position" />
 		</knob>
-		<label x="169" y="6">Pos</label>
+		<label x="175" y="6">Pos</label>
 		<knob x="208" y="20" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>

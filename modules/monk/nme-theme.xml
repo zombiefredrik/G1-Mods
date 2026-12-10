@@ -7,7 +7,7 @@
 		<knob x="78" y="20" size="21">
 			<parameter component-id="p2" alt="vowel cv" />
 		</knob>
-		<label x="76" y="6">VowCV</label>
+		<label x="76" y="6">VCV</label>
 		<knob x="104" y="20" size="21">
 			<parameter component-id="p3" alt="head" />
 		</knob>
@@ -15,7 +15,7 @@
 		<knob x="130" y="20" size="21">
 			<parameter component-id="p4" alt="breath" />
 		</knob>
-		<label x="128" y="6">Breath</label>
+		<label x="128" y="6">Brth</label>
 		<knob x="156" y="20" size="21">
 			<parameter component-id="p5" alt="pitch" />
 		</knob>

@@ -12,22 +12,22 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="58" y="20" size="21">
+		<knob x="70" y="20" size="21">
 			<parameter component-id="p1" alt="fold" />
 		</knob>
-		<label x="56" y="6">Fold</label>
-		<knob x="100" y="20" size="21">
+		<label x="68" y="6">Fold</label>
+		<knob x="110" y="20" size="21">
 			<parameter component-id="p2" alt="symm" />
 		</knob>
-		<label x="98" y="6">Symm</label>
-		<knob x="142" y="20" size="21">
+		<label x="108" y="6">Symm</label>
+		<knob x="152" y="20" size="21">
 			<parameter component-id="p3" alt="cv amount" />
 		</knob>
-		<label x="138" y="6">CV amt</label>
-		<knob x="184" y="20" size="21">
+		<label x="148" y="6">CV amt</label>
+		<knob x="190" y="20" size="21">
 			<parameter component-id="p5" alt="decay" />
 		</knob>
-		<label x="181" y="6">Decay</label>
+		<label x="187" y="6">Decay</label>
 		<knob x="229" y="20" size="21">
 			<parameter component-id="p4" alt="out" />
 		</knob>

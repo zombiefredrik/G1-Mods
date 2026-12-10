@@ -3,7 +3,7 @@
 		<knob x="52" y="20" size="21">
 			<parameter component-id="p1" alt="speed" />
 		</knob>
-		<label x="50" y="6">Speed</label>
+		<label x="50" y="6">Spd</label>
 		<knob x="78" y="20" size="21">
 			<parameter component-id="p2" alt="rate" />
 		</knob>
@@ -11,11 +11,11 @@
 		<knob x="104" y="20" size="21">
 			<parameter component-id="p3" alt="accel" />
 		</knob>
-		<label x="102" y="6">Accel</label>
+		<label x="102" y="6">Acc</label>
 		<knob x="130" y="20" size="21">
 			<parameter component-id="p4" alt="doppler" />
 		</knob>
-		<label x="128" y="6">Doppl</label>
+		<label x="128" y="6">Dop</label>
 		<knob x="156" y="20" size="21">
 			<parameter component-id="p5" alt="tremolo" />
 		</knob>

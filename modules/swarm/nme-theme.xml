@@ -12,26 +12,26 @@
 		<connector x="238" y="46" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="23" y="20" size="21">
+		<knob x="48" y="20" size="21">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="21" y="6">Pitch</label>
-		<knob x="60" y="20" size="21">
+		<label x="46" y="6">Pitch</label>
+		<knob x="80" y="20" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="58" y="6">Fine</label>
-		<knob x="97" y="20" size="21">
+		<label x="78" y="6">Fine</label>
+		<knob x="112" y="20" size="21">
 			<parameter component-id="p3" alt="detune" />
 		</knob>
-		<label x="95" y="6">Detune</label>
-		<knob x="134" y="20" size="21">
+		<label x="110" y="6">Detun</label>
+		<knob x="144" y="20" size="21">
 			<parameter component-id="p4" alt="hp" />
 		</knob>
-		<label x="132" y="6">HP</label>
-		<knob x="171" y="20" size="21">
+		<label x="142" y="6">HP</label>
+		<knob x="176" y="20" size="21">
 			<parameter component-id="p5" alt="drive" />
 		</knob>
-		<label x="169" y="6">Drive</label>
+		<label x="174" y="6">Drive</label>
 		<knob x="208" y="20" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>

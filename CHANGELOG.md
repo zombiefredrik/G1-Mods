@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-10
 
+- [NME data] zombieFredrik, Claude: **the modules' names are clear of their top row's labels in NME.** NME
+  draws a module's name at the top left; on twelve of zombieFredrik's panels the first knob's label sat on
+  it or the labels ran into each other. The top row moved right of the name and spaced evenly up to its
+  last column on Circles, CSaw, CZ, Snare8, Source, Speak, StrikeFold, Swarm, Triple and Wave; labels
+  shortened on Circles (Stru, Brt), Kick9 (Dec, Pun, Acc), Monk (VCV, Brth), Rotary (Spd, Acc, Dop), Source
+  (Len, Sprd), Swarm (Detun) and TZFM (Fbk, which ran off the panel). `nme-theme.xml` only. Looked at in
+  pictures NME takes of itself with all 28 on one patch, before and after; `tests/check_nme_data.py` OK.
+
 - [NME data] zombieFredrik, Claude: **the long names of the modules by zombieFredrik end "(G1M-zF)"**
   where they ended "(G1-Mods)": the 28 modules and the three frames whose `module.json` says that author,
   their `nme-modules.xml` only. A module's long name is what NME shows in its browser and tooltips, and it
