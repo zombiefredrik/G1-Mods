@@ -15,6 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def main():
+    # A whole ROM with the OS packed (out/rom-all.bin, as most checks build) needs about 2.5 s to unpack
+    # before it answers the handshake, and g1patchtest waits 1.5 s for a ROM unless told otherwise.
+    os.environ.setdefault("G1_BOOTMS", "4000")
     failed = []
     for test in (sorted(glob.glob(os.path.join(HERE, "..", "modules", "*", "check_*.py")))
                  + sorted(glob.glob(os.path.join(HERE, "..", "system", "*", "check_*.py")))

@@ -5,6 +5,13 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Tests] zombieFredrik, Claude: **`tests/run_all.py` sets `G1_BOOTMS=4000` unless it is set.** Most
+  checks build a whole ROM with the OS packed, which needs about 2.5 s to unpack before it answers the
+  handshake, and g1patchtest waits 1.5 s for a ROM; without it about forty checks failed at the
+  handshake for anyone who did not know to set it. Checked: the suite at `room` 19173d5 with
+  `G1_BOOTMS` unset failed 43 checks at the handshake; with 6,000, 53 of 55 passed (a CSaw check and
+  NME's data behind a newer commit, neither from the wait).
+
 - [Lucy] zombieFredrik, Claude: **A lane at 88 cycles on its dearest tick where it was 170** (102 told the
   OS, about 3 % of a DSP; it was 196, 6 %): four lanes cost about what the four-channel Lucy did. Fredrik:
   "sure .. kör". Half of a lane was the clock's edges and guess, done every tick; now every tick only counts
