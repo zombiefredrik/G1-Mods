@@ -38,13 +38,18 @@ it was written, with a dated note where it no longer holds.
   four blocks of 32 subtypes for all the frames together, all four in use (frame8 has two).
 - **Room.** The modules no longer have to fit the 14 KB of RAM: the OS goes packed into the flash
   and the modules' data stay there. All 48 modules and the panel functions on Clavia's 3.03b make
-  an OS update of 342,872 bytes, of the 393,184 an update has room for.
+  an OS update of 342,872 bytes, of the 393,184 an update has room for. What is tight is the
+  modules' 68k side (their parameter routines and tables): it is a package of its own, copied to
+  RAM at every start, and with the panel functions it is 64,188 bytes of the 65,536 it has.
 - **Nothing to choose.** With room for all of them the builder builds every module, so every G1
   with G1-Mods has the same ones and a patch made on one opens on another. A new module has to
   fit beside all the others: the web builder's bar shows what an update has left, and
   `tests/check_web_bundle.py` that the page builds what the command line builds.
 - **A DSP's cycles are what a patch meets first.** A module's load is counted from its code as the
-  DSP spends it, and NME's meter shows it: a patch over a DSP's cycles gets no voice at all.
+  DSP spends it, and NME's meter shows it: a patch over a DSP's cycles gets no voice at all, and a
+  voice has to fit one DSP. The early ports are the heavy ones (Circles 75 % of a DSP, CZ 40, LPG
+  37, Swarm 36 on 2026-12-11) and are being cut down, as the Acid filter and Triple were that day
+  (from 46 and 79 % to 22.5 and 25.8); each module's page on the site has its share as it is now.
 
 ## Only eleven types left (2026-10-17; see "Where it stands")
 
@@ -61,8 +66,9 @@ than this list has, and they have to be chosen:
   its modes.
 - **Virtual modules in NME** (to do): NME shows each variant as a module of its own, with its
   panel and name, and writes them all as one type with a hidden parameter that fixes the mode.
-  One type then gives a family of 4–6 small modules. *(2026-12: done, as the frames' variants; a
-  variant loads only its own code, so it need not be small.)*
+  One type then gives a family of 4–6 small modules. *(2026-12: done, as the frames' variants. A
+  variant loads only its own code into the DSP, so it need not be small there; what it has to
+  watch is its 68k side and its cycles: "Where it stands".)*
 - **What a G1 module already does well is not ported again.**
 - `patch_rom.py` refuses a type not in `FREE_TYPES`.
 - **Room for code is the other limit (2026-10-17)**: the package runs from 14 KB of RAM the OS
@@ -365,9 +371,11 @@ All 13 modules play on one real G1. What is left before G1-Mods goes public, in 
 3. **The install guide** (`docs/INSTALL.md`, done) and a `CONTRIBUTING.md` (a module in its
    author's repo, its tests, nothing of Clavia's).
 4. **A private beta**: two or three owners of a real G1 install a build and go back.
-   *(2026-12-11: every module of December has played on a second real G1, a Nord Modular Key,
-   but for the two prototypes. That Key hangs at some of its starts with the build that has
-   every module and the panel functions; the cause is not found yet.)*
+   *(2026-12-11: the modules of December have played on a second real G1, a Nord Modular Key,
+   but for Op4, Lucy and KnobCV, which came after the last build put on it; the Acid filter and
+   Triple played there as they were before they were rewritten for cycles on 2026-12-11. That
+   Key hangs at some of its starts with the build that has every module and the panel
+   functions; the cause is not found yet.)*
 5. **Publish together**: this repo public (a last look through the history for Clavia's code),
    NME's release with the layer, and the builder page on GitHub Pages under a subdomain of
    animatek.net. Patreon's post first, then NME's tag (it tells every user).

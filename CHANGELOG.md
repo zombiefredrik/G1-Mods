@@ -5,6 +5,12 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Docs] zombieFredrik, Claude: **`PORTING.md`, two things put right** (from the session that keeps `room`):
+  Op4 has not played on the Key either (it came after the last build put there), and the Acid filter and
+  Triple played there as they were before today's rewrite; and beside "a variant need not be small" the two
+  things it has to watch: the modules' 68k package (64,188 bytes of 65,536 with the panel functions) and a
+  voice's cycles (Circles 75 % of a DSP, CZ 40, LPG 37, Swarm 36 today; the figures are the site's bundle's).
+
 - [Docs] zombieFredrik, Claude: **`PORTING.md` brought up to where it stands** (Fredrik: "denna borde vi väl
   kolla igenom och uppdatera också"). It described October: eleven free types, 14 KB for code, modules to
   tick, and none of December's modules. New section "Where it stands": every type number is given and a new
