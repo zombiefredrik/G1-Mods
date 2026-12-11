@@ -5,6 +5,21 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [CSaw] zombieFredrik, Claude: **131 cycles on its dearest sample where it was 215** (31 % of a DSP as
+  the OS is told; 19 now). The same saw, notch, polyBLEP and overdrive. **Three turns, one a sample:**
+  0 the increment and the notch's end (as inc times (3 + 60 w) / 64, shifted, where it was a row of
+  additions); 1 s, -s, s / 4 and the two steps' K with Clean already in them; 2 the increment as a
+  shift that makes it 1/2 .. 1 and a quarter over that, and the increment and the notch's end taken
+  with them. **A sample next to a step multiplies where it divided** (12 steps): 1 - e / inc is a
+  quarter less e, shifted, times that quarter, then shifted back. The rounding's sign is which of two
+  copies of those eleven instructions the sample runs, one adding and one subtracting, where K was
+  negated. Level's routine sends a quarter of Level. **What is given up:** the Width's and the Notch's
+  CV are taken 32,000 times a second where it was every sample. **Against the build before, the same
+  patch in both ROMs, fourteen settings** (Width and Notch at both ends, Clean 0, 64 and 127, Pitch 40
+  to 112, Fine 90, Level 64): the RMS within 0.01 dB in every one, the first sixteen harmonics within
+  0.3 dB where they are less than 50 dB under the strongest (1.0 dB for one of them at Notch 0).
+  `check_csaw.py` OK, twelve checks, every figure the same as before to its last digit. `csaw.asm` is
+  written by a generator (`tools/g1mods_port/csaw/gen_csaw.py` in the private repo). Not on a real G1.
 - [Swarm] zombieFredrik, Claude: **135 cycles on its dearest sample where it was 245** (36 % of a DSP
   as the OS is told; 20 now). The same seven saws, overdrive and highpass. **Seven phases are two
   words.** Saw i runs at inc + (i - 3) delta, so its phase is P + (i - 3) Q + c_i: P the sum of the
