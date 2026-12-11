@@ -5,6 +5,17 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Docs] zombieFredrik, Claude: **`PORTING.md` brought up to where it stands** (Fredrik: "denna borde vi väl
+  kolla igenom och uppdatera också"). It described October: eleven free types, 14 KB for code, modules to
+  tick, and none of December's modules. New section "Where it stands": every type number is given and a new
+  module comes as a frame's variant, the OS update with all 48 modules and the panel functions is 342,872
+  bytes of 393,184, the builder builds them all, a DSP's cycles are what a patch meets first. A table of
+  the 31 variants (frame's type, subtype, rate, status, what, folder and test), written from
+  `registry.json` and each `module.json`; Note Out and CCOut in the table of what is on the OS. The text
+  agreed in October is kept, with a dated note where it no longer holds (the virtual modules, the registry,
+  the builder's ticks, the notices, the private beta). The site's note about free types says the same when
+  none is free ("0 type numbers are still free ()" before). Seen on the page served locally.
+
 - [Triple] zombieFredrik, Claude: **175 cycles on its dearest sample where it was 533: a third.** It was
   79 % of a DSP as the OS is told; it is 26. The same pitches, table, shapes and mix. **The pitches in
   eight turns, one a sample:** each oscillator's octaves to an increment (the cubic for a power of two,

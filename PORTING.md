@@ -22,7 +22,31 @@ G1 already has when they do more. Updated as modules get ported. How a module is
 **DSP words** is the size of the module's code in the G2 demo (its parts added, approximate):
 a guide to the effort, not code to copy. Our code is written new.
 
-## Only eleven types left
+## Where it stands (2026-12-11)
+
+The two limits this list was written under have moved (zombieFredrik, December 2026; `NOTES.md`,
+"More than 128 types: escape frames" and the sections after it). What follows them below is kept as
+it was written, with a dated note where it no longer holds.
+
+- **Types.** Every free type number is given now (`modules/registry.json`: `free` is empty), and a
+  new module no longer needs one. Three of the numbers are **frames** (109, 116 and 119: for 8, 16
+  and 40 parameters): a type that holds many modules, each a **variant** with a subtype of its own,
+  given for ever as a type is (the patch keeps the frame's type, and the subtype in the module's
+  custom value 0). NME shows a variant as a module of its own, with its panel and name: the
+  "virtual modules" planned below. 31 modules are variants today. What a frame limits: a variant
+  has at most its frame's parameters and its connectors (12 inputs, 10 outputs), and the OS has
+  four blocks of 32 subtypes for all the frames together, all four in use (frame8 has two).
+- **Room.** The modules no longer have to fit the 14 KB of RAM: the OS goes packed into the flash
+  and the modules' data stay there. All 48 modules and the panel functions on Clavia's 3.03b make
+  an OS update of 342,872 bytes, of the 393,184 an update has room for.
+- **Nothing to choose.** With room for all of them the builder builds every module, so every G1
+  with G1-Mods has the same ones and a patch made on one opens on another. A new module has to
+  fit beside all the others: the web builder's bar shows what an update has left, and
+  `tests/check_web_bundle.py` that the page builds what the command line builds.
+- **A DSP's cycles are what a patch meets first.** A module's load is counted from its code as the
+  DSP spends it, and NME's meter shows it: a patch over a DSP's cycles gets no voice at all.
+
+## Only eleven types left (2026-10-17; see "Where it stands")
 
 **The G1 has room for 128 module types (0–127), and that cannot grow**: the OS's table has 128
 entries and a patch keeps a module's type in 7 bits. Clavia's take 110 of them; G1-Mods uses 6, 41, 42, 55, 56, 101,
@@ -37,7 +61,8 @@ than this list has, and they have to be chosen:
   its modes.
 - **Virtual modules in NME** (to do): NME shows each variant as a module of its own, with its
   panel and name, and writes them all as one type with a hidden parameter that fixes the mode.
-  One type then gives a family of 4–6 small modules.
+  One type then gives a family of 4–6 small modules. *(2026-12: done, as the frames' variants; a
+  variant loads only its own code, so it need not be small.)*
 - **What a G1 module already does well is not ported again.**
 - `patch_rom.py` refuses a type not in `FREE_TYPES`.
 - **Room for code is the other limit (2026-10-17)**: the package runs from 14 KB of RAM the OS
@@ -45,7 +70,9 @@ than this list has, and they have to be chosen:
   next big module needs more room found first (`NOTES.md`, "Room for code"), or the builder.
 - Not doing: widening the type to more bits (the OS's loader, connections, patch and SysEx, and
   NME): a great deal of reverse engineering and patches nothing else could read. At most, a day
-  to see whether the OS keeps the type in a whole byte inside.
+  to see whether the OS keeps the type in a whole byte inside. *(2026-12: done another way,
+  the frames: the type in a patch stays 7 bits, and a variant gets an internal type from 128 to
+  255, in a type table moved to where there is room for them.)*
 
 **The plan agreed with Javier (2026-10-17): a type per family, not per module**, with the virtual
 modules of NME. Two families go into types G1-Mods already uses: a type can have the inputs and
@@ -76,7 +103,48 @@ outputs of all its variants and each panel shows its own.
 | Bits (BinCounter, ADConv, DAConv) | 41 | ✅ | Clk, Rst, In, B1–B8; Out, Bit 1–8; Mode (Count, A>D, D>A); eight LEDs (`modules/bits/bits.asm`, `modules/bits/check_bits.py`). |
 | Level (ModAmt, MinMax, T&H, WindSw) | 42 | ✅ | A, B; Out 1, Out 2; Mode, Amount, Lo, Hi (`modules/level/level.asm`, `modules/level/check_level.py`). Control rate. |
 | Envelope (ADDSR, H, D, AHD) | 55 | ✅ | Gate; Env, End; Gate/Trig, Attack, Decay 1, Level 1, Decay 2, Sustain, Release (`modules/envelope/env.asm`, `modules/envelope/check_envelope.py`). Control rate; no time modulation inputs (the Mod AHD's) yet. |
+| Note Out (the G2's NoteSend) | 60 | ✅ | A gate and a note to the MIDI OUT (`modules/note-out/`, `check_note_out.py`). Two in one patch hang a real G1 (README, known issue #9). |
+| CCOut (the G2's CtrlSend) | 122 | ✅ | A controller change to the MIDI OUT (`modules/ctrl-send/`, `check_ctrl_send.py`). |
 | Osc String | 56 | ✅ | Trig, Pitch, Exc; Out; Note, Decay, Damp (`modules/osc-string/string.asm`, `modules/osc-string/check_osc_string.py`). Audio rate. Lowest note about 94 Hz (a 1,024-word line); lower would need the line run at half or a quarter of the rate. Javier played it (2026-10-17): it works. |
+
+### As variants of a frame (zombieFredrik, December 2026)
+
+Modules of our own, not ports of the G2's; each has a page on the site with what every control,
+input and output is for. "Type" is the frame's type number and the variant's subtype.
+
+| Module | Type · variant | Rate | Status | What it is |
+| --- | --- | --- | --- | --- |
+| Fold | 109 (frame8) · 1 | audio | ✅ | A Serge-style wavefolder: Fold, Symm, a CV for the fold. (`modules/fold/`, `check_fold.py`) |
+| TZFM | 109 (frame8) · 2 | audio | ✅ | A sine with linear FM through zero, a slave oscillator, with feedback. (`modules/tzfm/`, `check_tzfm.py`) |
+| StrikeFold | 109 (frame8) · 3 | audio | ✅ | A wavefolder that is a VCA at the bottom of its range, with a Strike input. (`modules/strikefold/`, `check_strikefold.py`) |
+| LPG | 109 (frame8) · 4 | audio | ✅ | A vactrol low pass gate after the Buchla 292, with a Ping input. (`modules/lpg/`, `check_lpg.py`) |
+| CSaw | 109 (frame8) · 16 | audio | ✅ | The notched saw, after Braids; a slave oscillator. (`modules/csaw/`, `check_csaw.py`) |
+| Swarm | 109 (frame8) · 17 | audio | ✅ | Seven saws around one pitch, overdrive and a highpass, after Braids; a slave oscillator. (`modules/swarm/`, `check_swarm.py`) |
+| Byte | 109 (frame8) · 18 | audio | ✅ | Bytebeat: a counter and sixteen one-line formulas, eight bits out. (`modules/byte/`, `check_byte.py`) |
+| Acid | 109 (frame8) · 19 | audio | ✅ | The TB-303's filter: a four-stage ladder with a highpass in its feedback, after Open303. (`modules/acid/`, `check_acid.py`) |
+| CZ | 109 (frame8) · 20 | audio | ✅ | Casio's phase distortion: seven waves, six windows, DCW; a slave oscillator. (`modules/cz/`, `check_cz.py`) |
+| Triple | 109 (frame8) · 21 | audio | ✅ | Three oscillators of one shape, the second and third at an interval each; a slave oscillator. (`modules/triple/`, `check_triple.py`) |
+| Chip | 109 (frame8) · 22 | audio | ✅ | The NES's, the Game Boy's and the SID's waves in one oscillator; a slave oscillator. (`modules/chip/`, `check_chip.py`) |
+| Circles | 109 (frame8) · 23 | audio | ✅ | Sixteen tuned resonators that ring when struck: a modal resonator. (`modules/circles/`, `check_circles.py`) |
+| Kick8 | 109 (frame8) · 24 | audio | ✅ | A bass drum after the TR-808's circuit. (`modules/kick8/`, `check_kick8.py`) |
+| Snare8 | 109 (frame8) · 25 | audio | ✅ | A snare drum after the TR-808's circuit. (`modules/snare8/`, `check_snare8.py`) |
+| Hat8 | 109 (frame8) · 26 | audio | ✅ | A hi-hat after the TR-808's circuit: six squares through a band-pass. (`modules/hat8/`, `check_hat8.py`) |
+| Kick9 | 109 (frame8) · 27 | audio | ✅ | A bass drum of the TR-909's kind. (`modules/kick9/`, `check_kick9.py`) |
+| Snare9 | 109 (frame8) · 28 | audio | ✅ | A snare drum of the TR-909's kind. (`modules/snare9/`, `check_snare9.py`) |
+| Hat9 | 109 (frame8) · 29 | audio | ✅ | A closed and an open hi-hat as two short recordings, played back as pulses. (`modules/hat9/`, `check_hat9.py`) |
+| Trio | 109 (frame8) · 30 | audio | ✅ | Three chip oscillators that work on each other: ring, sync and ANDed waves; a slave oscillator. (`modules/trio/`, `check_trio.py`) |
+| Rotary | 109 (frame8) · 31 | audio | ✅ | A rotary speaker: a horn and a drum that turn at their own speeds, the horn in stereo. (`modules/rotary/`, `check_rotary.py`) |
+| Monk | 109 (frame8) · 32 | audio | ✅ | A voice that sings vowels: three formants and breath; a slave oscillator. (`modules/monk/`, `check_monk.py`) |
+| ChipArp | 109 (frame8) · 33 | control | ✅ | The home computers' arpeggio: a chord's notes in turn, faster than a note. (`modules/chiparp/`, `check_chiparp.py`) |
+| Source | 109 (frame8) · 34 | control | ✅ | A looping shift register that chance rewrites, with a data input and shaped values. (`modules/source/`, `check_source.py`) |
+| Reverb | 109 (frame8) · 35 | audio | ✅ | A large reverb for the common area: four diffusers and a loop of two tanks. (`modules/reverb/`, `check_reverb.py`) |
+| Wave | 109 (frame8) · 36 | audio | ✅ | A wavetable oscillator that scans a bank of eight waves; the bank chosen with a knob. (`modules/wave/`, `check_wave.py`) |
+| Speak | 109 (frame8) · 37 | audio | ✅ | Speech from LPC frames; a phrase chosen with a knob. (`modules/speak/`, `check_speak.py`) |
+| KnobCV | 109 (frame8) · 38 | control | 🟡 prototype | A CV that turns the parameter a panel knob is assigned to. (`modules/knobcv/`, `check_knobcv.py`) |
+| Organ | 116 (frame16) · 2 | audio | ✅ | A tonewheel organ's voice: nine drawbars, percussion and a key click. (`modules/organ/`, `check_organ.py`) |
+| Divider | 119 (frame40) · 1 | control | ✅ | A rotating clock divider with two rows of sixteen buttons. (`modules/divider/`, `check_divider.py`) |
+| Op4 | 119 (frame40) · 2 | audio | ✅ | A voice of four FM operators, eight algorithms, an envelope each. (`modules/op4/`, `check_op4.py`) |
+| Lucy | 119 (frame40) · 3 | control | 🟡 prototype | Four clocked channels off one clock: rates, shapes, swing, Euclidean patterns, dice and chaos. (`modules/lucy/`, `check_lucy.py`) |
 
 ## Modules only the G2 has
 
@@ -141,9 +209,9 @@ outputs of all its variants and each panel shows its own.
 | Osc Phase Mod | ~60 | Medium | ⬜ | |
 | Noise Osc | ~60 | Medium | ⬜ | Tuned noise. |
 | Metallic Noise | 60 | Medium | ⬜ | |
-| Driver, Resonator | ~60 | Medium | ⬜ | Physical-model parts. |
+| Driver, Resonator | ~60 | Medium | ⬜ | Physical-model parts. Of our own, not the G2's: Circles, a modal resonator (frame8 · 23). |
 | Osc String | 221 + delay | Hard | ✅ | Karplus-Strong: the string is a delay line; 2K words reach down to ~47 Hz, so it fits, but it is the biggest code here. |
-| FM Operator, DX Router | 50–130 | Hard | ⬜ | The demo blocks and leaves them out: no reference until the G2 firmware is read. |
+| FM Operator, DX Router | 50–130 | Hard | ⬜ | The demo blocks and leaves them out: no reference until the G2 firmware is read. Of our own, not the G2's: Op4, a whole voice of four operators (frame40 · 2). |
 
 ### Filters and EQ
 
@@ -162,7 +230,7 @@ outputs of all its variants and each panel shows its own.
 | FreqShift | ~126 | Medium | ⬜ | Bode shifter, no long memory. |
 | PShift | ~150 + buffer | Hard | ⬜ | Needs tens of ms; at the limit of 2K words. |
 | Scratch | ~80 + buffer | Hard | ⬜ | |
-| Reverb | 387 + long buffers | Emulator only | ⬜ | The G2's long reverb needs far more memory than a G1 DSP has. A small one of our own does fit: see "New modules of our own". |
+| Reverb | 387 + long buffers | Emulator only | ⬜ | The G2's long reverb needs far more memory than a G1 DSP has. A reverb of our own does fit: Reverb (frame8 · 35), see "New modules of our own". |
 
 ### Delays
 
@@ -227,7 +295,10 @@ Ideas built from what is known now. Same scale of feasibility.
 | Turing Machine | After Music Thing Modular's: a looping shift register whose bits may flip at random. Clk (and Rst); outputs **CV** (the low 8 bits as a level) and **Gate** (bit 0); a **probability** knob (locked at one end, random in the middle, locked and inverted, twice as long, at the other), a **Lock** button as a shortcut, and a **length** (2–16 steps); **8 LEDs**, one per bit. | Easy–Medium | 🟡 (type 124) | Cheap for the DSP: the register fits in one word (24 bits) and a clock costs ~20 instructions; the coin toss reuses the Noise S&H's noise. Its 8 LEDs are the hard part: the G1's OS keeps **one plain LED per module** (`NOTES.md`, "Plain LEDs"). Options: the meter list (a `led-array` 0–255 showing the register, drawn by NME as 8 LEDs), which also gives the FlipFlop a NotQ LED. Idea from Javier, 2026-10-16. |
 | Scale Quantizer | After JW-Modules' Quantizer (Javier, 2026-10-17): a pitch to the nearest note of a scale picked by name on a root, easier than the G1's KeyQuant and its twelve buttons. | Easy | ✅ (type 125) | A 12-word table per scale, written by the Scale routine; the mod 12 by a multiply. |
 | Scope | Shows a signal's waveform in the editor. | Hard (real G1) · Medium (G1-Emu) | ⬜ | The DSP can capture a block of samples into X; getting it to the editor is the hard part: the OS sends module values a few times a second and 7 bits at a time (`Meters`), far too little for a waveform, so a real G1 would need a new SysEx message from the 68k. In G1-Emu the emulator can read the DSP's memory itself and send it to NME over the direct link. Javier's idea, 2026-10-16. |
-| Small reverb | A short room or plate: a few combs and allpasses, run at a lower rate (24 kHz) to stretch the memory. | Hard | ⬜ | At 24 kHz the 4K data words of one DSP make ~170 ms of delay line, enough for a small Schroeder-type reverb, but it takes nearly all of that DSP's memory, so a patch with it gets fewer voices. Not the G2's long hall. The G1 patches that already make a reverb from many short Delays prove short networks work. |
+| Small reverb | A short room or plate: a few combs and allpasses, run at a lower rate (24 kHz) to stretch the memory. | Hard | ✅ built another way: Reverb (frame8 · 35), four diffusers and a loop of two tanks, in the common area | At 24 kHz the 4K data words of one DSP make ~170 ms of delay line, enough for a small Schroeder-type reverb, but it takes nearly all of that DSP's memory, so a patch with it gets fewer voices. Not the G2's long hall. The G1 patches that already make a reverb from many short Delays prove short networks work. |
+
+The modules that came as a frame's variants in December 2026 (oscillators, filters, drums, the
+reverb, the clocks and patterns) are in the table "As variants of a frame" above.
 
 ## G2 versions of modules the G1 has, that do more
 
@@ -265,13 +336,15 @@ mods in an emulator of his own). Before it grows, in this order:
    the same.
 2. ✅ **A registry of type numbers** (`modules/registry.json`): each accepted module keeps its
    type for ever, so a patch opens on any build that has that module. Only six are left (60, 93,
-   109, 116, 119, 122): the registry is where it is decided which modules get one.
+   109, 116, 119, 122): the registry is where it is decided which modules get one. *(2026-12:
+   none is left; a new module asks the registry for a subtype in a frame.)*
 3. **Publish G1-Mods on GitHub**, public, GPLv3 like G1-Emu: README (no ROM or OS given, it builds
    from yours, the notices below), CONTRIBUTING (the module folder in your own repo, the tests,
    nothing of Clavia's). Before: check the whole history for anything of Clavia's. Ask Javier
    before publishing.
 4. **The builder** (see "The builder and the catalogue" below): pick your OS, tick modules, get
-   the ROM; with it NME telling the modified OS apart. NME's side is ready (2026-10-18, branch
+   the ROM *(2026-12-11, a proposal: no ticks, the builder builds every module; "Where it
+   stands")*; with it NME telling the modified OS apart. NME's side is ready (2026-10-18, branch
    `mods-layer`, local): the modules in a layer of their own (`data/mods-modules.xml`), offered
    only to a synth whose OS has them (per synth: a Clavia OS can sit next to a modified one),
    their widths from data. The builder marks the OS: its IAm says 3.09 instead of 3.03, which
@@ -292,6 +365,9 @@ All 13 modules play on one real G1. What is left before G1-Mods goes public, in 
 3. **The install guide** (`docs/INSTALL.md`, done) and a `CONTRIBUTING.md` (a module in its
    author's repo, its tests, nothing of Clavia's).
 4. **A private beta**: two or three owners of a real G1 install a build and go back.
+   *(2026-12-11: every module of December has played on a second real G1, a Nord Modular Key,
+   but for the two prototypes. That Key hangs at some of its starts with the build that has
+   every module and the panel functions; the cause is not found yet.)*
 5. **Publish together**: this repo public (a last look through the history for Clavia's code),
    NME's release with the layer, and the builder page on GitHub Pages under a subdomain of
    animatek.net. Patreon's post first, then NME's tag (it tells every user).
@@ -326,9 +402,11 @@ holds anything of Clavia's, and a built OS never leaves the user's computer.
   window. `patch_rom.py` stays as the reference: both must give the same image, byte for byte.
 - **The site is static** (Vercel or GitHub Pages): a page per module (what it does, an audio
   example, a capture of its NME panel), ticks with a bar filling as room is spent, and a build
-  button. No server: nothing is uploaded.
+  button. No server: nothing is uploaded. *(2026-12-11, a proposal: a list in place of the ticks,
+  and the bar shows the OS update against an update's room.)*
 
-**What makes the G1 different from Modwerk's machines:** the limit is the types, not the code
+**What makes the G1 different from Modwerk's machines** *(as it was before the frames and the
+packed OS; now neither is the first limit, a DSP's cycles are)*: the limit is the types, not the code
 (about 14 types in all against the Digitakt's 128 KB of room), so the catalogue grows by
 families (one type, several virtual panels in NME), and the type registry (step 2 above) is the
 heart of it: a number given is given for ever. CI cannot hold the OS, so on GitHub only the
@@ -366,7 +444,9 @@ We make the tool. We are not responsible for anyone's G1, nor for the modules ot
   and its DSP56300 core come from it), so Gearmulator is credited on the site, the README and the
   licences page.
 
-**The notices** (drafts, for the site, the README and the builder; in English like the rest):
+**The notices** (drafts of 2026-10-17, for the site, the README and the builder; in English like the
+rest. What the site says now is in `web/index.html`: it has been on real G1s since, and with one
+set of modules for everybody it is patches that are shared, not a list of modules):
 
 - *Independence:* "An independent, unofficial project. Not affiliated with, endorsed by or
   supported by Clavia."
@@ -386,7 +466,7 @@ We make the tool. We are not responsible for anyone's G1, nor for the modules ot
 
 - **Asked for after the first post (2026-10-17, Facebook and Patreon)**, to weigh, not promised:
   a sequential switch matrix (WMD SSM), a VCA or matrix mixer, an LFO synced to the DAW (MIDI
-  clock), a control sequencer, 8-1/1-8 switches (planned: type 101 and NME panels), the Event
+  clock; *2026-12: Lucy follows a ClkGen, and so a MIDI clock*), a control sequencer, 8-1/1-8 switches (planned: type 101 and NME panels), the Event
   Seq sending to MIDI out and its Random button triggerable from a patch. An oscilloscope in NME
   (Cristiano Silva, who works on mods for the Micro Modular in an emulator of his own).
 
@@ -395,7 +475,8 @@ We make the tool. We are not responsible for anyone's G1, nor for the modules ot
   cents and a KBT button. Ours was written from the textbook Karplus-Strong, not from the G2's
   code, and Javier likes it as it is: add a Cent knob and KBT on/off to it, keeping Trig and Exc.
 
-- **An OS builder: pick your modules** (Javier, 2026-10-17, as Eurorack firmwares that let you
+- **An OS builder: pick your modules** *(built; since 2026-12 there is room for every module, so
+  the proposal is that it builds them all)* (Javier, 2026-10-17, as Eurorack firmwares that let you
   choose which apps fit): a library of every G1-Mods module, a window where the user ticks the
   ones they want with a bar filling as the room for code (and the types) is spent, and a button
   that builds their OS from their own OS file. Rules so patches stay portable: each module keeps

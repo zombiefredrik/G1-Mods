@@ -670,7 +670,7 @@ function paintFigures() {
   if (!bundle) return;
   $("riskNotice").innerHTML = tx("<strong>Experimental on a real G1.</strong> A modified OS may lose your patches and may leave your synth unusable. Recovery is not guaranteed. You use it entirely at your own risk. Try everything in G1-Emu first.");
   const free = bundle.free || [];
-  $("freeNote").innerHTML = tx("%0 type numbers are still free (%1), so the catalogue grows by families: one type, several panels in NME. What is left of each module, and the G2's modules still to port, is in <a href=\"https://github.com/animatek/G1-Mods/blob/main/PORTING.md\" target=\"_blank\" rel=\"noopener\">PORTING.md</a>.", free.length, free.join(", "));
+  $("freeNote").innerHTML = !free.length ? tx("Every type number is given, so a new module comes as a variant of a frame: one type, many modules, each with its own panel in NME. Where it stands, and the G2's modules still to port, is in <a href=\"https://github.com/animatek/G1-Mods/blob/main/PORTING.md\" target=\"_blank\" rel=\"noopener\">PORTING.md</a>.") : tx("%0 type numbers are still free (%1), so the catalogue grows by families: one type, several panels in NME. What is left of each module, and the G2's modules still to port, is in <a href=\"https://github.com/animatek/G1-Mods/blob/main/PORTING.md\" target=\"_blank\" rel=\"noopener\">PORTING.md</a>.", free.length, free.join(", "));
 }
 
 async function init() {
