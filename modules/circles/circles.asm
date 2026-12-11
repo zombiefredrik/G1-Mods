@@ -10,425 +10,467 @@
 ; sixteenth partial is at 4.8 times its place). Damping d: r_n = 1 - eps (1 + 4 n/16), eps =
 ; (1 - d)^4 / 1000 + 4e-6, so the high partials die first. Brightness b: the gain falls with n
 ; as 1 - 2 (n/16) (1 - b), down to none. Position p: the gain follows |sin(pi n (0.03 + p/2))|,
-; the comb of where a string is struck. A partial past 0.9 of Nyquist is silent. The three CVs
-; add to their knobs, 4 times, held to 0..1.
-; One partial's c = r cos(w) / 4, r^2 and g are worked out again every fourth sample (all 16 in
-; 64 samples, 1.5 kHz each); the resonators run every sample.
-; X data (128 words): [0] Pitch's ratio, [1] Structure, [2] Brightness, [3] Damping, [4]
-; Position, [5] Level (fractions; all written by their routines), [6] the count 0..63, [7] the
-; partial being worked out, [8] f0 / fs, [9]-[11] Structure, Brightness and Damping with their
-; CVs, [12] n/16, [13] 2 f_n / fs, [14] r_n, [15] the gain so far, [16] not used, [17] a word
-; to use, [18]-[28] constants (build.py names them), [29]-[30] not used, [31] 128, [32]-[47]
-; n/16 for n = 1..16, [48]-[127] the partials, five words each: c, y1, r^2, y2, g.
+; the comb of where a string is struck. A partial past a quarter of the sample rate (24 kHz) is
+; silent. The three CVs add to their knobs, 4 times, held to 0..1.
+; A module costs what its dearest sample costs. One partial's three coefficients are worked out
+; in four stages, one a sample (all 16 in 64 samples, 1.5 kHz each): 0 f0 / fs, the three knobs
+; with their CVs, the level's share and eps; 1 the partial's r, the brightness's weight and the
+; stretch; 2 the position's weight, the partial's frequency and its cosine; 3 the three words,
+; and the next partial.
+; The resonators run every sample, seven instructions each. The coefficient is kept as
+; 2 r cos(w) - 1, so y = y1 + (2 r cos(w) - 1) y1 - r^2 y2 + g x with nothing doubled; the sum
+; takes each partial's last output as it is read, so Out is a sample late; and the new output
+; is written where the one of two samples ago was. So a partial's two outputs change places
+; every sample: an even stage's sample walks the partials up (the first of a partial's five
+; words is y1, the last y2), an odd stage's walks them down (the last is y1, the first y2).
+; X data (44 words; the last is the first of the partials' 80):
+; [0] this sample's stage, as its distance from the jump, [1] the partial's n/16,
+; [2] where its three coefficients are, [3] the words of all this data, with the partials',
+; [4] Level, [5] stage 1: the next stage's distance,, [6] 1,, [7] r_n,, [8] the gain so far,,
+; [9] 0.96: the stretch is 3.84 s^2 u^2,, [10] 1/8,,
+; [11] an eighth of the stretch, 1 + 3.84 s^2 u^2,, [12] the last word of the partials,
+; [13] stage 3: the next stage's distance,, [14] 1/8,,
+; [15] 1/16: from one partial's n/16 to the next's, and the first's,,
+; [16] the last word of the partials,, [17] the first partial's coefficients,
+; [18] stage 0: the next stage's distance,, [19] Pitch's ratio (8.16),, [20] 1,, [21] f0 / fs,,
+; [22] Structure,, [23] Structure with its CV,, [24] Brightness,, [25] Brightness with its CV,,
+; [26] Damping,, [27] 1/4,, [28] the level's share, (d^2 + 1/4) / 16,,
+; [29] 1e-3: eps = d^4 / 1000 + 4e-6,, [30] 4e-6,, [31] eps,
+; [32] stage 2: the next stage's distance,, [33] Position,,
+; [34] 0.06: Position's offset, 0.03, times u,, [35] 1,,
+; [36] 1/2: a partial past it (a quarter of the sample rate, 24 kHz) is silent,,
+; [37] cos(pi v) / 4 = c0 + z (c1 + z (c2 + z (c3 + z c4))), z = (2 v)^2: c4,, [38] c3,,
+; [39] c2,, [40] c1,, [41] c0, 1/4,, [42] the partial's cos(w) / 4,
+; [43] the first partial's first word: the sixteen partials start here, five words each (an output, 2 r cos(w) - 1, g, r^2, the other output).
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
-; after it. r2 points into the table and walks the partials.
+; after it. r1 goes to the partial being worked out, r2 walks the partials.
 
     move x:$0,x0            ; @in0  x0 = the master's increment, four times
-; --- the count; every fourth sample one partial's coefficients
-    move x:(r3+$6),a
-    add #<$1,a
-    and #<$3f,a
-    move a1,x:(r3+$6)
-    move a1,x1
-    and #<$3,a
-    tst a
-    bne reson
+    move x:(r3),a
+    move a1,r1
+jumpt:
+    bra r1                  ;       @to s0 s1 s2 s3
+; === stage 1: r_n = 1 - eps (1 + 4u); the brightness's weight 1 - 2u (1 - b) onto the level's share; an eighth of
+;     the stretch, 1 + 3.84 s^2 u^2
+s1:
+    lua (r3+$5),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$1),x0
+    move x:(r3+$1f),b
+    move b,y1
+    mpy x0,y1,a x:(r2)+,x1
+    asl #$2,a,a             ;       4 u eps
+    add a,b
     tfr x1,a
-    asr #$2,a,a
-    move a1,x:(r3+$7)       ; the partial, 0..15
-; --- f0 / fs from the master and Pitch's ratio
-    move x:(r3),y0          ; Pitch's ratio
-    mpy y0,x0,a
-    asl #$6,a,a             ; f0 / fs
-    move a,x:(r3+$8)
-; --- the three CVs onto their knobs, clamped 0..1
-    move x:$0,y1            ; @in1  y1 = Struct CV
-    move y1,a
-    asl #$2,a,a
-    move x:(r3+$1),x1
-    add x1,a
-    tst a
-    bge sc1
-    clr a
-sc1:
-    move x:(r3+$12),x1
-    cmp x1,a
-    ble sc2
-    move x1,a
-sc2:
-    move a,x:(r3+$9)
-    move x:$0,y1            ; @in2  y1 = Bright CV
-    move y1,a
-    asl #$2,a,a
-    move x:(r3+$2),x1
-    add x1,a
-    tst a
-    bge bc1
-    clr a
-bc1:
-    move x:(r3+$12),x1
-    cmp x1,a
-    ble bc2
-    move x1,a
-bc2:
-    move a,x:(r3+$a)
-    move x:$0,y1            ; @in3  y1 = Damp CV
-    move y1,a
-    asl #$2,a,a
-    move x:(r3+$3),x1
-    add x1,a
-    tst a
-    bge dc1
-    clr a
-dc1:
-    move x:(r3+$12),x1
-    cmp x1,a
-    ble dc2
-    move x1,a
-dc2:
-    move a,x:(r3+$b)
-; --- u = n/16 from its table
-    move r3,a
-    add #<$20,a             ; the table of n/16
-    move x:(r3+$7),x0
-    add x0,a
-    move a1,r2
-    nop
-    move x:(r2),x0
-    move x0,x:(r3+$c)
-; --- q = 2 f_n / fs = 32 (f0/fs) u (1 + 3.84 s^2 u^2)
-    move x:(r3+$9),y0
+    sub b,a
+    move a,x:(r2)+
+    move x:(r3+$19),y1
+    tfr x1,a
+    sub y1,a
+    move a,y1               ;       1 - b
+    mpy x0,y1,a
+    asl a
+    tfr x1,b
+    sub a,b
+    tst b
+    clr b iflt
+    move b,y1               ;       the brightness's weight
+    move x:(r3+$1c),y0
+    mpy y1,y0,a
+    move a,x:(r2)+
+    move x:(r3+$17),y0
     mpy y0,y0,a
-    move a,y0               ; s^2
+    move a,y0               ;       s^2
     mpy x0,x0,a
-    move a,x1               ; u^2
+    move a,x1               ;       u^2
     mpy x1,y0,a
     move a,x1
-    move x:(r3+$13),y1
-    mpy y1,x1,a             ; 0.96 s^2 u^2
-    asl #$2,a,a             ; 3.84 s^2 u^2
-    move x:(r3+$12),x1
-    add x1,a                ; stretch, 1 .. 4.84, in the accumulator
-    move x:(r3+$8),y1
-    mpy x0,y1,b             ; (f0/fs) u
-    asl #$5,b,b             ; 32 (f0/fs) u = 2 f_n/fs for the polynomial (< 1 for any sane pitch)
-    move b,x1
-    move a1,y0              ; the fraction of the stretch
-    move a2,x:(r3+$11)      ; its integer part (0..4)
-    mpy x1,y0,a             ; q * frac
-    move x:(r3+$11),b
-    tst b
-    beq qi0
-    add x1,a                ; + q * int (1..4 additions)
-    sub #<$1,b
-    tst b
-    beq qi0
+    move x:(r2)+,y1
+    mpy y1,x1,a x:(r2)+,x1
+    asr a
     add x1,a
-    sub #<$1,b
-    tst b
-    beq qi0
-    add x1,a
-    sub #<$1,b
-    tst b
-    beq qi0
-    add x1,a
-qi0:
-    move x:(r3+$14),x1
-    cmp x1,a
-    ble qok
-    move x1,a               ; muted below through the gain
-qok:
-    move a,x:(r3+$d)
-; --- r_n = 1 - eps (1 + 4u), eps = d^4 1e-3 + 4e-6, d = 1 - damping
-    move x:(r3+$b),x0
-    move x:(r3+$12),a
+    move a,x:(r2)+            ;       (1 + 3.84 s^2 u^2) / 8
+    move x:(r2)+,x1
+    bra down
+; === stage 3: 2 r cos(w) - 1, g and r^2 into the partial's words; the next partial
+s3:
+    lua (r3+$d),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$2a),x1
+    move x:(r3+$7),y1
+    mpy y1,x1,a x:(r2)+,x0
     sub x0,a
-    move a,x0
-    mpy x0,x0,a
-    move a,x0               ; d^2
-    move x:(r3+$15),a
-    add x0,a
-    asr #$4,a,a
-    move a,x:(r3+$f)        ; G = (d^2 + 0.25)/16: level compensation
-    mpy x0,x0,a
-    move a,x0
-    move x:(r3+$16),y0
-    mpy y0,x0,a
-    move x:(r3+$17),b
-    add a,b                 ; eps
-    move x:(r3+$c),x0
-    move b,y1
-    mpy x0,y1,a
-    asl #$2,a,a             ; 4 u eps
-    add a,b                 ; eps (1 + 4u)
-    move x:(r3+$12),a
-    sub b,a
-    move a,x:(r3+$e)        ; r_n
-; --- gain: G * brightness weight * position weight, 0 when muted
-    move x:(r3+$a),x0
-    move x:(r3+$12),a
-    sub x0,a
-    move a,x0               ; 1 - b
-    move x:(r3+$c),y0
-    mpy y0,x0,a
-    asl a                   ; 2 u (1 - b)
-    move x:(r3+$12),b
-    sub a,b                 ; w_b = 1 - 2u(1 - b)
-    tst b
-    bge wb
-    clr b
-wb:
-    move b,x1
-    move x:(r3+$f),y1
+    asl #$3,a,a             ;       8 (r cos / 4 - 1/8)
+    move r3,b
+    move x:(r3+$2),x0
+    add x0,b
+    move b1,r1
+    move y1,x1
+    move a,x:(r1)+          ;       2 r cos(w) - 1
     mpy y1,x1,a
-    move a,x:(r3+$f)        ; G w_b: a flat g gives each mode an impulse amplitude ~ 1/n, a string
-    move x:(r3+$4),x0       ; position weight |sin(pi pos n)|, pos = 0.03 + knob/2 (the knob's
-    mpy y0,x0,a             ; bottom is not the dead bridge): the sine as 4p(1 - |p|) on
-    asl #$3,a,a             ; p = (pos n) mod 2, the word's own wrap
-    move x:(r3+$18),x1
-    mac x1,y0,a             ; + 0.06 u = 0.03 n / 8
-    move a1,x0              ; mod 2
-    move x0,a
+    move x:(r3+$8),b
+    move b,x:(r1)+          ;       g
+    move a,x:(r1)+          ;       r^2
+    move x:(r3+$1),a
+    move x:(r2)+,y0
+    add y0,a                ;       the next partial's n/16 (the sixteenth's is 1: the move holds it)
+    move x0,b
+    add #<$5,b
+    move x:(r2)+,x1
+    cmp x1,b
+    tfr y0,a ifgt           ;       after the sixteenth, the first
+    move x:(r2)+,x0
+    tfr x0,b ifgt
+    move a,x:(r3+$1)
+    move b1,x:(r3+$2)
+; === the resonators on an odd stage's sample, from the last partial down
+down:
+    move x:$0,y0            ; @in4  y0 = In, the exciter
+    move r3,a
+    add x1,a
+    move a1,r2              ;       the last partial's last word
+    clr b
+    move x:(r2)-,x0         ;       partial 16: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 15: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 14: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 13: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 12: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 11: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 10: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 9: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 8: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 7: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 6: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 5: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 4: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 3: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 2: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move x:(r2)-,x0         ;       partial 1: y1
+    tfr x0,a x:(r2)-,y1     ;       y1 ; y1 = r^2
+    add x0,b x:(r2)-,x1     ;       the sum takes y1 ; x1 = g
+    mac x1,y0,a x:(r2)-,x1  ;       g x ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2),x0   ;       + 2 r cos(w) y1 ; x0 = y2
+    mac -x0,y1,a            ;       - r^2 y2
+    move a,x:(r2)-          ;       the new output where y2 was
+    move b,x1
+    move x:(r3+$4),y1
+    mpy y1,x1,a
+    tfr a,b
+    bra out
+; === stage 0: f0 / fs from the master and Pitch's ratio; Structure, Brightness and Damping with their CVs; the
+;     level's share (d^2 + 1/4) / 16 and eps = d^4 1e-3 + 4e-6, d = 1 - damping
+s0:
+    lua (r3+$12),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r2)+,y0
+    mpy y0,x0,a x:(r2)+,x1
+    asl #$6,a,a
+    move a,x:(r2)+
+    move x:$0,y1            ; @in1  y1 = Struct CV
+    tfr y1,a x:(r2)+,x0
+    asl #$2,a,a
+    add x0,a
+    tst a
+    clr a iflt              ;       not under 0; over 1 the move holds it
+    move a,x:(r2)+
+    move x:$0,y1            ; @in2  y1 = Bright CV
+    tfr y1,a x:(r2)+,x0
+    asl #$2,a,a
+    add x0,a
+    tst a
+    clr a iflt              ;       not under 0; over 1 the move holds it
+    move a,x:(r2)+
+    move x:$0,y1            ; @in3  y1 = Damp CV
+    tfr y1,a x:(r2)+,x0
+    asl #$2,a,a
+    add x0,a
+    tst a
+    clr a iflt              ;       not under 0; over 1 the move holds it
+    move a,x0
+    tfr x1,a
+    sub x0,a
+    move a,x0               ;       d
+    mpy x0,x0,a x:(r2)+,b
+    move a,x0               ;       d^2
+    add x0,b
+    asr #$4,b,b
+    move b,x:(r2)+
+    mpy x0,x0,a x:(r2)+,y1
+    move a,x0               ;       d^4
+    mpy x0,y1,a x:(r2)+,b
+    add a,b
+    move b,x:(r2)+
+    bra up
+; === stage 2: the position's |sin(pi pos n)| onto the gain, pos = 0.03 + knob/2 (the sine as 4p (1 - |p|) on p =
+;     (pos n) mod 2, the word's own wrap); q = 2 f_n / fs = 32 (f0/fs) u times the stretch, no gain when it is past
+;     1/2; cos(pi q) / 4 by the polynomial in z = q^2
+s2:
+    lua (r3+$20),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$1),x0
+    move x:(r2)+,y0
+    mpy y0,x0,a x:(r2)+,y0
+    asl #$3,a,a
+    mac y0,x0,a             ;       + 0.06 u = 0.03 n / 8
+    move a1,y0              ;       mod 2
+    tfr y0,a x:(r2)+,x1
     abs a
-    move x:(r3+$12),b
+    tfr x1,b
     sub a,b
-    move b,y0
-    mpy y0,x0,a
+    move b,x1
+    mpy x1,y0,a
     asl #$2,a,a
     abs a
     move a,x1
-    move x:(r3+$f),y1
-    mpy y1,x1,a             ; g
-    move x:(r3+$d),b
-    move x:(r3+$14),x1
-    cmp x1,b
-    blt gok
-    clr a                   ; muted
-gok:
-    move a,x:(r3+$f)
-; --- c = r cos(2 pi f_n/fs) / 4 by the polynomial in z = q^2, then store c, r^2, g
-    move x:(r3+$d),x0
-    mpy x0,x0,a
-    move a,x1               ; z
-    move x:(r3+$19),y1
-    move x:(r3+$1a),a
-    mac y1,x1,a
-    move a,y1
-    move x:(r3+$1b),a
-    mac y1,x1,a
-    move a,y1
-    move x:(r3+$1c),a
-    mac y1,x1,a
-    move a,y1
-    move x:(r3+$15),a
-    mac y1,x1,a             ; cos/4
-    move a,x1
-    move x:(r3+$e),y1
-    mpy y1,x1,a             ; c
-    move r3,b
-    add #<$30,b
-    move x:(r3+$7),x0
-    add x0,b
-    add x0,b
-    add x0,b
-    add x0,b
-    add x0,b                ; the partial's five words
-    move b1,r2
-    nop
-    move a,x:(r2)+          ; c
-    move y1,x0
-    mpy x0,y1,a
-    move a,x:(r2+$1)        ; r^2
-    move x:(r3+$f),a
-    move a,x:(r2+$3)        ; g
-; --- the resonators, every sample: y = 8 c y1 - r^2 y2 + g x
-reson:
-    move x:$0,y0            ; @in4  y0 = In, the exciter
-    lua (r3+$30),r2
+    move x:(r3+$8),y1
+    mpy y1,x1,a
+    move a,y1               ;       g
+    move x:(r3+$15),y0
+    mpy y0,x0,b
+    asl #$5,b,b             ;       32 (f0/fs) u
+    move b,x0
+    move x:(r3+$b),y0
+    mpy y0,x0,a x:(r2)+,x1
+    asl #$3,a,a
     clr b
-    move x:(r2)+,x1         ; partial 1: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 2: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 3: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 4: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 5: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 6: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 7: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 8: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 9: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 10: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 11: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 12: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 13: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 14: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 15: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
-    move x:(r2)+,x1         ; partial 16: c
-    move x:(r2)+,y1         ; y1
-    mpy y1,x1,a x:(r2)+,x0  ; c y1; x0 = r^2
-    asl #$3,a,a
-    move x:(r2),x1          ; y2
-    mac -x1,x0,a
-    move y1,x:(r2)+         ; y2 = the old y1
-    move x:(r2)+,x1         ; g
-    mac x1,y0,a
-    add a,b
-    move a,x:(r2-$4)        ; y1 = y
+    cmp x1,a
+    tfr x1,a ifge
+    tfr y1,b iflt
+    move b,x:(r3+$8)
+    move a,x0               ;       q
+    mpy x0,x0,a x:(r2)+,y1
+    move a,x1               ;       z
+    move x:(r2)+,a
+    mac y1,x1,a
+    move a,y1
+    move x:(r2)+,a
+    mac y1,x1,a
+    move a,y1
+    move x:(r2)+,a
+    mac y1,x1,a
+    move a,y1
+    move x:(r2)+,a
+    mac y1,x1,a
+    move a,x:(r2)+             ;       cos / 4
+; === the resonators on an even stage's sample, from the first partial up
+up:
+    move x:$0,y0            ; @in4  y0 = In, the exciter
+    lua (r3+$2b),r2
+    clr b
+    move x:(r2)+,x0         ;       partial 1: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 2: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 3: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 4: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 5: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 6: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 7: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 8: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 9: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 10: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 11: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 12: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 13: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 14: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 15: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
+    move x:(r2)+,x0         ;       partial 16: y1
+    tfr x0,a x:(r2)+,x1     ;       y1 ; x1 = 2 r cos(w) - 1
+    mac x1,x0,a x:(r2)+,x1  ;       2 r cos(w) y1 ; x1 = g
+    mac x1,y0,a x:(r2)+,x1  ;       + g x ; x1 = r^2
+    add x0,b x:(r2),x0      ;       the sum takes y1 ; x0 = y2
+    mac -x1,x0,a            ;       - r^2 y2
+    move a,x:(r2)+          ;       the new output where y2 was
     move b,x1
-    move x:(r3+$5),y1       ; Level
+    move x:(r3+$4),y1
     mpy y1,x1,a
     tfr a,b
+out:
     move r3,a
-    move x:(r3+$1f),x0
+    move x:(r3+$3),x0
     add x0,a
-    move a1,r3              ; r3 -> past the data
-    nop                     ; the next module's word 0 goes here
+    move a1,r3
+    nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out

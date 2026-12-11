@@ -5,6 +5,39 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Circles] zombieFredrik, Claude: **191 cycles on its dearest sample where it was 507** (75 % of a DSP
+  as the OS is told; 28 now), **and Structure does what its law says, which it did not.** The fault,
+  found by reading the sixteen partials' coefficients out of the DSP's memory in the old build and the
+  new: the stretch 1 + 3.84 s^2 u^2 is 1 to 4.84, and the old code took its "fraction" from a1 and its
+  "whole part" from a2, but a1 is the accumulator's -1 .. 1 and a2 counts twos, so any stretch over 1
+  came out as the stretch less 2: with Structure up the partials went *down* and jumped (Structure 100
+  at C4, the law / the new / the old, Hz: partial 4 1202 / 1200 / 893, 8 3324 / 3319 / 867, 10 5019 /
+  5011 / 221, 16 14017 / 13997 / 1439). The new takes an eighth of the stretch, which is a fraction,
+  and shifts. **Every patch with Structure above 0 sounds different now**: a bell, as the page says,
+  where it was something folded. The module's test had passed on "the eighth partial is no longer on
+  its harmonic", which a partial gone the wrong way also is; it now asks for the fourth and the sixth
+  where the law puts them (the saw's harmonics 9 and 16: +14 and +24 dB above their neighbours) and for
+  the eighth harmonic, the fourth's place as a string, not to stand (-46 dB). **The cycles:** a
+  partial's coefficients in four stages, one a sample, so each is new every 64 samples as before (0 the
+  pitch, the three knobs with their CVs, the level's share and eps; 1 r, the brightness's weight, the
+  stretch; 2 the position's weight, the frequency, the cosine; 3 the three words and the next partial,
+  whose n/16 is the last plus 1/16: the table is gone). **A resonator in seven cycles where it was
+  nine instructions and more cycles:** the coefficient kept as 2 r cos(w) - 1, so y = y1 + c y1 -
+  r^2 y2 + g x with no doubling; the sum takes each partial's output as it is read back, so Out is a
+  sample late; and the new output is written where the one of two samples ago was, so nothing is copied
+  and no write reaches back. A partial's two outputs then change places every sample: the sixteen are
+  walked up on an even stage's sample and down on an odd one's (the code twice, 411 words where it was
+  389; 123 of X where it was 128). A knob with its CV is held to 1 by the move's own limit. A partial
+  past a quarter of the sample rate is silent now (the kept coefficient has no place for a negative
+  cosine), where the limit was 0.9 of half the rate: 24 to 43 kHz, heard by nobody. **Against the build
+  before, Structure 0, the same patch in both ROMs:** r and g of all sixteen partials the same to six
+  places; with broad resonances (Damping 0, 30 and 60, and at 30 Pitch 40, 76 and 100, Brightness 0,
+  Position 0 and 64) the RMS within 0.09 dB and the saw's even harmonics within 0.2 dB. With Damping at
+  90 a resonance is half a hertz wide, and there the level follows the tuning's last cent: the first
+  partial at C4 is 1.6 cents sharp where it was 3.7 (the cosine is kept four times finer), and the RMS
+  is 0.8 dB up as the patch is (-1.0 to +3.9 dB over eleven settings). `check_circles.py` OK, seven
+  checks. `circles.asm` is written by a generator (`tools/g1mods_port/circles/gen_circles.py` in the
+  private repo). Not on a real G1: the Key has the old one.
 - [Docs] zombieFredrik, Claude: **`PORTING.md`, two things put right** (from the session that keeps `room`):
   Op4 has not played on the Key either (it came after the last build put there), and the Acid filter and
   Triple played there as they were before today's rewrite; and beside "a variant need not be small" the two

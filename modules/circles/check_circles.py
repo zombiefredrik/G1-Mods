@@ -10,8 +10,9 @@ partial (n = k / 2), the odd ones between two. Each case plays 1.5 s and measure
 - The partials: with Structure 0 the saw's even harmonics come out more than 15 dB above their
   odd neighbours, for partials 1 to 6.
 - Pitch 76: the partials are an octave up, so now every fourth harmonic stands out.
-- Structure 100: the high partials move off the harmonics (the eighth is no longer above its
-  neighbours) while the first, 1 % sharp, still is by more than 10 dB.
+- Structure 100: the partials are where the law puts them, f_n = f0 n (1 + 3.84 s^2 (n/16)^2): the
+  fourth and the sixth stand out at the saw's harmonics 9 and 16, and harmonic 8, the fourth's
+  place as a string, no longer does.
 - Brightness 0, 64 and 127: the eighth partial rises with it against the first, by more than 8 dB
   over the knob. (By its gain's law, 1 - 2 (n / 16) (1 - b), it would be silent at 0; it is 11 dB
   down, as in the first version of the module: not explained yet.)
@@ -92,9 +93,16 @@ def main():
         between = [over(up, 4 * n + 2) for n in (1, 2, 3)]
         report("Pitch 76", min(four) > 15 and max(between) < 6,
                "harmonics 4, 8, 12 above their neighbours " + " ".join(f"{v:+.0f}" for v in four) + " dB, 6, 10, 14 " + " ".join(f"{v:+.0f}" for v in between))
+        # Structure 100: by the law f_n = f0 n (1 + 3.84 s^2 (n/16)^2), s = 100/128, the fourth partial is at the
+        # saw's harmonic 9.2 and the sixth at 16.0 (they were at 8 and 12 as a string's): those two stand out, and
+        # the eighth harmonic, where the fourth partial was, does not
+        place = lambda n: 2 * n * (1 + 3.84 * (100 / 128) ** 2 * (n / 16) ** 2)
         bell = harmonics(play(structure=100))
-        report("Structure 100", over(bell, 2) > 10 and over(bell, 16) < over(h, 16) - 10,
-               f"the first partial still {over(bell, 2):+.0f} dB above its neighbours, the eighth {over(bell, 16):+.0f} (Structure 0: {over(h, 16):+.0f})")
+        fourth, sixth = round(place(4)), round(place(6))
+        report("Structure 100", over(bell, 2) > 10 and over(bell, fourth) > 6 and over(bell, sixth) > 6 and over(bell, 8) < 0,
+               f"the first partial still {over(bell, 2):+.0f} dB above its neighbours; the fourth, by the law at harmonic "
+               f"{place(4):.1f}: harmonic {fourth} {over(bell, fourth):+.0f} dB; the sixth, at {place(6):.1f}: harmonic {sixth} "
+               f"{over(bell, sixth):+.0f} dB; harmonic 8, the fourth's place as a string, {over(bell, 8):+.0f} dB")
         rel = [hh[16] - hh[2] for hh in (harmonics(play(brightness=v)) for v in (0, 64, 127))]
         report("Brightness", rel[0] < rel[1] < rel[2] and rel[2] - rel[0] > 8,
                "the eighth partial against the first at 0, 64, 127: " + " ".join(f"{v:+.1f}" for v in rel) + " dB")
