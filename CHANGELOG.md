@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Tests] zombieFredrik, Claude: **the whole suite with Lucy as she is now and the start option in the
+  tree: 53 tests, all OK** (`check_micro.py` has no Micro image here and says so). Four images with the
+  local banks, 369,740 bytes each: `all`, `all+panel` with `G1MODS_TABLE=top`, `all+panel`, and the
+  second of them with `G1MODS_HELLO=1`; each went through the Key boot ROM's update utility in G1-Emu's
+  bench, started as 3.09, played nine patches the same from the flash as from the rack ROM, twice with
+  noise in the RAM, stored in a bank, started again, and went back to Clavia's 3.03b. The fourth's start
+  from the Key boot ROM and its flash: the LED bar's six stages, "NORD MODULAR / V3.03", our two
+  screens, the synth's name. Not on a real G1.
 - [Lucy] zombieFredrik, Claude: **Rnd has a throw of its own, and keeps its value through the steps that
   do not sound** (a reviewer's second note: one throw of the dice decided both whether a step sounds and
   what Rnd's value is, and a step sounds when the throw is under Prob, so with Prob at 64 Rnd only ever
