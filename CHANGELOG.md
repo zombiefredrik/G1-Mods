@@ -5,6 +5,11 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **Lucy's control and port texts for the page, as she is with a clock**
+  (`module.json`: `controls`, `inputs`, `outputs`): Pulses in place of Tempo, the Clk input, Phase as moving a
+  channel later, chaos from 55. Checked: every name is one of `nme-modules.xml`'s and every control and port
+  has a text; `tests/check_web_bundle.py` ok on room's 049c97a.
+
 - [Web] zombieFredrik, Claude: **the site with every module, and the builder without ticks** (Fredrik:
   "allt får rum och vi ser till att allt fortsätter få rum"). What was wrong with the modules that came after
   the site: the builder did not load at all (`patch_rom.py` imports `packos`, which the bundle did not carry;
