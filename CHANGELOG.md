@@ -5,6 +5,31 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [LPG] zombieFredrik, Claude: **96 cycles on its dearest sample where it was 251** (37 % of a DSP as
+  the OS is told; 14 now). The same laws. Every sample worked out the ping, the gate's amount, both
+  vactrols, the cutoff, the top that passes by and the VCA's gain, and then ran the filter. **Only the
+  filter and the two mixes run every sample now** (33 instructions: `mac` where there was a
+  multiplication and an addition, the words read beside them). **The rest is four turns, one a sample,**
+  each done 24,000 times a second, the G1's control rate, so a trigger of one control step at Ping is
+  always seen: 0 the ping; 1 the gate's amount, the ping's count, v^4 and the cutoff's factor; 2 the
+  vactrol, a step of four samples' worth (the rise 1 - 0.995^4, the fall 4 kshort (2 - v^4): at Decay
+  0, the fastest, 2 % quicker than four steps of one); 3 the VCA's vactrol (down by kshort a turn,
+  which is a quarter of it a sample), the VCA's gain, and the top that passes by as 0.0016 + 0.0064
+  (1 - v)^2, which is what (t^2 + (1 - t^2) h) h^3 is at h = 0.2. A rising gate's strike into the
+  bandpass is still given every sample (a word the sample's path adds), so nothing new comes in at
+  24 kHz. Ring's routine sends q where it sent q / 2. **One thing found by comparing with the build
+  before, not by the module's test:** the old code counted the ping down before it looked whether the
+  ping was running, so on the ping's last sample a rising gate's strike went in after all, once; it is
+  half of what the struck filter sounds like at 3 ms. The first try here gave it for a whole turn, four
+  samples: a ping with nothing at In came out 2 to 6 dB louder. Now the ping's last turn gives a
+  quarter of it, the same sum. **Against the build before, the same patch in both ROMs:** without a
+  ping, Level 32 to 127, VCA 0 and Ring 127, eight settings, the last of four seconds: the same to
+  0.00 dB. A ping with nothing at In (Ring 127; Ring 64 with Ping 100): the peak the same to 0.1 dB
+  (0.0147 and 0.0147, 0.0270 and 0.0269), the ring within 0.5 dB over 20 ms. A ping with a sine of
+  2.1 kHz at In, Decay 20, 60, 90 and 110, 5 ms at a time: within 0.8 dB, mostly 0.1. (With the patch's
+  own sine of 277 Hz two runs cannot be compared in the first 20 ms: the note comes at another moment
+  of the sine in each.) `check_lpg.py` OK, its six checks. `lpg.asm` is written by a generator
+  (`tools/g1mods_port/lpg/gen_lpg.py` in the private repo). Not on a real G1.
 - [CZ] zombieFredrik, Claude: **143 cycles on its dearest sample where it was 273** (40 % of a DSP as
   the OS is told; 21 now). The same maps, windows and limit. Every sample had the pitch's two
   multiplications, the DCW's limit, a chain of compares to the wave and another to the window, and a

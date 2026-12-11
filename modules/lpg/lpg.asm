@@ -11,222 +11,220 @@
 ; to the Ping knob's height and strikes the filter once, which rings by Ring: with nothing at In
 ; the module is a plucked voice of its own. A rising CV strikes the filter too, in proportion.
 ; As the gate closes a little of In's top passes by the filter (Plaits' colour).
-; X data (29 words): [0] Decay as kshort, [1] Level, [2] VCA, [3] Ring as the filter's damping
-; q / 2, [4] Ping (written by their routines), [5] the ping is held (not armed), [6] v, [7] the
-; lowpass, [8] the bandpass, [9] the ping's samples left, [10] the VCA's vactrol, [11] and [12]
-; words to use, [13] In, [14] 1 ($7FFFFF), [15] 0.1 and [16] 0.05 (the ping fires above the one
-; and is armed again below the other), [17] 290 (3 ms), [18] 1 as a count, [19] 0.25 (the ping's
-; strike), [20] 0.2 (a rising CV's strike, a sample), [21] 0.005 (the vactrol's rise), [22] 0.5
-; (the cutoff's factor at v = 1, about 10 kHz), [23] 0.2 (the top that passes by), [24] 0.002
-; (the lowest cutoff, about 30 Hz), [25] 0.4 (the highest factor the filter takes), [26] 1/3,
-; [27] 0.75, [28] 29.
+; A module costs what its dearest sample costs. Only the filter, the top that passes by and the
+; VCA run every sample. The rest is four turns, one a sample, each done 24,000 times a second
+; (the G1's control rate, so a trigger of one control step is always seen): 0 the ping; 1 the
+; gate's amount, the ping's count, the cutoff's factor; 2 the vactrol, by four samples' worth a
+; step; 3 the VCA's vactrol and gain, and how much of the top passes by. x0 is In all the way:
+; no turn uses it.
+; X data (38 words):
+; [0] this sample's turn, as its distance from the jump, [1] the ping is held (not armed),
+; [2] the ping's turns left, and one (1: its last turn), [3] the gate's amount c,
+; [4] the vactrol v, [5] v^4, [6] the VCA's vactrol, [7] Ping,
+; [8] 0.05: the ping is armed again below it, [9] 74: 3 ms of turns, and one,
+; [10] 0.25: the ping's strike,
+; [11] 0.1985: a rising gate's strike, a sample (0.2 of the step, less what the step shrinks in four),
+; [12] 0.01985: the vactrol's rise, four samples of 0.005, [13] Decay as kshort,
+; [14] the words of this data, [15] turn 0: the next turn's distance,,
+; [16] 0.1: the ping fires above it, [17] turn 1: the next turn's distance,, [18] Level,,
+; [19] 0.002: the lowest cutoff, about 30 Hz,, [20] 0.4: the highest factor the filter takes,
+; [21] turn 2: the next turn's distance,, [22] 1, [23] turn 3: the next turn's distance,,
+; [24] 0.75,, [25] VCA,, [26] 1,, [27] 1,, [28] 0.0064 and,
+; [29] 0.0016: the top that passes by is 0.0016 + 0.0064 (1 - v)^2,
+; [30] the sample's stream: the cutoff's factor f,, [31] the bandpass,, [32] the lowpass,,
+; [33] Ring as the filter's damping q,, [34] a rising gate's strike, a sample,, [35] 1/3,,
+; [36] how much of In's top passes by,, [37] the VCA's gain.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
     move x:$0,x0            ; @in0  x0 = In
-    move x0,x:(r3+$d)
-; --- the ping: a rising edge starts 3 ms of open gate and strikes the bandpass once
+    move x:(r3),a
+    move a1,r1
+jumpt:
+    bra r1                  ;       @to t0 t1 t2 t3
+; === turn 0: the ping: a rising edge starts 3 ms of open gate and strikes the bandpass once
+t0:
+    lua (r3+$f),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
     move x:$0,y0            ; @in1  y0 = Ping
-    tfr y0,a
-    move x:(r3+$f),x1       ;       0.1
+    tfr y0,a x:(r2)+,x1
     cmp x1,a
-    ble plow
-    move x:(r3+$5),b        ;       held already?
-    tst b
-    bne pdone
-    move x:(r3+$e),x1
-    move x1,x:(r3+$5)       ;       held
-    move x:(r3+$11),x1
-    move x1,x:(r3+$9)       ;       3 ms to go
-    move x:(r3+$8),b
-    move x:(r3+$13),x1
-    add x1,b
-    move b,x:(r3+$8)        ;       the strike
-    bra pdone
-plow:
-    move x:(r3+$10),x1      ;       0.05
+    bgt phigh
+    move x:(r3+$8),x1
     cmp x1,a
-    bgt pdone
+    bgt join
     clr b
-    move b,x:(r3+$5)        ;       armed again
-pdone:
-; --- c = Level + CV * 4, 0..1; the ping's height while it runs
+    move b,x:(r3+$1)           ;       armed again
+    bra join
+phigh:
+    move x:(r3+$1),b           ;       held already?
+    tst b
+    bne join
+    move x1,x:(r3+$1)          ;       held
+    move x:(r3+$9),x1
+    move x1,x:(r3+$2)           ;       3 ms to go
+    move x:(r3+$1f),b
+    move x:(r3+$a),x1
+    add x1,b
+    move b,x:(r3+$1f)             ;       the strike
+    bra join
+; === turn 1: c = Level + CV * 4, 0..1, or the ping's height while it runs; v^4; f = 0.002 + v^4 / 2, at most 0.4
+t1:
+    lua (r3+$11),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
     move x:$0,y1            ; @in2  y1 = CV
-    tfr y1,b
+    tfr y1,b x:(r2)+,x1
     asl #$2,b,b
-    move x:(r3+$1),x1       ;       Level
     add x1,b
     tst b
     clr b iflt
-    move x:(r3+$e),x1       ;       1
-    cmp x1,b
-    ble cok
-    move x1,b
-cok:
-    move x:(r3+$9),a        ;       the ping's samples left
-    tst a
-    beq noping
-    move x:(r3+$12),x1
-    sub x1,a
-    move a,x:(r3+$9)
-    move x:(r3+$4),b        ;       c = Ping
+    move b,y0               ;       c; over 1 the move holds it
+    move x:(r3+$2),a            ;       the ping's turns left, and one
+    cmp #<$1,a
+    ble noping
+    sub #<$1,a
+    move a1,x:(r3+$2)
+    move x:(r3+$7),y0          ;       c = Ping
 noping:
-; --- the vactrol: v += (c - v) k
-    move x:(r3+$6),a        ;       v
-    sub a,b                 ;       d = c - v
-    move b,x:(r3+$b)
-    tst b
-    bge rise
-    move a,y0               ;       falling: k = kshort (2 - v^4)
+    move y0,x:(r3+$3)
+    move x:(r3+$4),y0
     mpy y0,y0,a
     move a,y0
-    mpy y0,y0,a             ;       v^4
-    move a,y1
-    move x:(r3+$e),a
-    sub y1,a
-    move a,y1               ;       1 - v^4
-    move x:(r3),x1          ;       kshort
-    mpy y1,x1,a
+    mpy y0,y0,a x:(r2)+,x1
+    move a,x:(r3+$5)
+    asr a
     add x1,a
+    move x:(r2)+,x1
+    cmp x1,a
+    tfr x1,a ifgt
+    move a,x:(r3+$1e)
+    bra join
+; === turn 2: the vactrol: v += (c - v) k, four samples' worth
+t2:
+    lua (r3+$15),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$4),y1
+    move x:(r3+$3),b
+    sub y1,b                ;       d = c - v
+    bge rise
+    move x:(r3+$5),y0            ;       falling: k = 4 kshort (2 - v^4)
+    move x:(r2)+,a
+    sub y0,a
+    move a,y0               ;       1 - v^4
+    move x:(r3+$d),x1
+    mpy x1,y0,a
+    add x1,a
+    asl #$2,a,a
     move a,x1
-    bra step
+    clr a
+    move a,x:(r3+$22)            ;       and no strike
+    move b,y0
+    mpy x1,y0,a             ;       d k
+    add y1,a
+    move a,x:(r3+$4)
+    bra join
 rise:
-    move x:(r3+$9),a        ;       rising: a strike into the bandpass, unless the ping gave its own
-    tst a
-    bne risek
-    move b,y1
-    move x:(r3+$14),x1      ;       0.2 of the step, a sample: the whole rise sums to one impulse
-    mpy y1,x1,a
-    move x:(r3+$8),b
-    add a,b
-    move b,x:(r3+$8)
-risek:
-    move x:(r3+$15),x1      ;       k = 0.005
-step:
-    move x:(r3+$b),y1       ;       d
-    mpy y1,x1,b
+    move b,y0
+    move x:(r3+$b),x1          ;       rising: a strike into the bandpass, every sample of the four,
+    mpy x1,y0,a
+    move x:(r3+$2),b
+    tst b
+    beq rfull
+    asr #$2,a,a             ;       the ping's last turn: one sample's worth of the four, as the code before
+    cmp #<$1,b              ;       this had (its count ran out before it looked), and the count is done;
+    clr b ifeq
+    clr a ifgt              ;       while the ping runs, none: it gave its own
+    move b1,x:(r3+$2)
+rfull:
+    move a,x:(r3+$22)
+    move x:(r3+$c),x1
+    mpy x1,y0,a             ;       d k
+    add y1,a
+    move a,x:(r3+$4)
+    bra join
+; === turn 3: the VCA's vactrol (up with v, down by kshort: a quarter of it a sample); the VCA's gain, (1 - VCA) +
+;     VCA s, s = vs^2 (3 - 2 vs); how much of In's top passes by, (t^2 + (1 - t^2) h) h^3 with t = 1 - v and h = 0.2
+t3:
+    lua (r3+$17),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$4),y0
     move x:(r3+$6),a
-    add a,b
-    move b,x:(r3+$6)        ;       v
-    move b,y0               ;       y0 = v
-; --- the VCA's vactrol: up with v, down at a quarter of kshort
-    move x:(r3+$a),a
-    sub b,a
-    ble vup
-    move a,x1
-    move x:(r3),y1          ;       kshort
-    mpy y1,x1,b
-    asr #$2,b,b
-    move x:(r3+$a),a
-    sub b,a
-    move a,x:(r3+$a)
-    bra vdone
-vup:
-    move y0,x:(r3+$a)
-vdone:
-; --- the cutoff's factor f = 0.002 + 0.5 v^4, at most 0.4
-    mpy y0,y0,a
-    move a,y0
-    mpy y0,y0,a             ;       v^4
-    move a,x1
-    move x:(r3+$16),y1
-    mpy y1,x1,a
-    move x:(r3+$18),b
-    add a,b
-    move x:(r3+$19),x1
-    cmp x1,b
-    ble fok
-    move x1,b
-fok:
-    move b,y0               ;       y0 = f
-    move x:(r3+$3),b        ;       Ring: q / 2
-    asl b
-    move b,y1               ;       y1 = q
-; --- the filter: lp += f bp; hp = In - lp - q bp; bp += f hp
-    move x:(r3+$7),a        ;       lp
-    move x:(r3+$8),x1       ;       bp
-    mpy x1,y0,b
-    add a,b
-    move b,x:(r3+$7)        ;       the new lp
-    tfr b,a
-    move x0,b               ;       In
-    sub a,b
-    mpy y1,x1,a             ;       q bp
-    sub a,b                 ;       hp
-    move b,x1
-    mpy x1,y0,b             ;       f hp
-    move x:(r3+$8),a
-    add a,b                 ;       the new bp
-    move b,x0               ;       rounded: bp - bp^3 / 3
-    mpy x0,x0,a
-    move a,y0
-    mpy y0,x0,a
-    move a,x1
-    move x:(r3+$1a),y1      ;       1/3
-    mpy y1,x1,a
-    sub a,b
-    move b,x:(r3+$8)
-    move x:(r3+$7),x0       ;       the lowpass, rounded the same
-    mpy x0,x0,a
-    move a,y0
-    mpy y0,x0,a
-    move a,x1
-    mpy y1,x1,a
-    move x0,b
-    sub a,b
-    move b,x0               ;       x0 = the filter's output
-; --- In's top past the filter as the gate closes: out = lp + bleed (In - lp),
-;     bleed = (t^2 + (1 - t^2) h) h^3, t = 1 - v, h = 0.2
-    move x:(r3+$6),y1       ;       v
-    move x:(r3+$e),a
-    sub y1,a
-    move a,y0
-    mpy y0,y0,a             ;       t^2
-    move a,x:(r3+$b)
-    move x:(r3+$17),y1      ;       h
-    move x:(r3+$e),b
-    sub a,b
-    move b,x1
-    mpy y1,x1,a             ;       (1 - t^2) h
-    move x:(r3+$b),b
-    add a,b
-    move b,x1
-    mpy y1,x1,a
-    move a,x1
-    mpy y1,x1,a
-    move a,x1
-    mpy y1,x1,a
-    move a,y1               ;       y1 = bleed
-    move x:(r3+$d),b        ;       In
-    move x0,a
-    sub a,b
-    move b,x1
-    mpy y1,x1,b
-    add a,b
-    move b,x0
-; --- the VCA: gain = (1 - VCA) + VCA s, s = vs^2 (3 - 2 vs) of its own vactrol
-    move x:(r3+$a),y1       ;       vs
+    sub y0,a                ;       vs - v
+    clr a ifle              ;       v is over it: up at once
+    move a,y1
+    add y0,a
+    move x:(r3+$d),x1
+    mac -y1,x1,a
+    move a,x:(r3+$6)
+    move a,y1               ;       vs
     move y1,x1
-    mpy y1,x1,a             ;       vs^2
-    move a,x1
+    mpy y1,x1,a
+    move a,x1               ;       vs^2
     move y1,b
     asr b
-    move x:(r3+$1b),a       ;       0.75
+    move x:(r2)+,a
     sub b,a
-    move a,y0
-    mpy x1,y0,a
+    move a,y1               ;       0.75 - vs / 2
+    mpy y1,x1,a
     asl #$2,a,a             ;       s
     move a,y1
-    move x:(r3+$2),x1       ;       VCA
-    mpy y1,x1,a
-    move x:(r3+$e),b
+    move x:(r2)+,x1
+    mpy y1,x1,a x:(r2)+,b
     sub x1,b
     add a,b                 ;       the gain
+    move b,x:(r3+$25)
+    move x:(r2)+,b
+    sub y0,b
+    move b,y0               ;       t = 1 - v
+    mpy y0,y0,a x:(r2)+,x1
+    move a,y0
+    mpy x1,y0,a x:(r2)+,b
+    add a,b
+    move b,x:(r3+$24)
+; === the sample. The filter: lp += f bp; hp = In - lp - q bp; bp += f hp, and the strike; both rounded, y - y^3 / 3
+join:
+    lua (r3+$1e),r2
+    move x:(r2)+,y0
+    move x:(r2)+,x1
+    move x:(r2),a
+    mac x1,y0,a             ;       the new lp
+    move a,x:(r2)+
+    tfr x0,b x:(r2)+,y1        ;       In; y1 = q
+    sub a,b
+    mac -y1,x1,b            ;       hp
     move b,y1
-    mpy x0,y1,b             ;       Out
+    tfr x1,b x:(r2)+,x1      ;       bp; x1 = the strike
+    add x1,b
+    mac y1,y0,b             ;       the new bp
+    move a,x1               ;       x1 = the new lp
+    move b,y0
+    mpy y0,y0,a
+    move a,y1
+    mpy y1,y0,a x:(r2)+,y1
+    move a,y0
+    mac -y1,y0,b            ;       bp - bp^3 / 3
+    move b,x:(r3+$1f)
+    move x1,y0
+    mpy y0,y0,a
+    move a,y0
+    mpy x1,y0,a
+    move a,y0
+    tfr x1,b
+    mac -y1,y0,b            ;       the lowpass, rounded the same
+; --- In's top past the filter as the gate closes: out = lp + bleed (In - lp); then the VCA
+    tfr x0,a x:(r2)+,y1
+    sub b,a
+    move a,y0
+    mac y1,y0,b x:(r2)+,y1
+    move b,x1
+    mpy y1,x1,b             ;       Out
     move r3,a
-    move x:(r3+$1c),x0
+    move x:(r3+$e),x0
     add x0,a
-    move a1,r3              ;       r3 -> past the data
+    move a1,r3
     nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out
