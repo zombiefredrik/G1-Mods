@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Checks Lucy (frame40's variant 3) in G1-Emu with the G1-Mods ROM.
+"""Checks Lucy (frame40's variant 3) in G1-Emu with the G1-Mods ROM. Every patch has a ClkGen into Lucy's Clk.
 
     modules/lucy/check_lucy.py
 
 The four outputs on the synth's four, read as edges and levels.
 - The patch as it is, 120 beats a minute: a beat, eighths, sixteenths with triplet swing, and 3 in
   8; the four on one grid.
-- Tempo at 20 and 127 (60 and 167 beats a minute); Rate from /2 to x48.
+- Pulses (24, 12 and 48 on the ClkGen's 24 pulses a beat; 4, 2 and 8 on its 4), the clock at another
+  tempo, Rate from /2 to x48; the steps that fall on a pulse are on it; the clock stopped and started;
+  nothing in Clk.
 - Swing 0, 28 and 63: where the pair's second step starts.
 - The pattern: Steps and Fill (3, 5 and 7 in 8, 5 in 16, 2 in 5, none, all) and Rot, each against a
   channel that marks the pattern's first step; and Fill and Rot turned while it runs.
@@ -37,25 +39,31 @@ EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
 FS = 96000
 TOP = 0x7F / 128 * 0x7F / 128 * 0.25 * 0.4951   # a sounding step's top at the synth's output
-RATES = {"/2": 6, "x1": 8, "x2": 10, "x3": 11, "x4": 12, "x8": 14, "x16": 16, "x48": 19}
-PER_BEAT = {"/2": 0.5, "x1": 1, "x2": 2, "x3": 3, "x4": 4, "x8": 8, "x16": 16, "x48": 48}
+RATES = {"/2": 6, "x1": 8, "x2": 10, "x3": 11, "x4": 12, "x8": 14, "x16": 16, "x24": 17, "x48": 19}
+PER_BEAT = {"/2": 0.5, "x1": 1, "x2": 2, "x3": 3, "x4": 4, "x8": 8, "x16": 16, "x24": 24, "x48": 48}
 
 
 def ch(rate="x1", wave=0, width=64, phase=0, swing=0, steps=16, fill=16, rot=0, prob=127):
     return (RATES[rate], wave, width, phase, swing, steps - 1, fill, rot, prob)
 
 
-def patch(chans, tempo=80, run=1, loop=0):
-    line = "1 119 40 " + " ".join(str(v) for c in chans for v in c) + f" {tempo} {run} {loop} 0 "
+PULSES = {1: 0, 2: 1, 3: 2, 4: 3, 6: 4, 8: 5, 12: 6, 16: 7, 24: 8, 32: 9, 48: 10, 96: 11}
+
+
+def patch(chans, pulses=24, run=1, loop=0, clock=64, clock_out=0, cabled=True):
+    """Lucy on the synth's four outputs, a ClkGen (120 beats a minute at 64) into its Clk: its first output, 24
+    pulses a beat, or its second, 4."""
+    line = "1 119 40 " + " ".join(str(v) for c in chans for v in c) + f" {PULSES[pulses]} {run} {loop} 0 "
     block = lambda tag, rows: f"[{tag}]\n1 \n" + "".join(r + "\n" for r in rows) + f"[/{tag}]\n[{tag}]\n0 \n[/{tag}]\n"
     return ("[Header]\nVersion=Nord Modular patch 3.0\n0 127 0 127 2 0 0 1 4000 2 1 1 0 0 0 0 1 1 1 1 1 1 1 \n[/Header]\n"
-            + block("ModuleDump", ["1 119 0 0 ", "2 4 0 10 ", "3 4 0 13 "])
+            + block("ModuleDump", ["1 119 0 0 ", "2 4 0 10 ", "3 4 0 13 ", "4 68 0 16 "])
             + "[CurrentNoteDump]\n64 0 0 64 0 0 \n[/CurrentNoteDump]\n"
-            + block("CableDump", ["1 2 0 0 1 0 1 ", "1 2 1 0 1 1 1 ", "1 3 0 0 1 2 1 ", "1 3 1 0 1 3 1 "])
-            + block("ParameterDump", [line, "2 4 3 127 0 0 ", "3 4 3 127 1 0 "])
+            + block("CableDump", ["1 2 0 0 1 0 1 ", "1 2 1 0 1 1 1 ", "1 3 0 0 1 2 1 ", "1 3 1 0 1 3 1 "]
+                    + ([f"1 1 0 0 4 {clock_out} 1 "] if cabled else []))
+            + block("ParameterDump", [line, "2 4 3 127 0 0 ", "3 4 3 127 1 0 ", f"4 68 2 {clock} 1 "])
             + "[MorphMapDump]\n0 0 0 0 \n[/MorphMapDump]\n[KeyboardAssignment]\n0 0 0 0 \n[/KeyboardAssignment]\n"
             "[KnobMapDump]\n[/KnobMapDump]\n[CtrlMapDump]\n[/CtrlMapDump]\n"
-            + block("CustomDump", ["1 1 3 "]) + block("NameDump", ["1 Lucy", "2 Out 1 2", "3 Out 3 4"]))
+            + block("CustomDump", ["1 1 3 "]) + block("NameDump", ["1 Lucy", "2 Out 1 2", "3 Out 3 4", "4 Clock"]))
 
 
 def record(rom, xml, text, tmp, seconds, *extra):
@@ -113,19 +121,40 @@ def main():
         grid = all(min(abs(t - u) for c in (1, 2, 3) for u in up[c]) < 0.0002 for t in up[0])
         report("the four on one grid", grid, f"every beat of Out 1 has an edge of each of the others within 0.2 ms: {grid}")
 
-        # Tempo and Rate
+        # Pulses, the clock's tempo and Rate
         rows, good = [], True
-        for tempo in (20, 127):
-            x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 4.2, tempo=tempo)
-            g = gaps(edges(x[0])[0])[0]
-            good &= near(g, 60 / (40 + tempo), 0.0005)
-            rows.append(f"Tempo {tempo}: a beat {g:.4f} s ({60 / (40 + tempo):.4f})")
-        x = play([ch("/2"), ch("x3"), ch("x16"), ch("x48")], 4.2)
+        for pulses, out, want in ((24, 0, 0.5), (12, 0, 0.25), (48, 0, 1.0), (4, 1, 0.5), (2, 1, 0.25), (8, 1, 1.0)):
+            x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 5.2, pulses=pulses, clock_out=out)
+            g = gaps(edges(x[0])[0])[-1]
+            good &= near(g, want, 0.0005)
+            rows.append(f"Pulses {pulses} on the clock's {'24' if out == 0 else '4'} a beat: a beat {g:.4f} s ({want:.4f})")
+        x = play([ch("x1"), ch("x24"), ch("x4"), ch("x8")], 5.2, clock=80)      # another tempo: a beat is 24 pulses
+        beat = gaps(edges(x[0])[0])[-1]
+        pulse = sum(gaps(edges(x[1], TOP / 2)[0])[-48:]) / 48      # (a pulse lands on a channel's tick: the mean of 48)
+        good &= near(beat, 24 * pulse, 0.0005) and not near(beat, 0.5, 0.01)
+        rows.append(f"the clock at 80: a pulse {pulse:.5f} s, a beat {beat:.4f} s (24 of them: {24 * pulse:.4f})")
+        x = play([ch("/2"), ch("x3"), ch("x16"), ch("x48")], 5.2)
         for c, rate in enumerate(("/2", "x3", "x16", "x48")):
-            g = gaps(edges(x[c])[0])
-            good &= all(near(v, 0.5 / PER_BEAT[rate], 0.0002) for v in g) and len(g) > 1
-            rows.append(f"{rate}: {g[0]:.5f} s ({0.5 / PER_BEAT[rate]:.5f})")
-        report("Tempo and Rate", good, "; ".join(rows))
+            g = gaps(edges(x[c])[0])[2:]                 # (after the first beat: the clock's pace is being found)
+            good &= all(near(v, 0.5 / PER_BEAT[rate], 0.0003) for v in g) and len(g) > 1
+            rows.append(f"{rate}: {min(g):.5f} to {max(g):.5f} s ({0.5 / PER_BEAT[rate]:.5f})")
+        report("Pulses, the clock and Rate", good, "; ".join(rows))
+        # every step that falls on a pulse is on it: x24 is the pulses themselves, and x1, x3, x8 start with one
+        x = play([ch("x24"), ch("x1"), ch("x3"), ch("x8")], 3.2)
+        pulse_at = edges(x[0])[0]
+        off = max(min(abs(t - u) for u in pulse_at) for c in (1, 2, 3) for t in edges(x[c])[0][1:])
+        report("steps on the pulses", off < 0.0002, f"x1, x3 and x8: every step within {off * 1e6:.0f} microseconds of a pulse")
+        # the clock stopped: everything stands; started again: it goes on
+        x = play([ch("x4"), ch("x4", wave=2), ch("x8"), ch("x16")], 4.0, "--param-at", "1.5:1:4:1:0", "--param-at", "2.5:1:4:1:1")
+        up = edges(x[0])[0]
+        during = [t for t in up if 1.56 < t < 2.5]
+        still = max(x[1][int(1.7 * FS):int(2.45 * FS)]) - min(x[1][int(1.7 * FS):int(2.45 * FS)])
+        report("the clock stopped and started", not during and still < 1e-4 and len([t for t in up if t > 2.5]) > 8,
+               f"{len([t for t in up if t < 1.5])} steps before, {len(during)} while it stands (a ramp moves {still:.5f}), "
+               f"{len([t for t in up if t > 2.5])} after")
+        x = play([ch("x4"), ch("x8"), ch("x16"), ch("x1")], 1.5, cabled=False)
+        n = sum(len(edges(c)[0]) for c in x)
+        report("no clock", n <= 4, f"{n} edges with nothing in Clk (each channel's first step at the start, and no more)")
 
         # Swing
         rows, good = [], True
@@ -191,6 +220,11 @@ def main():
         late = min(u - steps[1] for u in edges(x[3])[0] if u > steps[1] - 0.001)
         good &= near(high, 0.0625) and near(late, 0.125)
         rows.append(f"Width 32: high for {high:.4f} s of 0.25; Phase 64: {late:.4f} s after the others")
+        x = play([ch("x2"), ch("x2", phase=32), ch("x2", phase=96), ch("x2", phase=127)], 4.2)
+        steps = edges(x[0])[0]
+        later = [min(u - steps[2] for u in edges(x[c])[0] if u > steps[2] - 0.001) for c in (1, 2, 3)]
+        good &= near(later[0], 0.0625) and near(later[1], 0.1875) and near(later[2], 0.2480, 0.0006)
+        rows.append(f"Phase 32, 96 and 127: {later[0]:.4f}, {later[1]:.4f} and {later[2]:.4f} s after (a step is 0.25)")
         report("Wave, Width, Phase", good, "; ".join(rows))
 
         # Chaos and Glide: the logistic map a step on at every step, r from Width

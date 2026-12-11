@@ -11,7 +11,7 @@
 		<label x="204" y="14">Prob</label>
 		<label x="6" y="31">1</label>
 		<connector x="233" y="30" size="13" class="cCONTROL">
-			<connector component-id="c2" alt="out 1" />
+			<connector component-id="c3" alt="out 1" />
 		</connector>
 		<knob x="20" y="26" size="21">
 			<parameter component-id="p1" alt="rate 1" />
@@ -42,7 +42,7 @@
 		</knob>
 		<label x="6" y="54">2</label>
 		<connector x="233" y="53" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="out 2" />
+			<connector component-id="c4" alt="out 2" />
 		</connector>
 		<knob x="20" y="49" size="21">
 			<parameter component-id="p10" alt="rate 2" />
@@ -73,7 +73,7 @@
 		</knob>
 		<label x="6" y="77">3</label>
 		<connector x="233" y="76" size="13" class="cCONTROL">
-			<connector component-id="c4" alt="out 3" />
+			<connector component-id="c5" alt="out 3" />
 		</connector>
 		<knob x="20" y="72" size="21">
 			<parameter component-id="p19" alt="rate 3" />
@@ -104,7 +104,7 @@
 		</knob>
 		<label x="6" y="100">4</label>
 		<connector x="233" y="99" size="13" class="cCONTROL">
-			<connector component-id="c5" alt="out 4" />
+			<connector component-id="c6" alt="out 4" />
 		</connector>
 		<knob x="20" y="95" size="21">
 			<parameter component-id="p28" alt="rate 4" />
@@ -133,13 +133,17 @@
 		<knob x="204" y="95" size="21">
 			<parameter component-id="p36" alt="prob 4" />
 		</knob>
-		<label x="4" y="121">Rst</label>
+		<label x="4" y="121">Clk</label>
 		<connector x="5" y="134" size="13" class="cLOGIC">
-			<connector component-id="c1" alt="rst" />
+			<connector component-id="c1" alt="clk" />
 		</connector>
-		<label x="64" y="121">Tempo</label>
-		<knob x="66" y="131" size="21">
-			<parameter component-id="p37" alt="tempo" />
+		<label x="28" y="121">Rst</label>
+		<connector x="29" y="134" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="rst" />
+		</connector>
+		<label x="64" y="121">Pulses</label>
+		<knob x="68" y="131" size="21">
+			<parameter component-id="p37" alt="pulses" />
 		</knob>
 		<label x="112" y="121">Run</label>
 		<knob x="110" y="131" size="21">

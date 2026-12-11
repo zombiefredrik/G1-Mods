@@ -2,11 +2,12 @@
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="90" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
-    <connector component-id="c1" index="0" name="rst" type="input" signal="logic" />
-    <connector component-id="c2" index="0" name="out 1" type="output" signal="control" />
-    <connector component-id="c3" index="1" name="out 2" type="output" signal="control" />
-    <connector component-id="c4" index="2" name="out 3" type="output" signal="control" />
-    <connector component-id="c5" index="3" name="out 4" type="output" signal="control" />
+    <connector component-id="c1" index="0" name="clk" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="rst" type="input" signal="logic" />
+    <connector component-id="c3" index="0" name="out 1" type="output" signal="control" />
+    <connector component-id="c4" index="1" name="out 2" type="output" signal="control" />
+    <connector component-id="c5" index="2" name="out 3" type="output" signal="control" />
+    <connector component-id="c6" index="3" name="out 4" type="output" signal="control" />
     <!-- parameter(s) -->
     <parameter component-id="p1" index="0" name="rate 1" class="parameter" defaultValue="8" maxValue="19" extension="m1" />
     <parameter component-id="p2" index="1" name="wave 1" class="parameter" defaultValue="0" maxValue="7" extension="m2" />
@@ -44,7 +45,7 @@
     <parameter component-id="p34" index="33" name="fill 4" class="parameter" defaultValue="16" maxValue="32" extension="m34" />
     <parameter component-id="p35" index="34" name="rot 4" class="parameter" defaultValue="0" maxValue="31" extension="m35" />
     <parameter component-id="p36" index="35" name="prob 4" class="parameter" defaultValue="127" extension="m36" />
-    <parameter component-id="p37" index="36" name="tempo" class="parameter" defaultValue="80" formatter="value+40" extension="m37" />
+    <parameter component-id="p37" index="36" name="pulses" class="parameter" defaultValue="8" maxValue="11" extension="m37" />
     <parameter component-id="p38" index="37" name="run" class="parameter" defaultValue="1" maxValue="1" extension="m38" />
     <parameter component-id="p39" index="38" name="loop" class="parameter" defaultValue="0" extension="m39" />
     <parameter component-id="m1" index="0" name="morph:rate 1" class="morph" role="morph"  minValue="-19" maxValue="19"/>
@@ -83,7 +84,7 @@
     <parameter component-id="m34" index="33" name="morph:fill 4" class="morph" role="morph"  minValue="-32" maxValue="32"/>
     <parameter component-id="m35" index="34" name="morph:rot 4" class="morph" role="morph"  minValue="-31" maxValue="31"/>
     <parameter component-id="m36" index="35" name="morph:prob 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
-    <parameter component-id="m37" index="36" name="morph:tempo" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m37" index="36" name="morph:pulses" class="morph" role="morph"  minValue="-11" maxValue="11"/>
     <parameter component-id="m38" index="37" name="morph:run" class="morph" role="morph"  minValue="-1" maxValue="1"/>
     <parameter component-id="m39" index="38" name="morph:loop" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->

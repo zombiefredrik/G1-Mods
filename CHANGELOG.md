@@ -5,6 +5,37 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **Lucy follows a clock: Clk in, no tempo of its own** (Fredrik: "har inte
+  lucy clock in, varför har den egen klocka? vi ska ju följa nms konventioner där det går", and on what
+  to keep: "ta bort - försök att minimera modulernas dubblering av funktioner - det är fortfarande en
+  modular synth. men run är ju nice. och kanske att man kan justera tempot FRÅN klockan"). Inputs Clk
+  (new, input 0) and Rst (now input 1). **Tempo is gone; in its place Pulses**, how many pulses of the
+  clock are a beat: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 96 (24: the ClkGen's first output and a MIDI
+  clock as they are; 4: its second output; 12 on a clock of 24 is twice as fast, and locked). Run stays.
+  **How:** a channel's place in a pair of steps is kept as it was at the last pulse, and every pulse adds
+  the same, rate / (48 n) of the pair's 2, which `lucy_d.s` (new: Rate's four routines and Pulses', once
+  in the package, 328 bytes) works out as 48 bits from the two knobs, rounded up so that a step on a
+  pulse is there at it. Between two pulses the place goes on by how far into the pulse it is, by a guess
+  of the pulse's length (64 over its ticks), which every pulse trims by where the guess had come, 2 (1 -
+  h) of it, a half or a double at most; the guess is held at the next pulse, so nothing runs ahead of the
+  clock and with no clock everything stands. A model of the arithmetic first (the steps even again 4 steps
+  after a tempo four times as fast or as slow). **Also: Phase makes a channel later**, as its text says
+  (the code added it to the place, which is earlier; found by the session that writes the modules' texts
+  for the site, as was the Chaos text's Width: four values from 35 and eight from 51, not 31 and 50).
+  287 words of code, 131 of X, **300 cycles on the dearest tick (247)**, 345 told the OS, 11 % of a DSP;
+  not trimmed yet. `check_lucy.py`, sixteen checks, OK: a beat of 0.5, 0.25 and 1.0 s at Pulses 24, 12
+  and 48 on the ClkGen's 24 a beat and at 4, 2 and 8 on its 4; another tempo (a beat is 24 of its
+  pulses); /2 to x48; x1, x3 and x8 within 83 microseconds of a pulse at every step; the clock stopped for
+  a second (no step, a ramp does not move) and started; nothing in Clk; Phase at 32, 96 and 127; and all
+  that was checked before. `lucy.pch` and `lucy-chaos.pch` have a ClkGen. **A patch made before this has
+  Tempo's value where Pulses is, and nothing in Clk.**
+- [KnobCV] zombieFredrik, Claude: **`lucy-talks.pch`**: Lucy, KnobCV and Speak. Lucy's Chaos, through the
+  KnobCV, turns the knob assigned to Speak's Phrase; another channel is Speak's trigger, a quarter of a
+  step late so the word is there: a sentence of four words, the same every round, another with Loop.
+  Played in the bench on an image with the sixteen local words: four levels in turn, the same four
+  rounds running.
+- [Tests] zombieFredrik, Claude: **the whole suite with KnobCV's poll at one pointer a turn: 54 tests, all
+  OK** (`check_flipflop.py` among them; `check_micro.py` has no Micro image here and says so).
 - [KnobCV] zombieFredrik, Claude: **its poll made the FlipFlop miss its clock: one pointer and one module a
   turn now** (the suite: `check_flipflop.py` FAILED with KnobCV in the build, 7 of 15 Q changes off a
   clock edge, and OK with its poll left out, the module itself still there). The first poll was Note

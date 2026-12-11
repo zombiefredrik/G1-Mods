@@ -1,0 +1,71 @@
+[Header]
+Version=Nord Modular patch 3.0
+0 127 0 127 2 0 0 1 4000 2 1 1 0 0 0 0 1 1 1 1 1 1 1 
+[/Header]
+[ModuleDump]
+1 
+1 109 0 0 
+2 4 0 4 
+3 68 0 7 
+4 119 0 10 
+5 109 0 20 
+[/ModuleDump]
+[ModuleDump]
+0 
+[/ModuleDump]
+[CurrentNoteDump]
+64 0 0 64 0 0 
+[/CurrentNoteDump]
+[CableDump]
+1 
+1 4 0 0 3 0 1 
+1 1 0 0 4 0 1 
+1 5 0 0 4 1 1 
+0 2 0 0 1 0 1 
+0 2 1 0 1 0 1 
+[/CableDump]
+[CableDump]
+0 
+[/CableDump]
+[ParameterDump]
+1 
+1 109 8 0 64 64 0 100 0 0 0 
+2 4 3 127 0 0 
+3 68 2 64 1 
+4 119 40 6 0 40 32 0 3 4 0 127 6 6 110 0 0 3 4 0 127 8 0 64 0 0 15 16 0 127 8 0 64 0 0 15 16 0 127 8 1 3 0 
+5 109 8 0 127 0 0 0 0 0 0 
+[/ParameterDump]
+[ParameterDump]
+0 
+[/ParameterDump]
+[MorphMapDump]
+0 0 0 0 
+[/MorphMapDump]
+[KeyboardAssignment]
+0 0 0 0 
+[/KeyboardAssignment]
+[KnobMapDump]
+1 1 0 0 
+[/KnobMapDump]
+[CtrlMapDump]
+[/CtrlMapDump]
+[CustomDump]
+1 
+1 1 37 
+4 1 3 
+5 1 38 
+[/CustomDump]
+[CustomDump]
+0 
+[/CustomDump]
+[NameDump]
+1 
+1 Speak
+2 Out
+3 Clock
+4 Lucy
+5 KnobCV
+[/NameDump]
+[NameDump]
+0 
+[/NameDump]

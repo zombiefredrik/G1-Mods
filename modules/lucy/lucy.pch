@@ -7,6 +7,7 @@ Version=Nord Modular patch 3.0
 1 119 0 0 
 2 4 0 10 
 3 4 0 13 
+4 68 0 16 
 [/ModuleDump]
 [ModuleDump]
 0 
@@ -20,15 +21,17 @@ Version=Nord Modular patch 3.0
 1 2 1 0 1 1 1 
 1 3 0 0 1 2 1 
 1 3 1 0 1 3 1 
+1 1 0 0 4 0 1 
 [/CableDump]
 [CableDump]
 0 
 [/CableDump]
 [ParameterDump]
 1 
-1 119 40 8 0 64 0 0 15 16 0 127 10 0 64 0 0 15 16 0 127 12 0 64 0 28 15 16 0 127 12 0 64 0 0 7 3 0 127 80 1 0 0 
+1 119 40 8 0 64 0 0 15 16 0 127 10 0 64 0 0 15 16 0 127 12 0 64 0 28 15 16 0 127 12 0 64 0 0 7 3 0 127 8 1 0 0 
 2 4 3 127 0 0 
 3 4 3 127 1 0 
+4 68 2 64 1 
 [/ParameterDump]
 [ParameterDump]
 0 
@@ -55,6 +58,7 @@ Version=Nord Modular patch 3.0
 1 Lucy
 2 Out 1 2
 3 Out 3 4
+4 Clock
 [/NameDump]
 [NameDump]
 0 
