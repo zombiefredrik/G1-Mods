@@ -5,6 +5,17 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [KnobCV] zombieFredrik, Claude: **a patch loaded again lost what the module had given** (Fredrik, in the
+  emulator: "när jag bytte patch och tillbaka var det något som inte hade sparats"). Stored in a bank
+  from the panel and loaded from it, the OS puts every parameter at its own value, and the module's
+  record is where it was (the same address, the same type): the poll took it for the module it already
+  followed, with its value given, and gave nothing until In moved; with a Constant in In, never. Shown in
+  the bench: note 95 as uploaded, 64 after the load. Now the module's word has a bit, set for the first
+  half second after its data is set up (a count of ticks from 0 in the DSP), and when the bit goes out
+  the poll gives the parameter its value again: 95 after the load. `check_knobcv.py`, thirteen checks,
+  OK, the new one this. Not covered by it: a parameter put back at its own value by something that does
+  not load the patch (a variation of the panel functions recalled with the same value, the other of a
+  pair worked out together), which is as before until In moves.
 - [Lucy] zombieFredrik, Claude: **Lucy follows a clock: Clk in, no tempo of its own** (Fredrik: "har inte
   lucy clock in, varför har den egen klocka? vi ska ju följa nms konventioner där det går", and on what
   to keep: "ta bort - försök att minimera modulernas dubblering av funktioner - det är fortfarande en

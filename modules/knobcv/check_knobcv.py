@@ -17,6 +17,7 @@ assigned to the oscillator's coarse pitch (64), so the parameter is heard as sem
 - In the common section, turning a parameter of the poly section; with four voices asked for.
 - Two in one patch, on two knobs and two modules' parameters.
 - Noise in the RAM before the start, three seeds.
+- The patch stored in a bank and loaded from it: the parameter is given its value again.
 - The main loop's time: the FlipFlop's patch toggling on its clock with a KnobCV beside it that has a
   new value to give at every turn (an audio oscillator into In): the FlipFlop misses no clock edge.
 - knobcv.pch as it is.
@@ -81,7 +82,7 @@ def record(rom, xml, text, tmp, seconds, *extra, env=None):
     if os.path.exists(wav):
         os.remove(wav)
     subprocess.run([BIN, rom, pch, "--wav", wav, "--note", "-1", "--seconds", str(seconds), *extra], check=True,
-                   capture_output=True, env=dict(os.environ, G1_MODULES_XML=xml, G1_BOOTMS=os.environ.get("G1_BOOTMS", "4000"), **(env or {})))
+                   capture_output=True, env={**os.environ, "G1_MODULES_XML": xml, "G1_BOOTMS": os.environ.get("G1_BOOTMS", "4000"), **(env or {})})
     w = wave.open(wav)
     n, c = w.getnframes(), w.getnchannels()
     raw = w.readframes(n)
@@ -159,6 +160,12 @@ def main():
         # noise in the RAM before the start (slots never used hold it on a real G1)
         seeds = [pitch(record(rom, xml, patch(const=80), tmp, 1.2, env={"G1_RAMNOISE": str(seed)}), 0.6, 1.15) - base for seed in (1, 2, 3)]
         report("noise in the RAM", all(abs(v - 31) < 0.05 for v in seeds), " ".join(f"{v:+.2f}" for v in seeds))
+        # the patch stored in a bank from the panel and loaded from it (G1-Emu's G1_PREPRESS: Store twice, the dial,
+        # Play twice): the OS puts every parameter at its own value, and the module's record where it was
+        x = record(rom, xml, patch(const=80), tmp, 2.0, env={"G1_PREPRESS": "0.6,0.6,d1,1.3,1.3", "G1_BOOTMS": "9000"})
+        again = pitch(x, 0.3, 0.9) - base, pitch(x, 1.3, 1.9) - base
+        report("the patch loaded again from a bank", all(abs(v - 31) < 0.05 for v in again),
+               f"{again[0]:+.2f} and {again[1]:+.2f} a second on (+31: In's +16 again)")
         # the main loop has little to spare (the FlipFlop's own test is what shows it): the FlipFlop's patch,
         # toggling on a 48 Hz clock, with a KnobCV in it that is given an audio oscillator, so that it has a
         # new value for its parameter (a Constant's, heard on output 2) every time its turn comes

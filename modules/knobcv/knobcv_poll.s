@@ -10,7 +10,10 @@
 | back to its own value when the word is 0. It does so only when the value to give, or the
 | parameter's own value, is not what it was the last time. A turn of the main loop looks at one
 | module pointer and at one of the modules it follows (eight at most, each in its turn).
-| A knob assigned to a morph group, or to nothing, is left alone. A parameter it turned and no
+| A patch loaded again (from a bank, or sent again by the editor) may put the module's record
+| where it was, so that nothing here tells: the module's word has a bit that is set for half a
+| second after its data is set up, and when that bit goes out the parameter is given its value
+| again. A knob assigned to a morph group, or to nothing, is left alone. A parameter it turned and no
 | longer does (Knob turned to another knob, the knob assigned to something else, the module
 | deleted) is given its own value again first.
 |
@@ -48,7 +51,7 @@
         .equ SCAN_STEP,  1               | module pointers looked at a turn (1,024 in all: a new module is
                                          | found within a third of a second)
 
-| an entry, 24 bytes
+| an entry, 26 bytes
         .equ E_MOD,      0               | module record (0: free)
         .equ E_VOICE,    4               | voice record
         .equ E_SLOT,     8               | the module pointer's address
@@ -57,7 +60,8 @@
         .equ E_GIVEN,    18              | the value last given, or $FF
         .equ E_OWN,      19              | the parameter's own value then
         .equ E_TGT,      20              | what it turned last: section << 16 | module << 8 | parameter (0: nothing)
-        .equ E_SIZE,     24
+        .equ E_NEW,      24              | the module's word said "new" at its last turn
+        .equ E_SIZE,     26
 
         .equ S_CURSOR,   0               | the next pointer to look at: slot, section, index
         .equ S_TURN,     2               | the entry whose turn it is (word)
@@ -113,10 +117,17 @@ poll:
         move.b  0x24+5(%a1,%d0.w),%d2    | d2 = the parameter's own value
         movem.l %d2-%d6/%a3,-(%sp)
         moveq   #0,%d0
-        bsr     readx                    | the word: -127..127 as 24 bits
+        bsr     readx                    | the word: -127..127 in its low byte, bit 8 while the module is new
         movem.l (%sp)+,%d2-%d6/%a3
-        lsl.l   #8,%d0                   | its sign
-        asr.l   #8,%d0
+        btst    #8,%d0
+        sne     %d1
+        bne.s   6f
+        tst.b   E_NEW(%a4)               | new no longer: the patch has been loaded (again), and every
+        beq.s   6f                       | parameter put at its own value: this one is given its value again
+        move.b  #0xFF,E_GIVEN(%a4)
+6:      move.b  %d1,E_NEW(%a4)
+        ext.w   %d0                      | the low byte's sign
+        ext.l   %d0
         move.w  %d6,%d1
         addq.w  #1,%d1
         muls.w  %d1,%d0                  | the word's share of the range
@@ -306,6 +317,7 @@ s_next: move.w  S_CURSOR(%a5),%d2
         move.b  #0xFF,E_GIVEN(%a4)
         move.b  #0xFF,E_OWN(%a4)
         clr.l   E_TGT(%a4)
+        clr.b   E_NEW(%a4)
 s_done: dbra    %d4,s_next
         movem.l (%sp)+,%d7/%a4
         rts

@@ -22,7 +22,7 @@ def build(b, new_type):
     for reg in ("2a", "28"):
         assert poll.count(bytes.fromhex("0c" + reg + "00") + bytes([new_type]) + bytes.fromhex("000e")) == 1, \
             "knobcv_poll.m68k is not for this type: tools/m68kasm.sh it with --defsym TYPE=" + str(new_type)
-    control_type(b, new_type, ASM, (0, 0, 0),
+    control_type(b, new_type, ASM, (0, 0, 0, 0, 12000, 0xFF, 0x100),
                  [Param("Knob", 17, 2),
                   # Amount: the fraction v / 128    move.l d2,d0 / swap d0 / clr.w d0
                   Param("Amount", 127, 1, "2002 4840 4240")])
