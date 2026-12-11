@@ -5,6 +5,22 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Acid] zombieFredrik, Claude: **153 cycles on its dearest sample where it was 312: half** (Fredrik, after
+  `lucy-talks.pch` met the one-DSP wall: "ska vi se vad som går att banta på cykler i de tidiga
+  modulerna, t.ex. acid"). The same equations and constants; what changed is when things are done, the
+  way that took the Kick from 490 to 119. **The coefficients in four turns, one a sample:** F, the
+  cutoff with CV and KBT to fx; B, b0, with its division of 24 steps; K, k's polynomial of the fifth
+  order; G, the resonance, the output's gain and k r for the feedback. Each is new 24,000 times a second,
+  which is a stock filter's rate and CV's own. **The sound's path reads its words in the order they lie
+  in** (a word beside an instruction costs nothing, a word by its place behind r3 costs two cycles), the
+  ladder's states one after the other; Drive comes from its routine as an eighth of the gain it gives,
+  so the path has one multiply for it and not two. 190 words of code (215), 47 of X (49); told the OS
+  176 (359): **22.5 % of a DSP where it was 45.9**. `check_acid.py`, OK, and its figures against the
+  suite's run before: the same within 0.1 dB (the gain at eight harmonics with Cutoff at 127; +18.3,
+  +20.4 and +28.8 dB at the resonance for Cutoff 50, 64 and 80; KBT; Drive's RMS), 0.5 dB at -79 dB.
+  The RMS of four settings before and after, the old tree's ROM against this one: the same to 0.01 dB.
+  `acid.asm` is written by a generator now (`tools/g1mods_port/acid/gen_acid.py` in the private repo).
+  Not on a real G1. `lucy-talks.pch`'s one voice is at about 74 % of a DSP with it (97).
 - [Lucy] zombieFredrik, Claude: **Lucy's control and port texts for the page, as she is with a clock**
   (`module.json`: `controls`, `inputs`, `outputs`): Pulses in place of Tempo, the Clk input, Phase as moving a
   channel later, chaos from 55. Checked: every name is one of `nme-modules.xml`'s and every control and port
