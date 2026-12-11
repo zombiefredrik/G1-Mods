@@ -5,6 +5,19 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [KnobCV] zombieFredrik, Claude: **its poll made the FlipFlop miss its clock: one pointer and one module a
+  turn now** (the suite: `check_flipflop.py` FAILED with KnobCV in the build, 7 of 15 Q changes off a
+  clock edge, and OK with its poll left out, the module itself still there). The first poll was Note
+  Out's way as it stands, 8 module pointers a turn, a third beside the two that are there; this file's
+  entry of 2026-11 on the Scope's poll says the same of 16 ("the main loop has very little to spare ...
+  worth remembering before anything else is hung on that call"), and it was not read first. Now a turn
+  looks at 1 of the 1,024 pointers (a new module is found within a third of a second) and at one of the
+  modules it follows, each in its turn. `check_flipflop.py` OK again; `check_knobcv.py`, twelve checks,
+  OK, the new one the FlipFlop's patch toggling on its 48 Hz clock with a KnobCV beside it fed an audio
+  oscillator: 288 clock edges, 288 Q changes, none off an edge, while the parameter is given a new
+  value 672 times a second. Also: the thru output is kept in b across the nop slot (the entry below says
+  why). It is still a poll of its own on that call; one shared by the three would be less load than
+  today's two.
 - [KnobCV] zombieFredrik, Claude: **a new module, a prototype: a CV that turns a knob** (frame8's variant
   38; Fredrik's idea: "tänk om man kunde assigna en ratt på panelen ... sen gör vi en modul CTRL-to-Knob",
   and "en attenuator och sen svänga från där ratten står"). In, In thru; Knob (1-18) and Amount. The

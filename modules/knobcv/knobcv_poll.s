@@ -8,7 +8,8 @@
 | plus the word's share of its range, kept to 0..maximum: with the OS's own "to the DSP" routine,
 | so the value in the patch stays as it is, the editor is told nothing, and the parameter comes
 | back to its own value when the word is 0. It does so only when the value to give, or the
-| parameter's own value, is not what it was the last time, and for one module a turn at most.
+| parameter's own value, is not what it was the last time. A turn of the main loop looks at one
+| module pointer and at one of the modules it follows (eight at most, each in its turn).
 | A knob assigned to a morph group, or to nothing, is left alone. A parameter it turned and no
 | longer does (Knob turned to another knob, the knob assigned to something else, the module
 | deleted) is given its own value again first.
@@ -44,7 +45,8 @@
         .equ RAM_LO,     0x100000
         .equ RAM_HI,     0x1FFF00
         .equ DSPS,       4
-        .equ SCAN_STEP,  8               | module pointers looked at a turn (1024 in all)
+        .equ SCAN_STEP,  1               | module pointers looked at a turn (1,024 in all: a new module is
+                                         | found within a third of a second)
 
 | an entry, 24 bytes
         .equ E_MOD,      0               | module record (0: free)
@@ -58,7 +60,8 @@
         .equ E_SIZE,     24
 
         .equ S_CURSOR,   0               | the next pointer to look at: slot, section, index
-        .equ S_ENTRIES,  2
+        .equ S_TURN,     2               | the entry whose turn it is (word)
+        .equ S_ENTRIES,  4
 
         .text
         .globl poll
@@ -68,10 +71,14 @@ poll:
         lea     (state,%pc),%a5
         bsr     scan
 
-        lea     S_ENTRIES(%a5),%a4
-        moveq   #MAX-1,%d7
-next:   tst.l   E_MOD(%a4)
-        beq.w   skip
+        move.w  S_TURN(%a5),%d0          | one entry a turn, each in its turn: the main loop has very
+        addq.w  #1,%d0                   | little to spare (CHANGELOG, 2026-11: a third poll that looked
+        andi.w  #MAX-1,%d0               | at 16 pointers a turn made the FlipFlop miss its clock; this
+        move.w  %d0,S_TURN(%a5)          | one did the same at 8, in G1-Emu)
+        mulu.w  #E_SIZE,%d0
+        lea     S_ENTRIES(%a5,%d0.l),%a4
+        tst.l   E_MOD(%a4)
+        beq.w   done
         movea.l E_SLOT(%a4),%a0          | still this module, of our type?
         move.l  (%a0),%d0
         cmp.l   E_MOD(%a4),%d0
@@ -86,15 +93,15 @@ next:   tst.l   E_MOD(%a4)
         cmp.l   %d0,%d1
         beq.s   1f
         bsr     restore
-        bra.w   done                     | one a turn
+        bra.w   done
 1:      move.l  %a3,%d0
-        beq.w   skip
+        beq.w   done
         moveq   #0,%d0                   | a1 = the parameter's module, d3-d5 as target left them
         move.b  0x0E(%a1),%d0            | its type: the parameter's maximum
         mulu.w  #48,%d0
         lea     PNAMES,%a0
         move.l  (%a0,%d0.l),%d0
-        beq.w   skip
+        beq.w   done
         movea.l %d0,%a0
         move.w  %d3,%d0
         mulu.w  #12,%d0
@@ -123,18 +130,16 @@ next:   tst.l   E_MOD(%a4)
 3:      cmp.b   E_GIVEN(%a4),%d0         | given already, and the parameter's own value the same?
         bne.s   4f
         cmp.b   E_OWN(%a4),%d2
-        beq.s   skip
+        beq.s   done
 4:      move.b  %d0,E_GIVEN(%a4)
         move.b  %d2,E_OWN(%a4)
         move.l  %a3,E_TGT(%a4)
         bsr     apply
-        bra.s   done                     | one a turn
+        bra.s   done
 gone:   tst.l   E_TGT(%a4)               | the module is gone: what it turned, back to its own value
         beq.s   5f
         bsr     restore
 5:      clr.l   E_MOD(%a4)
-skip:   lea     E_SIZE(%a4),%a4
-        dbra    %d7,next
 done:   movem.l (%sp)+,%d2-%d7/%a2-%a5
         rts
 

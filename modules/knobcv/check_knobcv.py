@@ -17,6 +17,8 @@ assigned to the oscillator's coarse pitch (64), so the parameter is heard as sem
 - In the common section, turning a parameter of the poly section; with four voices asked for.
 - Two in one patch, on two knobs and two modules' parameters.
 - Noise in the RAM before the start, three seeds.
+- The main loop's time: the FlipFlop's patch toggling on its clock with a KnobCV beside it that has a
+  new value to give at every turn (an audio oscillator into In): the FlipFlop misses no clock edge.
 - knobcv.pch as it is.
 Exit code 0 when all hold.
 """
@@ -157,6 +159,30 @@ def main():
         # noise in the RAM before the start (slots never used hold it on a real G1)
         seeds = [pitch(record(rom, xml, patch(const=80), tmp, 1.2, env={"G1_RAMNOISE": str(seed)}), 0.6, 1.15) - base for seed in (1, 2, 3)]
         report("noise in the RAM", all(abs(v - 31) < 0.05 for v in seeds), " ".join(f"{v:+.2f}" for v in seeds))
+        # the main loop has little to spare (the FlipFlop's own test is what shows it): the FlipFlop's patch,
+        # toggling on a 48 Hz clock, with a KnobCV in it that is given an audio oscillator, so that it has a
+        # new value for its parameter (a Constant's, heard on output 2) every time its turn comes
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ff", os.path.join(ROOT, "modules", "flipflop", "check_flipflop.py"))
+        ff = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ff)
+        t = open(os.path.join(ROOT, "modules", "flipflop", "flipflop-lfo.pch")).read()
+        for a, b in (("6 120 1 0 \n", "6 120 1 1 \n7 43 2 64 0 \n8 109 8 0 127 0 0 0 0 0 0 \n"),
+                     (ff.LFO_TO_IN, "0 8 0 0 2 0 1 \n"), ("0 5 1 0 3 1 1 \n", "0 5 1 0 7 0 1 \n"),
+                     ("6 120 8 12 \n", "6 120 8 12 \n7 43 2 20 \n8 109 2 16 \n"),
+                     ("[KnobMapDump]\n", "[KnobMapDump]\n1 7 0 0 \n"),
+                     ("[NameDump]\n1 \n", "[CustomDump]\n1 \n8 1 38 \n[/CustomDump]\n[CustomDump]\n0 \n[/CustomDump]\n[NameDump]\n1 \n"),
+                     ("6 FlipFlop\n", "6 FlipFlop\n7 Target\n8 KnobCV\n")):
+            assert t.count(a) == 1, a
+            t = t.replace(a, b)
+        os.environ.setdefault("G1_BOOTMS", "4000")       # (the FlipFlop's record takes it from the environment)
+        q, target, c, nq = ff.record(rom, xml, t, tmp, "busy")
+        e, ch = ff.edges(c), ff.changes(q)
+        gives = len(ff.changes(target[ff.SETTLE:]))
+        report("a busy KnobCV beside the FlipFlop", abs(len(ch) - len(e)) <= 1 and set(ch) <= set(e) and ff.not_inverse(q, nq) == 0
+               and gives > 600,
+               f"{len(e)} clock edges, {len(ch)} Q changes, {len([i for i in ch if i not in set(e)])} off an edge; "
+               f"the parameter given a new value {gives} times in 6 s ({gives / 6:.0f} a second)")
         x = record(rom, xml, open(os.path.join(HERE, "knobcv.pch")).read(), tmp, 1.2)
         own = pitch(x, 0.7, 1.15) - base
         report("knobcv.pch", abs(own - 23) < 0.05, f"{own:+.2f} from the pitch at 64 (+23: the Constant at +12)")
