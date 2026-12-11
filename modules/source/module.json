@@ -23,6 +23,28 @@
     "X2 into a second voice's pitch: the same tune two bars behind.",
     "Spread low and Bias high: mostly high notes with a rare low one. Smooth with Slew around 60 for a wandering control signal."
   ],
+  "controls": {
+    "prob": "The coin that rewrites the pattern. At 0 the loop is locked, at 64 it is all chance, at 127 every bit is flipped and the pattern comes back upside down, twice as long.",
+    "length": "The loop's length in clocks, 1 to 16.",
+    "spread": "Gathers the values or pushes them apart. Under the middle (64, shown as 0) they fall near the centre, the ends still coming rarely; at the middle they are left as they are; over it they pile up at the ends.",
+    "bias": "Moves where the values fall: under the middle (64, shown as 0) towards low, over it towards high. The same bits always give the same values, so a locked loop stays a locked tune.",
+    "slew": "How slowly Smooth follows X1. At 0 Smooth is X1 itself; every 8 steps up doubles the time.",
+    "mode": "What the new bit is before the coin, the button marked In: Loop is the loop's own bit, Data is the Data input, Xor is the two XORed.",
+    "bits": "How many of the top bits of each value are kept, 3 to 8. 8 is the finest; 3 is a coarse staircase of eight levels. As with Spread and Bias, a change is heard at the next clock."
+  },
+  "inputs": {
+    "clock": "A clock. On each rising edge the pattern moves one step and X1, X2 and Gate take their new values.",
+    "reset": "A rising edge throws 16 new random bits in: a new pattern.",
+    "data": "A gate or an oscillator's pulse: the new bit when In is Data, or XORed with the loop's own when In is Xor. High is a 1.",
+    "prob cv": "A control signal added to Prob, two knob steps a unit: a rising level makes the pattern change more. With Prob at 0 it unlocks the loop.",
+    "bias cv": "A control signal added to Bias: a rising level lifts the values."
+  },
+  "outputs": {
+    "x1": "The newest 8 bits as a level, from 0 to the logic high. It changes only on a clock.",
+    "x2": "The 8 older bits as a level: the same tune as X1, 8 clocks later.",
+    "smooth": "X1 through the slew that Slew sets: a wandering control signal.",
+    "gate": "The newest bit as a gate: high while the clock is high, when that bit is 1."
+  },
   "notes": "From NM 3.03 Dirty (its type 101), written again for G1-Mods' control-rate format. G1-Mods has a Turing Machine of its own (type 124), with eight gate outputs; this one has the shaping, the second byte, the slew and the data input. Control rate: 349 cycles on its dearest tick (a clock's edge; a tick without one is about 120), 259 words of code, 37 of X. The values change on a clock's edge only: Spread, Bias and Bits turned between clocks are heard at the next one.",
   "patch_notes": {
     "source.pch": "A ClkGen (24 pulses a beat, 48 Hz) into Clk; X1 on output 1, X2 on 2, Smooth on 3, the clock on 4. The test moves output 3 to Gate and plugs the clock and a Constant into the other inputs."

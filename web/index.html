@@ -174,7 +174,6 @@ ol li, ul li { margin-bottom: 8px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .mod { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line);
   border-radius: 12px; padding: 14px; cursor: pointer; }
-.mod:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .mod input { width: 22px; height: 22px; margin-top: 4px; accent-color: var(--accent); flex: none; }
 .mod .name { font-weight: 700; font-size: 19px; }
 .mod .meta { color: var(--muted); font-size: 14px; font-family: var(--mono); }
@@ -199,12 +198,6 @@ ol li, ul li { margin-bottom: 8px; }
 
 .btn.support { padding: 7px 14px; font-size: 15px; white-space: nowrap; }
 .btn.support.patreon { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-/* add-to-build */
-.add { font: inherit; font-family: var(--mono); font-size: 22px; line-height: 1; width: 36px; height: 36px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--card2); color: var(--ink); cursor: pointer; flex: none; }
-.add:hover { border-color: var(--accent); color: var(--accent); }
-.add.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.mcard.in { border-color: var(--accent); }
 .mcard .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .mcard .tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 6px; }
 .compbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0; }
@@ -224,6 +217,24 @@ ol li, ul li { margin-bottom: 8px; }
 .steps4 li { counter-increment: s; position: relative; padding-left: 46px; margin-bottom: 14px; }
 .steps4 li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; line-height: 32px; text-align: center;
   border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-weight: 700; }
+/* a module's panel drawn from its theme (app.js, panelDrawing), as web/designer.html draws one */
+.pfit { overflow: auto; max-width: 100%; display: flex; justify-content: safe center; padding: 6px 0; }
+.pdraw-wrap { flex: none; }
+.pdraw { position: relative; background-color: #7d8dab; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.3); transform-origin: 0 0; color: #101420;
+  font: 10px/1.4 system-ui, sans-serif; background-image: linear-gradient(to bottom, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 100% 15px; }
+.pdraw .ptitle { position: absolute; left: 6px; top: 1px; font-weight: 700; font-size: 11px; }
+.pdraw .pel { position: absolute; display: flex; align-items: center; justify-content: center; }
+.pdraw .conn { border-radius: 50%; border: 2px solid #111; }
+.pdraw .knob { border-radius: 50%; background: #3a4150; border: 2px solid #9aa3b4; }
+.pdraw .knob::after { content: ""; width: 2px; height: 35%; background: #fff; position: absolute; top: 12%; }
+.pdraw .label { justify-content: flex-start; white-space: nowrap; font-weight: 600; }
+.pdraw .disp { background: #14182a; border: 1px solid #f0a090; }
+.pdraw .btn { background: #3a4150; color: #fff; border: 1px solid #9aa3b4; border-radius: 2px; font-weight: 700; }
+.pdraw .led { justify-content: space-around; }
+.pdraw .led i { width: 5px; height: 5px; border-radius: 50%; background: #20242e; display: block; }
+td.does { font-size: 15px; min-width: 16em; }
+.pdoes { color: var(--muted); font-size: 14px; margin: -2px 0 8px; }
+pre.licence { white-space: pre-wrap; font-size: 13px; }
 pre { font-family: var(--mono); font-size: 14px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px;
   padding: 12px 16px; overflow-x: auto; max-width: 80ch; line-height: 1.55; }
 
@@ -342,10 +353,11 @@ details.sec .in { padding: 0 18px 16px; }
     <a href="#/about" data-route="about">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.1"/></svg>About &amp; links</a>
   </nav>
-  <div class="mybuild" id="mybuild"><b id="mbText">My build · 0 modules</b>
+  <div class="mybuild" id="mybuild"><b id="mbText">One OS</b>
     <a href="#/builder">Build your OS →</a></div>
   <div class="side-foot">
-    GPLv3 · by <a href="https://animatek.net" target="_blank" rel="noopener">Animatek</a><br>
+    GPLv3 · by <a href="https://animatek.net" target="_blank" rel="noopener">Animatek</a>
+    and <a href="https://github.com/zombiefredrik" target="_blank" rel="noopener">zombieFredrik</a><br>
     <div class="support-links">
       <a class="btn support patreon" href="https://www.patreon.com/c/animatek" target="_blank" rel="noopener">Patreon</a>
       <a class="btn support" href="https://www.paypal.com/donate/?hosted_button_id=YATW56VC46ENE" target="_blank" rel="noopener">Donate</a>
@@ -387,7 +399,6 @@ details.sec .in { padding: 0 18px 16px; }
     </div>
     <div class="stats">
       <div class="stat"><b id="sMods">13</b><span>modules so far</span></div>
-      <div class="stat"><b id="sReal">13/13</b><span>played on a real G1</span></div>
       <div class="stat"><b>3.09</b><span>version your editor sees</span></div>
       <div class="stat"><b>GPLv3</b><span>free, no paywall</span></div>
     </div>
@@ -398,7 +409,7 @@ details.sec .in { padding: 0 18px 16px; }
   <h2>Where to start</h2>
   <div class="cols">
     <a class="tile" href="#/modules"><div class="k">Library</div><h3>See what is there</h3><p>Every module with its type number, what it does and its source.</p></a>
-    <a class="tile" href="#/builder"><div class="k">Builder</div><h3>Make your OS</h3><p>Bring Clavia's 3.03b updater, tick modules, get an OS update for G1-Emu and a real G1.</p></a>
+    <a class="tile" href="#/builder"><div class="k">Builder</div><h3>Make your OS</h3><p>Bring Clavia's 3.03b updater, get an OS update with every module, for G1-Emu and a real G1.</p></a>
     <a class="tile" href="#/install"><div class="k">Guide</div><h3>Install it, safely</h3><p>First in G1-Emu, then on a real rack, step by step.</p></a>
     <a class="tile" href="#/recovery"><div class="k">Guide</div><h3>The way back</h3><p>Return to Clavia's OS, and what to do when something goes wrong.</p></a>
     <a class="tile" href="#/modular"><div class="k">Learn</div><h3>The Nord Modular G1</h3><p>What it is, why it still matters, and how a module type becomes a module.</p></a>
@@ -410,7 +421,7 @@ details.sec .in { padding: 0 18px 16px; }
     registration, its parameters and lights, and its DSP56300 code. The OS then runs it as it runs Clavia's own.</p>
   <ol>
     <li>You give the builder <b>your own</b> copy of Clavia's 3.03b updater (or the 3.03 ROM). We never distribute Clavia's firmware.</li>
-    <li>It adds the modules you tick, on your computer. Nothing is uploaded.</li>
+    <li>It adds the modules, all of them, on your computer. Nothing is uploaded.</li>
     <li>The result says <b>version 3.09</b>, so Animatek NME (<b>0.25 or later</b>) knows that synth has the new modules and offers them only to it.</li>
     <li>A G1 with Clavia's OS keeps working exactly as before.</li>
   </ol>
@@ -425,10 +436,8 @@ details.sec .in { padding: 0 18px 16px; }
   <div class="mcards" id="mcards"></div>
   <div class="empty" id="mempty" hidden>No module matches.</div>
   <div class="buildbar">
-    <span><b id="barCount">0</b> <span>in your build · press <b>+</b> on a card to add or remove one</span></span>
+    <span><b id="barCount">0</b> <span>modules, all of them in one OS update</span></span>
     <span class="sp">
-      <button class="btn" id="barAll" type="button">Add all</button>
-      <button class="btn" id="barNone" type="button">Clear</button>
       <a class="btn primary" href="#/builder">Build your OS →</a>
     </span>
   </div>
@@ -463,10 +472,7 @@ details.sec .in { padding: 0 18px 16px; }
   <div class="status wait" id="romStatus">Nothing yet.</div>
 
   <h2 class="step"><span class="n">2</span>Modules</h2>
-  <p class="lead">Tick the ones you want.</p>
-  <div class="tools">
-    <button class="btn" id="all" type="button">Tick all</button><button class="btn" id="none" type="button">Untick all</button>
-  </div>
+  <p class="lead">All of them go in: there is room for every module in one OS update, and with the same modules in every G1 a patch made on one opens on another.</p>
   <div class="grid" id="grid"></div>
   <div class="room">
     <div class="meter"><div id="meter"></div></div>
@@ -580,12 +586,18 @@ details.sec .in { padding: 0 18px 16px; }
 <!-- ============ ABOUT ============ -->
 <section class="view" data-view="about">
   <h1>About &amp; legal</h1>
-  <p class="lead">G1-Mods is made by <a href="https://animatek.net" target="_blank" rel="noopener">Animatek</a> and is free software (GPLv3).</p>
+  <p class="lead">G1-Mods is made by <a href="https://animatek.net" target="_blank" rel="noopener">Animatek</a> and <a href="https://github.com/zombiefredrik" target="_blank" rel="noopener">zombieFredrik</a>, and is free software (GPLv3).</p>
+  <h2>Who made what</h2>
+  <ul>
+    <li><b>Animatek</b> (Javier) started G1-Mods and made it possible at all: he found how to put a new module into Clavia's OS, and built the builder, this site, the editor (Animatek NME) and the emulator (G1-Emu) where everything is tried before it goes near a synth. The panel functions are his too.</li>
+    <li><b>zombieFredrik</b> (Fredrik Melén) had been building modules of his own into the G1's OS since October 2026, as NM 3.03 Dirty, and merged that work with G1-Mods in December. He made the room: his work on the OS, its memory and the flash is why all the modules here fit in one OS update, why there can be more of them than the G1 has type numbers for, and why a patch that is too heavy shows in the editor's meter before the synth goes silent. So everybody can have the same modules, and a patch made on one G1 opens on another. He wrote most of the modules, and took G1-Mods to the Nord Modular Key.</li>
+  </ul>
+  <p>Each module's page names who wrote it, its licence and the work it is written after.</p>
   <ul>
     <li>An <b>independent, unofficial</b> project. Not affiliated with, endorsed by or supported by Clavia.</li>
     <li>“Nord” and “Nord Modular” are Clavia's trademarks, named only to say which instrument this is for.</li>
     <li><b>Nothing of Clavia's is in the repository.</b> The builder takes your own copy of Clavia's updater or ROM, works in your browser, and nothing is uploaded.</li>
-    <li>Do not share built ROMs or OS files: they contain Clavia's firmware. Share your list of modules instead.</li>
+    <li>Do not share built ROMs or OS files: they contain Clavia's firmware. Everybody builds their own, with the same modules, so it is patches that are shared.</li>
     <li>Built on <a href="https://github.com/dsp56300/gearmulator" target="_blank" rel="noopener">Gearmulator</a> through G1-Emu.</li>
     <li>You use it entirely at your own risk and are responsible for your instrument.</li>
   </ul>

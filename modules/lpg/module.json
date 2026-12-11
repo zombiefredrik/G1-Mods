@@ -24,6 +24,21 @@
     "VCA at 0 leaves the filter alone (the 292's lowpass mode), at 127 filter and VCA (its combined mode).",
     "Ring up and nothing at In: Ping makes a tuned knock, its pitch by the Ping knob."
   ],
+  "controls": {
+    "decay": "How slowly the gate closes, so how long a plucked note rings out: short at low settings, long at high ones. The tone always dies before the loudness.",
+    "level": "How far the gate is open at rest, and the offset for CV: shut and silent at 0, fully open at 127. The low part of the range lets very little through, as the filter is still shut there.",
+    "vca": "How much of the gate is a VCA: at 0 only the filter opens and closes, at 127 the filter and the VCA together.",
+    "ring": "How much the filter rings when it is struck: at 0 it does not ring on, turned up it rings longer. Turned up with nothing at In, each ping is a tuned knock.",
+    "ping": "How far each ping opens the gate. With nothing at In and Ring up it is the pitch of the knock: higher as it is turned up."
+  },
+  "inputs": {
+    "in": "The audio to be gated, an oscillator for example. With nothing here the filter itself rings when it is pinged.",
+    "ping": "A trigger or a gate of any length: each rising edge strikes the gate once, opening it for a moment as far as the Ping knob says, and it closes again by Decay.",
+    "cv": "An envelope or an LFO, added to Level: as it rises the gate opens, quickly; as it falls the gate closes slowly, by Decay."
+  },
+  "outputs": {
+    "out": "The gated sound: In through the lowpass and the VCA, or the filter's own ringing when it is pinged."
+  },
   "notes": "From NM 3.03 Dirty's LPG (type 109 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions.",
   "patch_notes": {
     "lpg.pch": "A Keyboard's gate into Ping, an OscA into In, Out to both outputs."

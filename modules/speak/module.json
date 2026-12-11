@@ -23,6 +23,20 @@
     "A clock into Trig faster than the phrase is long: the phrase's beginning as a rhythm; Speed turned down stretches a vowel.",
     "Loop on and Speed near 0: a frozen formant, a vowel that stands still; the Pitch CV then plays it as an oscillator."
   ],
+  "controls": {
+    "phrase": "Chooses the phrase, of 16 places. The build has three: vowels (a e i o u), wow, and hiss (sa, shi, fu, so). Past the last phrase built it stays on the last. A patch is saved with its phrase.",
+    "speed": "How fast the phrase goes by. 64 is as recorded, 76 twice as fast and 52 half. Near 0, with Loop on, a vowel stands still.",
+    "pitch": "Moves the voice's pitch without moving the vowels, a semitone a step: 64 is as recorded, 76 an octave up, 52 an octave down.",
+    "loop": "Off (0), the phrase is said once and then it is silent. On (1), it starts again at its end.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A gate or a clock: a rising edge starts the phrase from its beginning, also in the middle of one. Faster than the phrase is long, its beginning becomes a rhythm.",
+    "pitch cv": "A note signal (a keyboard's Note): it moves the voice's pitch a semitone a unit, up to four octaves either way, the vowels staying where they are."
+  },
+  "outputs": {
+    "out": "The speech."
+  },
   "notes": "From NM 3.03 Dirty's Speak (type 56 there), rewritten to this repository's conventions and cut into jobs: a tick's work (the frame, the coefficients, the pitch, the excitation, the lattice) is eight jobs, one a sample, so the module is charged 142 cycles where the tick done at once was 460. 469 words of code. An instance takes 615 X words, 43 % of what a DSP has: two a DSP, eight voices at most. A Trig starts the noise from its beginning too, so a phrase sounds the same each time. No de-emphasis, as the first one. speak.asm is written by NM 3.03 Dirty's tools/g1mods_port/speak/gen_speak.py (the words by name).",
   "patch_notes": {
     "speak.pch": "A Keyboard's gate into Trig and its note into the Pitch CV, Out to both outputs: a key says the phrase."

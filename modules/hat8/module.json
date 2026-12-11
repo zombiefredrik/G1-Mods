@@ -26,6 +26,22 @@
     "Tone low and Tune down: a cowbell of sorts. Noise up and Decay short: a shaker.",
     "A sequencer's row into Accent: the off-beats harder."
   ],
+  "controls": {
+    "tune": "The pitch of the six oscillators that make the metal, moved together half a semitone a step. At 104 the lowest is at 415 Hz. Down, with Tone low, it is a cowbell of sorts.",
+    "decay": "How long the hat stays open after a trigger, from a tick to most of a second.",
+    "tone": "Where a resonant filter picks from the oscillators, from 150 Hz at 0 to 9.6 kHz at 127: higher is brighter, and more resonant.",
+    "noise": "Replaces the oscillators with noise, by its share: none at 0, nearly all noise at 127. Up, with a short Decay, it is a shaker.",
+    "accent": "How much a full level at the Accent input adds. A strike is always 0.6 of a full one and the input adds the rest by this knob's share. With nothing at the input it does nothing.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A clock, a sequencer's gate or a keyboard's Gate: each rising edge strikes the hat.",
+    "accent": "A sequencer's accent row or a keyboard's velocity. Its level is read at the trigger: the higher it is, the harder the strike, by the Accent knob's share. A full control level is a full accent; with nothing plugged in every strike is plain.",
+    "open": "A gate for an open hat. While it is high the decay goes towards the longest, whatever Decay says (a full level all the way, half a level halfway), and its end closes the hat, as a foot does."
+  },
+  "outputs": {
+    "out": "The hi-hat."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as Kick8 is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2; the output is held, not stepped. Every coefficient is the 68k's (Tune writes six words, Tone five), so the DSP has no slow job. A trigger must last four samples.",
   "patch_notes": {
     "hat8.pch": "A Keyboard: its Gate into Trig and into Open (the hat rings while the key is held), its velocity into Accent; Out to both outputs."

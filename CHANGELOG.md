@@ -5,6 +5,35 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Web] zombieFredrik, Claude: **the site with every module, and the builder without ticks** (Fredrik:
+  "allt får rum och vi ser till att allt fortsätter få rum"). What was wrong with the modules that came after
+  the site: the builder did not load at all (`patch_rom.py` imports `packos`, which the bundle did not carry;
+  nor Wave's banks, Speak's phrases and model, `lib/`, a `LICENSE`), a frame's variant showed "type null" and
+  sorted nowhere, its cycles were the figure typed in its `nme-modules.xml` (Acid 4.0 where the build counts
+  45.9 % of a DSP), its patches and source linked to `main`, and its picture was a made-up panel.
+  `web/make_bundle.py` now carries whole folders (`tools/`, `system/*`, `lib/`, each module's) minus what
+  `LEFT_OUT` names, so a file a build starts to read needs no change there; a variant gets its frame's type
+  and its subtype ("type 109 · variant 19"); the cycles are the ones NME gets (`make_nme_data.with_load`);
+  the example patches are served by the page; a module without a picture is drawn from its `nme-theme.xml`
+  as the designer draws one; its `LICENSE` is a section of its page. **New in `module.json`: `controls`,
+  `inputs`, `outputs`**, what each one is for by the name `nme-modules.xml` gives it, shown beside it (a name
+  the module does not have stops the bundle); written for thirty of zombieFredrik's modules from their code,
+  build and tests (not KnobCV, which is being reworked; not played). **The builder builds every module**: the
+  ticks, "Add to my build", the "+" on the cards and the count of what is ticked are gone, the list is a
+  list, and the room bar measures the OS update against what an update has room for (all 48 and the panel
+  functions on Clavia's 3.03b: 342,032 bytes of 393,184) where it measured the package against 8 KB. The
+  "played on a real G1" figures and the `real_g1` field are gone with them (Fredrik). About: who made what,
+  both names; the guides and the README no longer say to choose modules. New test
+  `tests/check_web_bundle.py`: the bundle's 250 files alone, in an empty folder, build all 48 modules and
+  the panel functions through `web/builder.py`, and the ROM and the OS update are the repository's byte for
+  byte (ok). In a browser, from `web/` served locally: the builder loads, takes Clavia's 3.03b updater,
+  says "48 modules and the panel functions: 334.0 KB of the 384.0 KB an OS update has room for", and its
+  build gives `g1mods-all-panel-os.bin`, 342,032 bytes, sha256 `30124408a0fa8321…`: the same file
+  `web/builder.py` gives on the command line. A build takes the page about half a minute, as before, with
+  the page not answering meanwhile. Not done: Spanish for the modules' texts, captures from NME for the
+  pictures, the texts tried by ear. What the texts' writers found against the modules' own "about" is in
+  the commit's message.
+
 - [KnobCV] zombieFredrik, Claude: **`lucy-talks.pch` grown at Fredrik's word: a word broken into the
   sentence now and then, and an acid bass line, all on one Lucy.** Lucy's channel 3 (a Gate in a pattern
   of its own, 2 in 7) is added to the chaos that chooses the word, in a stock control mixer before the

@@ -23,6 +23,20 @@
     "An LFO or a sequencer into CV moves A: the piece changes key or pattern in time.",
     "A clock into Reset starts the piece again on each beat: short loops out of long formulas."
   ],
+  "controls": {
+    "formula": "Picks one of the sixteen one-line formulas, 0 to 15: each is a piece of its own. Formula 1 with A at 42 and B at 10 is the \"42 melody\".",
+    "rate": "The tempo, in octaves above the Master's pitch: at 0 the counter steps at that pitch, and each step up doubles it. A MasterOsc at C4 with Rate at 5 gives bytebeat's own 8 kHz.",
+    "a": "The constant in the formula: turning it changes the key or the pattern of the piece. The CV input adds to it. Formulas 0, 2 and 12 do not use it.",
+    "b": "The shift in the formula, 0 to 15, used by all sixteen: beside A, the second number that turns one formula into other patterns."
+  },
+  "inputs": {
+    "cv": "A control signal that adds to A: an LFO or a sequencer here changes the key or the pattern in time. Only a signal above zero counts, and past A's top the sum wraps round.",
+    "reset": "A rising edge starts the counter again at 0. A clock here starts the piece again on each beat: short loops out of long formulas.",
+    "master": "A MasterOsc sets the tempo, so the keyboard transposes the whole piece. With nothing plugged in the counter runs at E4's 330 Hz, doubled for each step of Rate, whatever the note."
+  },
+  "outputs": {
+    "out": "The formula's low eight bits as sound: 256 levels, held between the counter's steps, at an oscillator's level."
+  },
   "notes": "From NM 3.03 Dirty's Byte (type 121 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 294 words of code.",
   "patch_notes": {
     "byte.pch": "A MasterOsc into Master, Out to both outputs: the 42 melody, its tempo the note's pitch times 16."

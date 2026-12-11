@@ -24,6 +24,22 @@
     "Wave A 5 (Reso) with Window 1 or 2 and the same envelope: the CZ's resonant sweep.",
     "Wave A 0 and Wave B 3: a saw and a pulse alternating, an octave below either."
   ],
+  "controls": {
+    "pitch": "Tunes the oscillator against Master, a semitone a step: 64 is Master's own note, 76 an octave above it, 52 an octave below.",
+    "fine": "Tunes the oscillator finely, a cent a step: 64 is in tune, above it sharper, below it flatter.",
+    "wave a": "The wave. From 0 to 6: Saw, Square, Pulse, DblSine, SawPulse, Reso and DblPulse. Reso is the resonance sweep, DblPulse the pulse at twice the frequency. DCW sets how much of the wave's own shape there is.",
+    "wave b": "A second wave that takes turns with Wave A, a period each, which adds a tone an octave below the note. 0 is \"as A\": no second wave. From 1 to 7: Saw, Square, Pulse, DblSine, SawPulse, Reso and DblPulse.",
+    "window": "A window that shapes the level over each period. From 0 to 5: none, Saw (fades over the period), Tri (peaks in the middle), Trap (holds, then fades), Pulse (fades over the first half, then silent) and DblSaw (rises twice a period).",
+    "dcw": "The brightness: how far the wave is bent away from a sine. At 0 waves 0 to 4 are a sine (DblSine an octave up), at the top a saw, a square, a pulse. With Reso it is how high the resonance sits, up to seventeen times the note.",
+    "level": "How loud Out is, in proportion to the knob: silent at 0, loudest at 127."
+  },
+  "inputs": {
+    "master": "A MasterOsc: the oscillator follows its pitch, shifted by Pitch and Fine. With nothing plugged in it stays at E4, 329.6 Hz, whatever the note.",
+    "dcw cv": "A control signal added to DCW: as it rises the wave gets brighter. An envelope here with the DCW knob low is the CZ's filter sweep, without a filter."
+  },
+  "outputs": {
+    "out": "The oscillator's sound, at Level."
+  },
   "notes": "From NM 3.03 Dirty's CZ (type 41 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 256 words of code.",
   "patch_notes": {
     "cz.pch": "A MasterOsc into Master, Out to both outputs."

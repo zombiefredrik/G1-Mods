@@ -22,6 +22,21 @@
     "Set Pitch to a ratio of the modulator's (+12, +19, +24) for harmonic sounds, in between for bells.",
     "Send an envelope to CV and turn CV amt up: the brightness follows it."
   ],
+  "controls": {
+    "pitch": "Tunes the oscillator against the Master in semitones: 64 is the master's own pitch, 76 an octave up, 52 an octave down, 71 a fifth up. For FM, 12, 19 or 24 semitones above the modulator sounds harmonic, in between gives bells.",
+    "fine": "Fine tuning, a cent a step: 64 is none, 90 is 26 cents sharp, 38 is 26 cents flat.",
+    "index": "How deeply the FM input modulates. At 0 it does nothing and the output is a plain sine; as it rises the sound gets brighter, and with enough the frequency goes through zero while the pitch stays in place.",
+    "cv amount": "How much the CV input adds to Index. At 0 the CV does nothing; turned up, an envelope makes the brightness follow it.",
+    "feedback": "Sends the oscillator's own output back into itself: a sine at 0, on its way to a saw as it rises. The note stays the same."
+  },
+  "inputs": {
+    "master": "A MasterOsc, which Pitch and Fine then tune against. With nothing plugged in it is at E4, 329.6 Hz, whatever the note.",
+    "cv": "An envelope or an LFO for the FM depth: a rising signal adds to Index, by as much as CV amt lets through. A signal below zero counts as zero.",
+    "fm": "The modulator: another oscillator's sound. It moves this oscillator's frequency up and down, as far as Index says, through zero when that is deep enough."
+  },
+  "outputs": {
+    "out": "The sine, or what FM and Feedback have made of it, at an oscillator's level."
+  },
   "notes": "Written first for another build of the G1 (NM 3.03 Dirty) and written again here in G1-Mods' own way: 64 words of code. Its knob laws are 68k routines, so the DSP only multiplies. Not on the Micro: the master input's connection routine has not been looked up in its OS.",
   "patch_notes": {
     "tzfm.pch": "A MasterOsc into Master, an OscA into FM, Out to both outputs."

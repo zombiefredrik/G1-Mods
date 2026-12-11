@@ -24,6 +24,20 @@
     "Mode 4 with a slow LFO into Shape's CV: the SID's PWM pad.",
     "Mode 2 with a short envelope on a VCA: hi-hats (Shape low) and metallic hits (Shape 64 and up)."
   ],
+  "controls": {
+    "pitch": "Tunes the oscillator against the Master in semitones: 64 is the master's own pitch, 76 an octave up, 52 an octave down.",
+    "fine": "Fine tuning, a cent a step: 64 is none, higher is sharp, lower is flat.",
+    "mode": "Which chip's wave: 0 NES and Game Boy pulse, 1 Game Boy wave channel, 2 NES noise, 3 NES stepped triangle, 4 SID pulse with a continuous width, 5 SID pulse with saw, 6 SID pulse with triangle, 7 SID noise.",
+    "shape": "Depends on Mode. 0: the duty, 12.5, 25, 50 or 75 %. 1: one of eight waves, 16 steps each (triangle, saw, square, sine, organ, clarinet, stairs, random). 2: 64 and up is the short metallic noise. 4 to 6: the pulse's width. 3 and 7: not used.",
+    "level": "Output level, in proportion to the knob: silent at 0, and 64 gives about half the level of 127."
+  },
+  "inputs": {
+    "master": "A MasterOsc, which Pitch and Fine then tune against. With nothing plugged in it is at E4, 329.6 Hz, whatever the note.",
+    "shape cv": "A control signal added to Shape, held to the knob's range: a rising signal moves Shape up. An LFO in Mode 0 makes the duty jump between the four; a slow one in Mode 4 is the SID's PWM."
+  },
+  "outputs": {
+    "out": "The chosen wave at an oscillator's level, scaled by Level. Nothing is smoothed: the steps and the aliasing are the sound."
+  },
   "notes": "From NM 3.03 Dirty's Chip (type 93 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 212 words of code, 100 of X with its eight waves.",
   "patch_notes": {
     "chip.pch": "A MasterOsc into Master, Out to both outputs."

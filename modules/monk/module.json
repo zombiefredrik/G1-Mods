@@ -25,6 +25,22 @@
     "An envelope or the wheel into Vowel with Vowel CV up: it says wow and yeah.",
     "Head down for a child or a mouse, up for a giant. Pitch an octave or two down and Breath up: a throat singer."
   ],
+  "controls": {
+    "vowel": "Moves the voice smoothly through five vowels: oo at 0, oh at 32, ah at 64, eh at 96, ee at 127.",
+    "vowel cv": "How far the Vowel input moves the vowel: not at all at 0, furthest at 127.",
+    "head": "The size of the head: moves all three formants of the vowel together, a quarter lower at 0, as they are at 64, a quarter higher at 127.",
+    "breath": "Amount of breath in the voice, two high resonances above the vowel: none at 0, most at 127.",
+    "pitch": "Transposes the voice against the MasterOsc, a semitone a step: the master's pitch at 64, an octave up at 76, an octave down at 52.",
+    "fine": "Tunes in cents: in tune at 64, 63 cents sharp at 127, 64 cents flat at 0. The voice's pitch goes in small steps of its own, so a small turn may not be heard at once.",
+    "level": "Volume of the voice: silence at 0, loudest at 127."
+  },
+  "inputs": {
+    "master": "Patch a MasterOsc here: it gives the note. With nothing patched the voice stays at E4 whatever the key.",
+    "vowel": "A control signal that moves the vowel from where the knob has it, as far as Vowel CV allows: a rising signal goes towards ee. An envelope, an LFO or the keyboard's wheel here sings."
+  },
+  "outputs": {
+    "out": "The singing voice. It sounds all the time, so an envelope after it makes the notes."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Five resonators at the full rate, a count of samples for the period; the formants' coefficients are eight slow jobs, one a sample, each naming the next by its distance (bra r1); the period is 1 / the step by Newton's rule, no division. 134 cycles, 264 words of code, 55 of X and the vowels' tables' 99.",
   "patch_notes": {
     "monk.pch": "A MasterOsc into Master, Out to both outputs."

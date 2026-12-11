@@ -24,6 +24,24 @@
     "Structure up and Damping high: bells and gongs.",
     "Any audio into In with Damping low: a resonant body, a comb at the pitch."
   ],
+  "controls": {
+    "pitch": "Tunes the resonator against Master, a semitone a step: 64 is Master's own pitch, 76 an octave above it.",
+    "structure": "Moves the sixteen partials from a string's at 0, all in tune, towards a bell's as it is turned up, stretched further and further apart.",
+    "brightness": "How many of the partials sound. Turned down, the high ones grow weaker and the tone duller; turned up, more of them come through.",
+    "damping": "How long the partials ring: turned up they ring longer, turned down they stop sooner. The high ones always die first. High settings with Structure up give bells and gongs.",
+    "position": "Where the string is struck: as it moves, every second, third or fourth partial drops out. At 127 it is struck in the middle and the second partial falls away.",
+    "level": "How loud Out is, in proportion to the knob: silent at 0, loudest at 127."
+  },
+  "inputs": {
+    "master": "A MasterOsc: the resonator follows its pitch, shifted by Pitch, so it can follow the keyboard. With nothing plugged in it stays at E4, 329.6 Hz, whatever the note.",
+    "struct cv": "A control signal added to Structure: as it rises the partials move further towards a bell's.",
+    "bright cv": "A control signal added to Brightness: as it rises more of the high partials sound.",
+    "damp cv": "A control signal added to Damping: as it rises the partials ring longer.",
+    "in": "The exciter, any audio. A click or a short burst of noise and the resonator rings like a plucked string; a longer or louder sound and it is bowed or blown. With nothing here the module is silent."
+  },
+  "outputs": {
+    "out": "The resonator's sound: the sixteen partials together, at Level."
+  },
   "notes": "From NM 3.03 Dirty's Rings (type 116 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions. The first kept the resonators' coefficients in X and their state in Y and read both at once; here each partial is five words in a row that r2 walks. 389 words of code (the 16 resonators written out), 128 of X.",
   "patch_notes": {
     "circles.pch": "A Noise through an envelope that a Keyboard's gate opens into In, a MasterOsc into Master, Out to both outputs."

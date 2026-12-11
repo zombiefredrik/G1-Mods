@@ -26,6 +26,22 @@
     "Tune down and Bright long: a trash can. Tune up and Decay short: a tick.",
     "A bank of two other sounds altogether: the module is a player of two short samples."
   ],
+  "controls": {
+    "tune": "The playing rate of the two recordings, as a tape's speed, half a semitone a step. At 86 they play as they were recorded; higher is higher and shorter, lower is lower and longer.",
+    "decay": "A fall of its own over the closed hi-hat. At 127 the recording sounds as it was made; lower cuts it short, down to about 10 ms at 0.",
+    "open": "The same as Decay, for the open hi-hat: at 127 as it was recorded, lower cuts it short.",
+    "bright": "The length of the pulse each sample is played as, 1 to 16 samples. Low is short: bright and thin. High is long: dark and loud, and at 127 the samples are held.",
+    "accent": "How much a full level at the Accent input adds. A strike is always 0.6 of a full one and the input adds the rest by this knob's share. With nothing at the input it does nothing.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A clock, a sequencer's gate or a keyboard's Gate: each rising edge plays a recording from its start and cuts off the one that was playing, so a closed hat chokes an open one.",
+    "accent": "A sequencer's accent row or a keyboard's velocity. Its level is read at the trigger: the higher it is, the harder the strike, by the Accent knob's share. A full control level is a full accent; with nothing plugged in every strike is plain.",
+    "open": "Chooses the recording at the trigger: high at that moment plays the open hi-hat, low the closed one. A sequencer's second row here marks the steps that ring."
+  },
+  "outputs": {
+    "out": "The hi-hat that was triggered, closed or open."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. The bank is about a thousand words of X data: the module with the most data here, and most of what a DSP has for a patch (about 1440 words of X), so a patch with it has little X left; its code is short. Its data past the first 34 words is reached through pointers (r1, r2). A trigger must last two samples.",
   "patch_notes": {
     "hat9.pch": "A Keyboard: its Gate into Trig and into Open (so the open hi-hat plays), its velocity into Accent; Out to both outputs."

@@ -3,7 +3,7 @@ a ROM built on the page is byte for byte the one tools/patch_rom.py writes.
 
     identify(file) -> "rack", "rack303b" or "micro" (what the file is), or raises patch_rom.BuildError saying what is wrong with it
     build(file, ["flipflop", "mux8"], panel) -> {"target": "rack", "rack303b" or "micro", "rom": bytes or None, "os": bytes or None,
-                                          "no_os": why not, "bytes": n, "room": n, "types": [...], "log": str}
+                                          "no_os": why not, "bytes": n, "room": n, "os_room": n, "types": [...], "log": str}
 
 The file is Clavia's 3.03b updater for the rack (the .exe, a zip with it, or the extracted image: the OS a real G1
 runs, and the one to build on), the rack's 3.03 ROM (whose factory OS never reads Shift+Store's settings back),
@@ -61,5 +61,5 @@ def build(file, folders, panel=False):
         no_os = str(e)
     used = re.search(r"packed, (\d+) bytes", log.getvalue()) or re.search(r"(\d+) bytes", log.getvalue())
     return {"target": target, "rom": out if target == "rack" else None, "os": image, "log": log.getvalue().strip(),
-            "bytes": int(used[1]) if used else 0, "room": g1rom.ROOM, "no_os": no_os,
+            "bytes": int(used[1]) if used else 0, "room": g1rom.ROOM, "no_os": no_os, "os_room": g1update.MAX_IMAGE,
             "types": [m.type for m in chosen], "panel": bool(panel)}

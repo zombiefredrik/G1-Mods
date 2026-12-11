@@ -43,7 +43,8 @@ Si dudas, usa la actualización de OS: funciona en los dos. La ROM es solo un at
 En la página del constructor (en la web publicada, o `web/serve.sh` desde un clon):
 
 1. Suelta tu ROM 3.03 en ella. Comprueba que es la correcta. No se sube nada.
-2. Marca los módulos que quieras.
+2. Los módulos están en una lista: entran todos. Caben todos en una sola actualización de OS, y con
+   los mismos módulos en todos los G1 un patch hecho en uno se abre en otro.
 3. Marca que has leído los riesgos y pulsa **Construir mi OS**.
 4. Obtienes **un archivo, la actualización de OS** (`g1mods-...-os.bin`), y sirve para los dos: instálalo
    en G1-Emu (en modo update) o en la flash de un G1 real, de la misma manera, con *Device > Update Synth OS*
@@ -55,8 +56,8 @@ En la página del constructor (en la web publicada, o `web/serve.sh` desde un cl
 Desde un clon de este repo, lo mismo es `tools/patch_rom.py` y `tools/g1update.py fromrom`
 (README, «Where the builds are»).
 
-Guarda tu lista de módulos, no los archivos: los archivos contienen el firmware de Clavia y no deben
-compartirse. Cualquiera con su propia ROM construye el mismo OS con la misma lista.
+No compartas los archivos: contienen el firmware de Clavia. Cualquiera con su propia copia del OS de
+Clavia construye el mismo, con los mismos módulos, así que lo que se comparte son los patches.
 
 ## 2. Pruébalo en G1-Emu
 

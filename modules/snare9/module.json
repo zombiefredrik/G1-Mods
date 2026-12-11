@@ -26,6 +26,22 @@
     "Snappy at 0 and Punch up: a 909 tom. Snappy at 127 and Decay short: a noise hit.",
     "With Kick9: the 909's pair."
   ],
+  "controls": {
+    "tune": "The pitch of the drum, half a semitone a step: its first oscillator's, the second 1.47 times it. 75 is 180 Hz. The snares' noise is filtered by the same pitch.",
+    "decay": "Lengthens both the drum and the snares as it is turned up. The snares hold before they fall, from 40 ms at 0 to 70 ms at 127.",
+    "snappy": "Moves the weight from the drum to the snares and sharpens the noise's filter. At 0 the drum alone, a tom with Punch up; at 127 the noise alone.",
+    "punch": "How far the pitch is lifted at the strike before it falls back in a few milliseconds. At 0 there is no lift. More of it also makes the two oscillators pull at each other more, and the drum rings longer.",
+    "accent": "How much a full level at the Accent input adds. A strike is always 0.6 of a full one and the input adds the rest by this knob's share. With nothing at the input it does nothing.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A clock, a sequencer's gate or a keyboard's Gate: each rising edge strikes the drum.",
+    "accent": "A sequencer's accent row or a keyboard's velocity. Its level is read at the trigger: the higher it is, the harder the strike, by the Accent knob's share. A full control level is a full accent; with nothing plugged in every strike is plain.",
+    "pitch": "A note signal (a keyboard's Note, a NoteSeq): the drum's pitch follows it as a note, up to 840 Hz."
+  },
+  "outputs": {
+    "out": "The snare drum: drum and snares mixed by Snappy."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as Snare8 is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2, the fourth turn a strike or one of four slow jobs. 84 X words: the last streams are reached from r2 and the tail is two lua. A trigger must last four samples.",
   "patch_notes": {
     "snare9.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."

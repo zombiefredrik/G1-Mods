@@ -23,6 +23,22 @@
     "Send an LFO or an envelope to Notch's CV: the tone moves like a pulse width, without thinning the low end.",
     "Clean at 0 gives the steps as they are, with their aliasing: the model's own grit, louder as the pitch rises. Turned up it rounds them."
   ],
+  "controls": {
+    "pitch": "Tunes the oscillator against Master, a semitone a step: 64 is Master's own note, 76 an octave above it, 52 an octave below.",
+    "fine": "Tunes the oscillator finely, a cent a step: 64 is in tune, above it sharper, below it flatter.",
+    "width": "How long the flat step at the start of each period lasts: 3 samples at 0, about 63 at 127, and never more than a quarter of the period. The step is a smaller part of the wave as the pitch falls.",
+    "notch": "The level the step is held at: the middle of the wave at 0, deeper below it as it is turned up. The deeper it is, the more the overdrive bends the whole wave.",
+    "level": "How loud Out is, in proportion to the knob: silent at 0, loudest at 127.",
+    "clean": "Rounds the wave's steps. At 0 they are as they are, with their aliasing: a grit that gets louder as the pitch rises. Turned up it rounds them more, most at 127; the note and the level stay the same."
+  },
+  "inputs": {
+    "master": "A MasterOsc: the oscillator follows its pitch, shifted by Pitch and Fine. With nothing plugged in it stays at E4, 329.6 Hz, whatever the note.",
+    "width cv": "A control signal added to Width: as it rises the step lasts longer. It only adds: a negative signal counts as none.",
+    "notch cv": "A control signal added to Notch, an LFO or an envelope: as it rises the step is held deeper and the tone moves much as a pulse width does. It only adds: a negative signal counts as none."
+  },
+  "outputs": {
+    "out": "The oscillator's sound: the notched saw after its overdrive, at Level."
+  },
   "notes": "From NM 3.03 Dirty's CSaw (type 124 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 156 words of code. The CVs only add (a negative CV counts as none).",
   "patch_notes": {
     "csaw.pch": "A MasterOsc into Master, Out to both outputs."

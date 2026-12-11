@@ -23,6 +23,25 @@
     "Trig into an envelope's gate for a click on every step, or leave the envelope to the keyboard for the smooth chip chord.",
     "A ClkGen's 4 pulses a beat into Clk and Rate at 32: three steps a sixteenth, in time. A sequencer's CV into the N2 input turns major into minor on some steps."
   ],
+  "controls": {
+    "rate": "On its own, steps a second: 50 is a PAL machine's frame, the classic speed, and 0 stands still. With a clock in Clk it is steps a clock, 1 to 8 (Rate / 16 + 1): 0 gives one, 32 three, 127 eight.",
+    "steps": "How many of the four notes are played, 2 to 4 on the panel: at 2 only Note 1 and Note 2, at 4 all four.",
+    "note 1": "The chord's first note, in semitones from the pitch it is added to: 64 is none (0 on the panel), 52 an octave down, 76 an octave up, 88 two octaves up.",
+    "note 2": "The chord's second note, in semitones like Note 1: 64, 68, 71 on Notes 1 to 3 is a major chord, 64, 67, 71 a minor one. The N2 input adds to it while it sounds.",
+    "note 3": "The chord's third note, in semitones like Note 1: 71 is seven semitones up. Played when Steps is 3 or 4. The N3 input adds to it while it sounds.",
+    "note 4": "The chord's fourth note, in semitones like Note 1: 76 is an octave up. Played only when Steps is 4.",
+    "oct": "How many octaves the pattern runs through, 1 to 3 on the panel: at 1 it is played as set, at 2 and 3 it is played again one and two octaves higher before it starts over."
+  },
+  "inputs": {
+    "clock": "A clock here makes every edge a step and turns Rate into steps a clock, spread evenly over the clock's period: the arpeggio follows the tempo. It counts as there until two seconds pass without an edge.",
+    "reset": "A rising edge goes back to Note 1 in the first octave.",
+    "note 2 cv": "A control signal added to Note 2 while it sounds, a semitone a unit: a sequencer here turns major into minor on some steps.",
+    "note 3 cv": "A control signal added to Note 3 while it sounds, a semitone a unit: with the N2 input, a chord whose third and fifth move."
+  },
+  "outputs": {
+    "pitch": "The sounding note as a control signal in semitones, for an oscillator's pitch input at full depth, where a semitone is a semitone.",
+    "trig": "High for the first half of every step: into an envelope's gate it gives a click on each note. With Rate at 0 and no clock it stays low."
+  },
   "notes": "From NM 3.03 Dirty (its type 60), written again for G1-Mods' control-rate format; the first control-rate module that is a frame's variant from the start. What differs from that one: the pitch follows a note knob at once, not at the next step. Control rate, 231 cycles on its dearest tick, 165 words of code, 28 of X.",
   "patch_notes": {
     "chiparp.pch": "ChipArp alone: Pitch on output 1, Trig on output 2, and a ClkGen's 4 pulses a beat on output 3 (not plugged into Clk: the test plugs it in)."

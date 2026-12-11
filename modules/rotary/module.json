@@ -24,6 +24,23 @@
     "Speed at slow, and the keyboard's wheel or a pedal into Fast.",
     "Tremolo 0 and Doppler up: a stereo vibrato or chorus for anything. Doppler 0 and Tremolo up: a tremolo that goes from side to side."
   ],
+  "controls": {
+    "speed": "Stop, slow or fast, in that order. Slow is 0.8 turns a second for the horn and 0.7 for the drum, fast 6.7 and 5.8. Neither jumps to a new speed: they glide there, the drum more slowly.",
+    "rate": "Scales both rotors' speeds: half of what Speed says at 0, as it says at 64, one and a half times at 127.",
+    "accel": "How quickly the rotors come to a new speed: quicker as it is turned up. At 64 the horn takes about a third of a second and the drum four times that.",
+    "doppler": "How far the pitch rises and falls as the speakers turn: not at all at 0, further as it is turned up. The drum's pitch moves a little under half as far as the horn's.",
+    "tremolo": "How much the level swells and sinks as the speakers turn: not at all at 0; at 127 the horn sinks to a fifth of its level. The drum's is about half as deep.",
+    "horn": "Level of the horn, the part of the sound above 800 Hz: silence at 0, loudest at 127.",
+    "drum": "Level of the drum, the part of the sound below 800 Hz: silence at 0, loudest at 127."
+  },
+  "inputs": {
+    "fast": "The switch to fast: while the signal here is high both rotors go to fast, whatever Speed says, and when it falls they go back to Speed's choice. A gate, a pedal or a wheel.",
+    "in": "The sound to put through the speaker: the Organ's voices mixed in the common area, or anything else."
+  },
+  "outputs": {
+    "left": "The horn heard from one side, with the drum.",
+    "right": "The horn heard from the opposite side, with the drum. The drum is the same in both outputs."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Two lines of 64 samples, each written twice (64 apart) so a reader never meets the end; three readers between two samples. The rotors' work is eight slow jobs, one a sample, each naming the next by its distance (bra r1). 161 cycles, 261 words of code, 39 of X and the lines' 256.",
   "patch_notes": {
     "rotary.pch": "A MasterOsc into a TZFM (a sine), the TZFM into In; Left and Right to the two outputs."

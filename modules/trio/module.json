@@ -25,6 +25,23 @@
     "A Sync set, and Int2 turned by hand or by a morph: the sweep. A Ring set with Int3 at 31 or 43: bells.",
     "An LFO into PW with a pulse set: the width moves in all three."
   ],
+  "controls": {
+    "wave": "The set of waves, 0 to 15: three saws; three pulses; two pulses and a triangle; two saws and a triangle; three triangles; saw ANDed with triangle; saw gated by pulse; pulse and noise; noise; Sync with saws, with pulses, with a triangle under; Ring alone, with oscillator 3, with a synced saw, with a synced pulse.",
+    "interval 2": "Oscillator 2's distance from the note in semitones: 24 is the note itself, 0 two octaves below, 48 two octaves above. In the Sync sets it is the sweep.",
+    "interval 3": "Oscillator 3's distance from the note in semitones: 24 is the note itself, 0 two octaves below, 48 two octaves above. In the Ring sets it is the bell's other pitch, and it tunes the noise.",
+    "detune": "Spreads the oscillators, 0 to 50 cents: oscillator 2 goes that much sharp and oscillator 3 that much flat.",
+    "pulse width": "Width of the pulses in the sets that have them: a square at 64, high for more of the cycle above it and for less below. The PW input moves it too.",
+    "pitch": "Transposes all three oscillators against the MasterOsc, a semitone a step: the master's pitch at 64, an octave up at 76.",
+    "fine": "Tunes in cents: in tune at 64, 63 cents sharp at 127, 64 cents flat at 0.",
+    "level": "Volume of the three together: silence at 0, loudest at 127."
+  },
+  "inputs": {
+    "master": "Patch a MasterOsc here: it gives the note. With nothing patched the oscillators stay at E4 whatever the key.",
+    "pw": "A control signal that moves the pulses' width from where the knob has it: a rising signal makes them wider. An LFO here moves the width in all three oscillators."
+  },
+  "outputs": {
+    "out": "The three oscillators added together."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Each oscillator's wave is a piece of code of its own, reached by a branch through a register (bra r1); the Wave knob's routine writes the distances. 154 cycles on its dearest sample as the OS is told (the dearest wave of each oscillator, which no set has together), 247 words of code, 26 of X.",
   "patch_notes": {
     "trio.pch": "A MasterOsc into Master, Out to both outputs."

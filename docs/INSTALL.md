@@ -41,7 +41,8 @@ If you are unsure, use the OS update: it works on both. The ROM is only a shortc
 On the builder page (on the live site, or `web/serve.sh` from a clone):
 
 1. Drop your 3.03 ROM on it. It checks it is the right one. Nothing is uploaded.
-2. Tick the modules you want.
+2. The modules are listed: all of them go in. There is room for every module in one OS update, and
+   with the same modules in every G1 a patch made on one opens on another.
 3. Tick that you have read the risks, and press **Build my OS**.
 4. You get **one file, the OS update** (`g1mods-...-os.bin`), and it serves for both: install
    it into G1-Emu (put in update mode) or into a real G1's flash, the same way, with NME's
@@ -53,8 +54,8 @@ On the builder page (on the live site, or `web/serve.sh` from a clone):
 From a clone of this repo the same is `tools/patch_rom.py` and `tools/g1update.py fromrom`
 (README, "Where the builds are").
 
-Keep your list of modules, not the files: the files contain Clavia's firmware and must not be
-shared. Anyone with their own ROM builds the same OS from the same list.
+Do not share the files: they contain Clavia's firmware. Anyone with their own copy of Clavia's OS
+builds the same one, with the same modules, so it is patches that are shared.
 
 ## 2. Try it in G1-Emu
 

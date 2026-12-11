@@ -23,6 +23,23 @@
     "A sequencer into the Wave CV steps through the eight waves, one a step.",
     "A bank of your own: eight files of 256 bytes in a folder, make_bank.py, and G1MODS_WAVE_BANKS when you build (the module's folder has the how)."
   ],
+  "controls": {
+    "pitch": "The pitch against the master's, a semitone a step: 64 is the master's own note, 76 an octave over it, 52 an octave under.",
+    "fine": "Tunes in small steps, a cent each: 64 is none, lower is flat and higher is sharp.",
+    "wave": "Which of the bank's eight waves the scan starts at, 0 to 7.",
+    "position": "Moves on from Wave through the bank, 16 steps a wave, with a mix of two waves in between. 64 is four waves on. After the eighth wave comes the first.",
+    "cv amount": "How far the Position CV moves the position. At 0 it does nothing; at 127 a full control level takes it nearly through all eight waves.",
+    "level": "How loud the output is. At 0 nothing comes out.",
+    "bank": "Chooses the bank, of 16 places. The build has seven, in this order: basic, voice, fm, bits, organ, chip, distorted. Past the last bank built it stays on the last. A patch is saved with its bank."
+  },
+  "inputs": {
+    "master": "A MasterOsc, which gives the note; Pitch and Fine are set against it. With nothing plugged in the oscillator stays at E4, 329.6 Hz, whatever the note.",
+    "position cv": "An LFO or an envelope: a rising level moves the position on through the waves, by CV amount, for the classic wavetable sweep. Levels under 0 do nothing.",
+    "wave cv": "A sequencer or a Constant: a rising level steps on by whole waves, with no mix in between. A Constant at 48 is three waves on. Levels under 0 do nothing."
+  },
+  "outputs": {
+    "out": "The oscillator, at an oscillator's level."
+  },
   "notes": "From NM 3.03 Dirty's Wave (type 122 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 126 words of code, 154 cycles. A voice takes 714 X words, half of what a DSP has: two voices a DSP. A sample is read as half the word, so a step between two samples never clips (the first Wave's did on a full swing). The waves are eight bits and are not filtered: high notes fold, as a wavetable of the eighties does.",
   "patch_notes": {
     "wave.pch": "A MasterOsc into Master, Out to both outputs; bank 0, wave 0."

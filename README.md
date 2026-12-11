@@ -147,7 +147,7 @@ Close your usual G1-Emu first: both take the same MIDI ports. Your usual flash i
 ## The web builder
 
 `web/` is the builder as a web page: you pick **Clavia's 3.03b updater for the rack** (the `.exe`, the
-zip with it, or the extracted image), tick the modules (and, if you want them, the panel functions), and it gives you the OS update, which both
+zip with it, or the extracted image), choose whether you want the panel functions (the modules all go in: there is room for every one in an OS update), and it gives you the OS update, which both
 G1-Emu and a real G1 take through update mode. The rack's 3.03 ROM still works and also gives a ROM
 for G1-Emu, but its OS is the ROM's factory OS, which never reads back what Shift + Store keeps: a G1
 with it starts with "Empty patch" in every slot (`NOTES.md`, "The 3.03b update as the base"). It runs **in your browser** (the same Python
@@ -234,8 +234,8 @@ We make the tool. We are not responsible for anyone's G1, nor for the modules ot
   OS image, original or built, and no code copied from the G1's OS or from the G2's. Clavia's code
   is studied, not copied; our modules are written new, and the notes describe the OS in words.
 - **Do not upload, share or redistribute OS images, original or built**: they contain Clavia's
-  copyrighted firmware. Share your list of modules instead; anyone with their own OS can build
-  the same one.
+  copyrighted firmware. Anyone with their own OS can build the same one, with the same modules: share
+  patches instead.
 - **No rights to Clavia's firmware or trademarks are given** by anything here.
 
 ## Licence

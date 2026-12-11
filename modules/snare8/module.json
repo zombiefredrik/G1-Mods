@@ -26,6 +26,22 @@
     "Snappy at 0, Tone low, Tune down: a tom. Snappy at 127 and Decay short: a closed hat of sorts.",
     "A keyboard's Note into Pitch: a tuned snare, its noise following."
   ],
+  "controls": {
+    "tune": "The pitch of the drum's shell, half a semitone a step: the lower of its two tones, the other an octave over it. 75 is 180 Hz. The band of the snares' noise follows it.",
+    "decay": "Lengthens both the shell's ringing and the snares' noise as it is turned up.",
+    "tone": "Moves the shell's weight from its low tone, at 0, to the one an octave over it, at 127.",
+    "snappy": "How much of the snares' noise there is; it takes as much of the shell away. At 0 the shell alone, a tom with Tune down; at 127 the noise alone.",
+    "accent": "How much a full level at the Accent input adds to a strike, shell and snares alike. A strike without an accent is always a plain one, and with nothing at the input this knob does nothing.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A clock, a sequencer's gate or a keyboard's Gate: each rising edge strikes the drum.",
+    "accent": "A sequencer's accent row or a keyboard's velocity. Its level is read at the trigger: the higher it is, the harder the strike, by the Accent knob's share. A full control level is a full accent; with nothing plugged in every strike is plain.",
+    "pitch": "A note signal (a keyboard's Note, a NoteSeq): the shell's pitch follows it as a note, from five octaves under Tune to six over it, up to 840 Hz, and the noise's band follows too."
+  },
+  "outputs": {
+    "out": "The snare drum: shell and snares mixed by Snappy."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as Kick8 is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2. The fourth turn is a strike or one of four slow jobs in turn (the pitch and Tone's gains, each mode's coefficients, the noise filter's), so a knob or the Pitch input reaches the sound within 16 model steps (0.7 ms). 79 X words: the tail is two lua. A trigger must last four samples.",
   "patch_notes": {
     "snare8.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."

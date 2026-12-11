@@ -23,6 +23,23 @@
     "Int2 at a fifth up and Int3 an octave up, Shape 1: a power chord that follows the keyboard.",
     "An envelope or a sequencer into an interval's CV: the chord changes while the root stays."
   ],
+  "controls": {
+    "pitch": "Transposes all three oscillators against the MasterOsc, a semitone a step: the master's pitch at 64, an octave up at 76, an octave down at 52.",
+    "fine": "Tunes all three in cents, a cent a step: in tune at 64, sharp above it and flat below.",
+    "shape": "The wave of all three oscillators, in order: saw, square, triangle, sine.",
+    "int2": "Oscillator 2's interval from the first: unison at 64, two octaves down at 0, two octaves up at 127. Around the middle the steps are small detunes, further out semitones.",
+    "int3": "Oscillator 3's interval from the first: unison at 64, two octaves down at 0, two octaves up at 127. Around the middle the steps are small detunes, further out semitones.",
+    "level": "Volume of the three together: silence at 0, loudest at 127.",
+    "clean": "Raw or Cln. Cln smooths the saw and the square, so that much less of the rough, out-of-tune edge of high notes is left; Raw leaves them as they are. Triangle and sine are the same either way."
+  },
+  "inputs": {
+    "master": "Patch a MasterOsc here: it gives the note. With nothing patched the oscillators stay at E4 whatever the key.",
+    "int2 cv": "A control signal that adds to Int2: a rising signal moves oscillator 2 upwards from where Int2 has it, so an envelope or a sequencer changes the chord while the root stays. A signal below zero does nothing.",
+    "int3 cv": "A control signal that adds to Int3: a rising signal moves oscillator 3 upwards from where Int3 has it, so an envelope or a sequencer changes the chord while the root stays. A signal below zero does nothing."
+  },
+  "outputs": {
+    "out": "The three oscillators mixed, at an oscillator's level."
+  },
   "notes": "From NM 3.03 Dirty's Triple (type 125 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions. 433 words of code, the oscillator three times over, and 113 words of X with the intervals' table: the largest of these modules.",
   "patch_notes": {
     "triple.pch": "A MasterOsc into Master, Out to both outputs."

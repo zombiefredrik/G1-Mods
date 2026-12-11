@@ -24,6 +24,23 @@
     "An LFO or an envelope into Detune's CV makes the swarm open and close.",
     "Clean off gives the saws as they are, with their aliasing, as Braids has them; on, they are band-limited."
   ],
+  "controls": {
+    "pitch": "Tunes the oscillator against Master, a semitone a step: 64 is Master's own note, 76 an octave above it, 52 an octave below.",
+    "fine": "Tunes the oscillator finely, a cent a step: 64 is in tune, above it sharper, below it flatter.",
+    "detune": "How far apart the seven saws are. At 0 they are one note; the first half of the knob is a slow beating, the last a wide chorus, up to about 0.8 of a semitone from one saw to the next.",
+    "hp": "A highpass that follows the note: at 0 it sits at a quarter of the note, at 127 at ten times it. Turned up it thins the swarm from below.",
+    "drive": "Overdrives the seven saws together: the further it is turned up, the fuller the wave.",
+    "level": "How loud Out is, in proportion to the knob: silent at 0, loudest at 127.",
+    "clean": "Raw (0) gives the saws as they are, with their aliasing; Cln (1) gives band-limited saws, with less of it."
+  },
+  "inputs": {
+    "master": "A MasterOsc: the oscillator follows its pitch, shifted by Pitch and Fine. With nothing plugged in it stays at E4, 329.6 Hz, whatever the note.",
+    "detune cv": "A control signal added to Detune, an LFO or an envelope: as it rises the swarm opens, as it falls it closes. It only adds: a negative signal counts as none.",
+    "hp cv": "A control signal added to HP: as it rises the highpass moves up and the sound thins from below. It only adds: a negative signal counts as none."
+  },
+  "outputs": {
+    "out": "The oscillator's sound: the seven saws after the overdrive and the highpass, at Level."
+  },
   "notes": "From NM 3.03 Dirty's Swarm (type 123 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 186 words of code where the first had the seven saws written out twice. The CVs only add (a negative CV counts as none).",
   "patch_notes": {
     "swarm.pch": "A MasterOsc into Master, Out to both outputs."

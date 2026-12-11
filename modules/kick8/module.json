@@ -26,6 +26,23 @@
     "Decay at 127 and Tune from the middle up: a long, tuned bass note a trigger. Punch and Bend at 0 give a plain decaying sine.",
     "Tune high and Decay short: toms and claves."
   ],
+  "controls": {
+    "tune": "The drum's pitch, half a semitone a step from 20.6 Hz at 0. 36 is 58 Hz and 127 is 807 Hz; high settings with a short Decay give toms and claves.",
+    "decay": "How long the drum rings after a strike, from a click of 10 ms to a second. At 127 with Tune from the middle up it is a long, tuned bass note.",
+    "tone": "Opens a lowpass over the drum and lets more of the strike's click through: higher is brighter and clickier.",
+    "punch": "How far the pitch is raised for the first 6 ms, the snap of the attack. At 0 there is none.",
+    "bend": "How much the drum's own swing pulls its pitch, so that a loud drum starts higher and sinks as it dies away. At 0, with Punch at 0 too, the drum is a plain decaying sine at Tune's pitch.",
+    "accent": "How much a full level at the Accent input adds to a strike. A strike without an accent is always a plain one, and with nothing at the input this knob does nothing.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A clock, a sequencer's gate or a keyboard's Gate: each rising edge strikes the drum.",
+    "accent": "A sequencer's accent row or a keyboard's velocity. Its level is read at the trigger: the higher it is, the harder the strike, by the Accent knob's share. A full control level is a full accent; with nothing plugged in every strike is plain.",
+    "pitch": "A note signal (a keyboard's Note, a NoteSeq): the drum's pitch follows it as a note, from five octaves under Tune to six over it, up to 840 Hz. The loudness does not change with the pitch."
+  },
+  "outputs": {
+    "out": "The bass drum."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Everything in X behind r3, one-word instructions. The model runs at 24 kHz, a quarter of the G1's rate, a quarter of its step each sample, and the output holds each value for its four samples; each turn reads its words through r2, in the order they lie in, most of them beside an instruction that computes. 119 cycles on its dearest sample, where the same model at 96 kHz was 490. Its click is a little duller for it, and a trigger must last four samples.",
   "patch_notes": {
     "kick8.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."

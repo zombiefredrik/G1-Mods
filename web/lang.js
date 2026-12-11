@@ -11,7 +11,9 @@ const ATTRS = ["placeholder", "aria-label", "title", "alt"];
 // Texts with a number in them: the pattern, and what it says in Spanish
 const PATTERNS = [
   [/^type (\d+)$/, "tipo $1"],
+  [/^type (\d+) · variant (\d+)$/, "tipo $1 · variante $2"],
   [/^Panel picture coming\. Add one as (.*)\.$/, "Imagen del panel pendiente. Añade una en $1."],
+  [/^The panel's layout, drawn from its theme\. A capture from NME goes in (.*)\.$/, "La disposición del panel, dibujada desde su tema. Una captura de NME va en $1."],
 ];
 
 const norm = (h) => h.replace(/\s+/g, " ").trim();

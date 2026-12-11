@@ -26,6 +26,24 @@
     "Punch at 127 and Bend at 127: a long drop, a tom or a laser. Punch at 0: a plain thud.",
     "A keyboard's Note into Pitch and Decay up: a tuned 909 bass."
   ],
+  "controls": {
+    "tune": "The pitch of the drum's body, half a semitone a step from 20.6 Hz at 0. 36 is 58 Hz and 127 is 807 Hz.",
+    "decay": "The length of the drum's body: longer as it is turned up.",
+    "tone": "Lets the click and the breath of noise at the strike through and opens the lowpass over the whole drum: higher is brighter with more click. At 0 there is no click or noise.",
+    "punch": "How far the pitch is lifted at the strike. At 0 there is no lift, a plain thud; at 127 with Bend at 127 it is a long drop, a tom or a laser.",
+    "bend": "How long the lifted pitch takes to fall back: quickest at 0, slowest at 127.",
+    "dirt": "Turns the body's sine towards a triangle and shakes its pitch with noise. At 0 the body is clean; the effect is weaker at high pitches.",
+    "accent": "How much a full level at the Accent input adds. A strike is always 0.6 of a full one and the input adds the rest by this knob's share: an accented beat is louder and rounder at once. With nothing at the input it does nothing.",
+    "level": "How loud the output is. At 0 nothing comes out."
+  },
+  "inputs": {
+    "trig": "A clock, a sequencer's gate or a keyboard's Gate: each rising edge strikes the drum.",
+    "accent": "A sequencer's accent row or a keyboard's velocity. Its level is read at the trigger: the higher it is, the harder the strike, by the Accent knob's share. A full control level is a full accent; with nothing plugged in every strike is plain.",
+    "pitch": "A note signal (a keyboard's Note, a NoteSeq): the drum's pitch follows it as a note, up to 840 Hz. With Decay up it is a tuned bass."
+  },
+  "outputs": {
+    "out": "The bass drum."
+  },
   "notes": "New in G1-Mods, not from NM 3.03 Dirty. Built as Kick8 is: the model at 24 kHz, a quarter of its step each sample, each turn's words read through r2. 63 X words: one more and the tail is two lua. A trigger must last four samples.",
   "patch_notes": {
     "kick9.pch": "A Keyboard: its Gate into Trig, its velocity into Accent, its Note into Pitch (E4 is Tune's own pitch); Out to both outputs."

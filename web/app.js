@@ -15,36 +15,39 @@ function status(el, en, kind, ...args) {
 }
 // The language of a module's own text: its Spanish, when the module has one
 const pick = (m, k) => (lang === "es" && m.es && m.es[k] != null ? m.es[k] : m[k]);
+// Where a module is in a patch: its type number, and for a frame's variant (a module that shares its frame's
+// type number) the subtype as well. The order of the lists follows the same two numbers.
+const typeTag = (m) => (m.sub != null ? `type ${m.type} · variant ${m.sub}` : "type " + m.type);
+const byType = (a, b) => a.type - b.type || (a.sub ?? 0) - (b.sub ?? 0);
+// A text file the bundle carries (a module's LICENSE), as text
+const bundled = (path) => (bundle.files[path] == null ? null
+  : new TextDecoder().decode(Uint8Array.from(atob(bundle.files[path]), (c) => c.charCodeAt(0))));
 
 async function sha256(bytes) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return [...h].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// What goes into a build: every module. There is room for all of them in one OS update, and with the same
+// modules in every G1 a patch made on one opens on another, so there is nothing to tick. (A module the Micro
+// does not have yet stays out when the Micro's OS is what was brought.)
 function ticked() {
-  return [...document.querySelectorAll("#grid input:checked")].map((i) => i.value);
+  if (!bundle) return [];
+  return bundle.modules.filter((m) => !(romKind === "micro" && m.micro === false)).map((m) => m.folder);
 }
 
 function renderModules() {
   $("grid").innerHTML = "";
   for (const m of bundle.modules) {
-    const label = document.createElement("label");
+    const label = document.createElement("div");
     label.className = "mod";
-    // Only what is needed to pick it: the name, who wrote it, the tick, and the module's page for the rest.
-    // The "G1-Emu only" warning stays: it changes what the build gives.
-    label.innerHTML = `<input type="checkbox" value="${m.folder}"${m.real_g1 ? "" : " checked"}>
-      <span><span class="name"></span><div class="meta"></div></span><a class="more" href="#">Page →</a>`;
+    label.dataset.folder = m.folder;
+    // A list of what the OS gets: the name, who wrote it, and the module's page for the rest
+    label.innerHTML = `<span><span class="name"></span><div class="meta"></div></span><a class="more" href="#">Page →</a>`;
     label.querySelector(".name").textContent = m.name;
     label.querySelector(".meta").textContent = m.author;
     label.querySelector(".more").href = "#/module/" + m.folder;
     label.querySelector(".more").setAttribute("aria-label", "Open the page of " + m.name);
-    if (m.real_g1) {                     // a module known to fail on real hardware
-      const w = document.createElement("div");
-      w.className = "warnline";
-      w.textContent = "⚠ G1-Emu only: " + m.real_g1;
-      label.querySelector(".meta").after(w);
-    }
-    label.querySelector("input").addEventListener("change", refresh);
     $("grid").appendChild(label);
   }
 }
@@ -61,20 +64,21 @@ async function refresh() {
   if (!rom || !py || !(sel.length || panelOn())) {
     meterBox.hidden = true;
     $("meter").style.width = "0";
-    const waiting = !sel.length && !panelOn() ? tx("Tick at least one module.")
-      : !rom ? tx("Give Clavia's updater or the ROM (step 1) and this shows how much room the OS has left.")
+    const waiting = !rom ? tx("Give Clavia's updater or the ROM (step 1) and this shows how much of an OS update's room they take.")
       : tx("Loading the builder…");
-    status($("roomText"), "%0 of %1 modules ticked. %2", "wait", sel.length, bundle.modules.length, waiting);
+    status($("roomText"), "%0 modules. %1", "wait", sel.length, waiting);
     return;
   }
   meterBox.hidden = false;
   try {
     const r = run(sel);
-    const pct = Math.min(100, (100 * r.bytes) / r.room);
-    $("meter").style.width = pct + "%";
-    status($("roomText"), panelOn() ? "%0 modules and the panel functions, %1 KB of the %2 KB the OS has room for."
-      : "%0 modules, %1 KB of the %2 KB the OS has room for.", "ok",
-      sel.length, (r.bytes / 1024).toFixed(1), (r.room / 1024).toFixed(1));
+    // What is measured is what a G1 takes: the OS update against what an update has room for. A build that
+    // gives no update (too large for one) is measured as before, its package against the package's room.
+    const [used, room] = r.os ? [r.os.length, r.osRoom] : [r.bytes, r.room];
+    $("meter").style.width = Math.min(100, (100 * used) / room) + "%";
+    status($("roomText"), panelOn() ? "%0 modules and the panel functions: %1 KB of the %2 KB an OS update has room for."
+      : "%0 modules: %1 KB of the %2 KB an OS update has room for.", "ok",
+      sel.length, (used / 1024).toFixed(1), (room / 1024).toFixed(1));
   } catch (e) {
     $("meter").style.width = "100%";
     status($("roomText"), "%0", "bad", message(e));
@@ -97,7 +101,7 @@ function run(sel) {
   const out = {
     target: r.get("target"), rom: r.get("rom") ? r.get("rom").toJs() : null,
     os: r.get("os") ? r.get("os").toJs() : null, noOs: r.get("no_os"),
-    bytes: r.get("bytes"), room: r.get("room"),
+    bytes: r.get("bytes"), room: r.get("room"), osRoom: r.get("os_room"),
     types: r.get("types").toJs(),
   };
   r.destroy();
@@ -147,20 +151,18 @@ async function pickRom(file) {
   refresh();
 }
 
-// A Micro has no Note Out yet (a module's "micro": false): it cannot be ticked while the Micro is what was brought
+// A Micro has no Note Out yet (a module's "micro": false): it is left out while the Micro is what was brought
 function applyTarget() {
   const micro = romKind === "micro";
   $("panelFx").disabled = micro;
   $("panelBox").classList.toggle("off", micro);
   $("panelFx").title = micro ? tx("Not on the Micro yet") : "";
   for (const m of bundle.modules) {
-    const box = document.querySelector(`#grid input[value="${m.folder}"]`);
-    if (!box) continue;
+    const row = document.querySelector(`#grid .mod[data-folder="${m.folder}"]`);
+    if (!row) continue;
     const off = micro && m.micro === false;
-    box.disabled = off;
-    if (off) box.checked = false;
-    box.closest("label").classList.toggle("off", off);
-    box.title = off ? tx("Not on the Micro yet") : "";
+    row.classList.toggle("off", off);
+    row.title = off ? tx("Not on the Micro yet") : "";
   }
 }
 
@@ -172,8 +174,8 @@ function offer(link, bytes, name) {
 }
 
 // What the two download boxes say depends on whether there is an update image: with one, the ROM is
-// the spare for G1-Emu; without (too many modules, or a module only G1-Emu has) it is all there is.
-let lastBuild = { os: true, rom: true, emuOnly: [], noOs: "", micro: false };
+// the spare for G1-Emu; without (the OS too large for an update) it is all there is.
+let lastBuild = { os: true, rom: true, noOs: "", micro: false };
 function paintDownloads() {
   const b = lastBuild;
   $("osTitle").textContent = tx(b.micro ? "Micro OS update: for G1-Emu's Micro model" : "OS update: for G1-Emu and for a real G1");
@@ -185,26 +187,22 @@ function paintDownloads() {
   $("romWhy").innerHTML = b.os
     ? tx("The same OS inside a whole 512 KB ROM. It loads in G1-Emu alone, from <i>Settings &gt; ROM &gt; Choose...</i> (it restarts with it); a real G1 cannot take it, and NME's Update Synth OS refuses it.")
     : tx("There is no OS update for these modules, so this ROM is all there is. It loads in G1-Emu alone, from Settings > ROM > Choose... (it restarts with it).");
-  $("noOs").textContent = b.os ? "" : b.emuOnly.length
-    ? tx("No OS update with %0: it is for G1-Emu only for now. Untick it to get one.", b.emuOnly.join(", "))
-    : tx("No OS update with these modules: %0", b.noOs);
+  $("noOs").textContent = b.os ? "" : tx("No OS update with these modules: %0", b.noOs);
 }
 
 function doBuild() {
   const sel = ticked();
   try {
     const r = run(sel);
-    const there = bundle.modules.filter((m) => !(r.target === "micro" && m.micro === false)).length;   // those this target has
-    const tag = (sel.length === there ? "all" : `${sel.length}mods`) + (panelOn() ? "-panel" : "");
+    const tag = "all" + (panelOn() ? "-panel" : "");
     if (r.rom) offer($("dlRom"), r.rom, `g1mods-${tag}-rom.bin`);
-    const emuOnly = bundle.modules.filter((m) => m.real_g1 && sel.includes(m.folder)).map((m) => m.name);
-    const os = r.os && !emuOnly.length ? r.os : null;
+    const os = r.os;
     if (os) offer($("dlOs"), os, `g1mods-${r.target === "micro" ? "micro-" : ""}${tag}-os.bin`);
     // Two files, two ways of loading them, and the page says both: the OS update goes in through update
-    // mode, on G1-Emu and on a real G1; the ROM is G1-Emu's alone. Without an update image (too many
-    // modules, or a module only G1-Emu has) the ROM is all there is, and the page says why.
+    // mode, on G1-Emu and on a real G1; the ROM is G1-Emu's alone. Without an update image (the OS too
+    // large for one) the ROM is all there is, and the page says why.
     $("osBox").hidden = !os;
-    lastBuild = { os: !!os, rom: !!r.rom, emuOnly, noOs: r.noOs, micro: r.target === "micro" };
+    lastBuild = { os: !!os, rom: !!r.rom, noOs: r.noOs, micro: r.target === "micro" };
     paintDownloads();
     $("downloads").classList.add("show");
     status($("buildStatus"), !r.types.length ? "Built: the panel functions alone. Version 3.09 on connecting."
@@ -300,42 +298,70 @@ function panelSvg(type) {
   return `<svg viewBox="0 0 300 70" aria-hidden="true">${out}</svg>`;
 }
 
+// A module without a picture is drawn from its own theme (nme-theme.xml): its knobs, buttons, connectors,
+// lights and labels where NME puts them, the way web/designer.html draws a panel. A drawing, not a capture.
+function panelDrawing(m, zoom) {
+  let doc = null;
+  try {
+    doc = new DOMParser().parseFromString("<root>" + (m.theme || "") + "</root>", "application/xml").documentElement.querySelector("module");
+  } catch (e) { doc = null; }
+  if (!doc) return null;
+  const num = (e, a, d = 0) => parseFloat(e.getAttribute(a) ?? d) || d;
+  const W = num(doc, "width", 255), H = Math.max(1, Math.round(num(doc, "height", 30) / 15)) * 15;
+  const wrap = el("div", "pdraw-wrap"); wrap.style.width = W * zoom + "px"; wrap.style.height = H * zoom + "px";
+  const p = el("div", "pdraw"); p.style.width = W + "px"; p.style.height = H + "px"; p.style.transform = `scale(${zoom})`;
+  if ((m.load || {}).background) p.style.backgroundColor = m.load.background;
+  const name = doc.querySelector(":scope > name");
+  p.append(el("div", "ptitle", name ? name.textContent : m.name));
+  for (const e of doc.children) {
+    const t = e.tagName, cls = e.getAttribute("class") || "";
+    let w = num(e, "width", 20), h = num(e, "height", 14);
+    if (t === "connector" || t === "knob") w = h = num(e, "size", 13);
+    else if (t === "label") { w = num(e, "width", 0) || e.textContent.trim().length * 6 + 4; h = num(e, "height", 11); }
+    const d = el("div", "pel"); d.style.cssText = `left:${num(e, "x")}px;top:${num(e, "y")}px;width:${w}px;height:${h}px`;
+    if (t === "connector") { d.classList.add("conn"); d.style.background = cls === "cLOGIC" ? "#e8d84a" : cls === "cCONTROL" ? "#7a7ae0" : cls === "cAUDIO" ? "#e05a5a" : "#aaa"; }
+    else if (t === "knob") d.classList.add("knob");
+    else if (t === "label") { d.classList.add("label"); d.textContent = e.textContent.trim(); }
+    else if (t === "textDisplay") d.classList.add("disp");
+    else if (t === "button") { d.classList.add("btn"); const b = e.querySelector("btn"); d.textContent = b ? b.textContent.trim() : ""; }
+    else if (t === "light") { d.classList.add("led"); for (let i = 0; i < Math.min(16, num(e, "steps", 8)); i++) d.append(el("i")); }
+    else continue;
+    p.append(d);
+  }
+  wrap.append(p);
+  return wrap;
+}
+// What stands where a module's picture would: its panel drawn from its theme, or the old made-up one
+function noPicture(m, zoom) {
+  const d = panelDrawing(m, zoom);
+  if (d) return d;
+  const ph = el("div"); ph.innerHTML = panelSvg(m.type * 64 + (m.sub ?? 0)); return ph;
+}
+
 function renderLibrary() {
   const q = $("q").value.trim().toLowerCase();
   const list = bundle.modules.filter((m) =>
     (kindFilter === "all" || m.kind === kindFilter) &&
-    (!q || [m.name, pick(m, "fullname"), pick(m, "summary"), m.kind, String(m.type)].join(" ").toLowerCase().includes(q)));
+    (!q || [m.name, pick(m, "fullname"), pick(m, "summary"), m.kind, typeTag(m), m.frame || "", m.author].join(" ").toLowerCase().includes(q)));
   $("mcards").innerHTML = "";
-  for (const m of list.slice().sort((a, b) => a.type - b.type)) {
+  for (const m of list.slice().sort(byType)) {
     const c = document.createElement("article");
     c.className = "mcard";
     c.dataset.folder = m.folder;
-    c.innerHTML = `<div class="art"><div class="t"><span></span><span></span></div>${m.images.length ? `<img alt="" loading="lazy" style="width:100%;height:96px;object-fit:contain;image-rendering:auto;margin-top:6px">` : panelSvg(m.type)}</div>
-      <div class="body"><div class="head"><h3><span class="n"></span><small></small></h3><button class="add" type="button"></button></div><div class="full"></div><div class="sum"></div>
+    c.innerHTML = `<div class="art"><div class="t"><span></span><span></span></div>${m.images.length ? `<img alt="" loading="lazy" style="width:100%;height:96px;object-fit:contain;image-rendering:auto;margin-top:6px">` : ""}</div>
+      <div class="body"><div class="head"><h3><span class="n"></span><small></small></h3></div><div class="full"></div><div class="sum"></div>
       <div class="row"><span class="by"></span><span><a class="open" href="#">Open page →</a></span></div></div>`;
     const t = c.querySelectorAll(".t span");
-    t[0].textContent = m.kind; t[1].textContent = "type " + m.type;
+    t[0].textContent = m.kind; t[1].textContent = typeTag(m);
     if (m.images.length) c.querySelector(".art img").src = m.images[0];
+    else { const d = el("div", "pfit"); d.append(noPicture(m, 1)); c.querySelector(".art").append(d); }
     c.querySelector(".n").textContent = m.name;
     c.querySelector("h3 small").textContent = "v" + m.version;
     c.querySelector(".full").textContent = pick(m, "fullname");
     c.querySelector(".sum").textContent = pick(m, "summary");
-    c.querySelector(".by").innerHTML = `<span class="pill ${m.real_g1 ? "warn" : m.kind}"></span>`;
-    c.querySelector(".pill").textContent = m.real_g1 ? "G1-Emu only" : m.author;
+    c.querySelector(".by").innerHTML = `<span class="pill ${m.kind}"></span>`;
+    c.querySelector(".pill").textContent = m.author;
     c.querySelector("a").href = "#/module/" + m.folder;
-    const box = document.querySelector(`#grid input[value="${m.folder}"]`);
-    const add = c.querySelector(".add");
-    const paint = () => {
-      const on = box && box.checked;
-      add.textContent = on ? "✓" : "+";
-      add.classList.toggle("on", on);
-      add.title = tx(on ? "In your build: press to remove" : "Add to your build");
-      add.setAttribute("aria-pressed", on ? "true" : "false");
-      add.setAttribute("aria-label", (on ? "Remove " : "Add ") + m.name);
-      c.classList.toggle("in", on);
-    };
-    add.onclick = () => { box.checked = !box.checked; refresh(); };
-    paint();
     $("mcards").appendChild(c);
   }
   $("mempty").hidden = list.length > 0;
@@ -344,27 +370,8 @@ function renderLibrary() {
 // the + buttons, the bar and the sidebar box follow the builder's ticks, which are the one truth
 function syncBuildUI() {
   if (!bundle) return;
-  const n = ticked().length;
-  $("barCount").textContent = n;
-  const ma = $("modAdd");
-  if (ma) {
-    const box = document.querySelector(`#grid input[value="${ma.dataset.folder}"]`);
-    const on = box && box.checked;
-    ma.textContent = tx(on ? "✓ In my build" : "+ Add to my build");
-    ma.setAttribute("aria-pressed", on ? "true" : "false");
-  }
-  $("mbText").textContent = tx("My build · %0 of %1 modules", n, bundle.modules.length);
-  document.querySelectorAll("#mcards .mcard").forEach((c) => {   // the library only: the compare view wears the class too
-    const add = c.querySelector(".add");
-    const folder = c.querySelector("a").href.split("/").pop();
-    const box = document.querySelector(`#grid input[value="${folder}"]`);
-    const on = box && box.checked;
-    add.textContent = on ? "✓" : "+";
-    add.classList.toggle("on", on);
-    add.title = on ? "In your build: press to remove" : "Add to your build";
-    add.setAttribute("aria-pressed", on ? "true" : "false");
-    c.classList.toggle("in", on);
-  });
+  $("barCount").textContent = bundle.modules.length;
+  $("mbText").textContent = tx("One OS · all %0 modules", bundle.modules.length);
 }
 
 function renderFilters() {
@@ -425,7 +432,11 @@ function portList(title, list) {
   const d = el("div", "ports");
   d.append(el("h4", null, title));
   if (!list.length) d.append(el("div", "p", "none"));
-  for (const p of list) { const r = el("div", "p"); r.append(el("b", null, p.name), el("span", null, p.signal || "")); d.append(r); }
+  for (const p of list) {
+    const r = el("div", "p"); r.append(el("b", null, p.name), el("span", null, p.signal || "")); d.append(r);
+    const does = (lang === "es" && p.about_es) || p.about;      // module.json's "inputs" and "outputs"
+    if (does) d.append(el("div", "pdoes", does));
+  }
   return d;
 }
 function section(title, open) {
@@ -443,16 +454,12 @@ function renderModulePage(folder) {
 
   const head = el("div", "mhead"); const l = el("div");
   const tags = el("div", "tags");
-  tags.append(el("span", "pill " + m.kind, m.kind), el("span", "pill", "type " + m.type), el("span", "pill", "v" + m.version));
+  tags.append(el("span", "pill " + m.kind, m.kind), el("span", "pill", typeTag(m)), el("span", "pill", "v" + m.version));
   if (m.category) tags.append(el("span", "pill", m.category));
-  if (m.real_g1) tags.append(el("span", "pill warn", "G1-Emu only"));
   l.append(tags, el("h1", null, m.name), el("p", "lead", pick(m, "fullname")));
   head.append(l);
   const act = el("div", "cta");
-  const b = el("button", "btn primary"); b.type = "button"; b.id = "modAdd"; b.dataset.folder = m.folder;
-  b.onclick = () => { const box = document.querySelector(`#grid input[value="${m.folder}"]`); if (box) { box.checked = !box.checked; refresh(); } };
-  act.append(b);
-  const go = el("a", "btn", "Build your OS →"); go.href = "#/builder"; act.append(go);
+  const go = el("a", "btn primary", "Build your OS →"); go.href = "#/builder"; act.append(go);
   const s = el("a", "btn", "Source ↗"); s.href = "https://github.com/animatek/G1-Mods/tree/main/modules/" + m.folder; s.target = "_blank"; s.rel = "noopener"; act.append(s);
   head.append(act); root.append(head);
 
@@ -475,8 +482,9 @@ function renderModulePage(folder) {
       shot.append(th);
     }
   } else {
-    const ph = el("div", "ph"); ph.innerHTML = panelSvg(m.type); shot.append(ph);
-    shot.append(el("div", "cap", "Panel picture coming. Add one as modules/" + m.folder + "/images/panel.png."));
+    const ph = el("div", "ph pfit"); ph.append(noPicture(m, 2)); shot.append(ph);
+    shot.append(el("div", "cap", m.theme ? "The panel's layout, drawn from its theme. A capture from NME goes in modules/" + m.folder + "/images/panel.png."
+      : "Panel picture coming. Add one as modules/" + m.folder + "/images/panel.png."));
   }
   if (m.video) {
     const v = el("div", "video");
@@ -499,14 +507,22 @@ function renderModulePage(folder) {
   ptIn.append(cols); left.append(pt);
   if ((m.controls || []).length) {
     const [cs, csIn] = section(`Controls`, true);
+    // What each control does is the module's own text (module.json, "controls"); the column is there when it says
+    const does = (c) => (lang === "es" && c.about_es) || c.about;
+    const said = m.controls.some(does);
     const t = el("table"); t.innerHTML = "<tr><th>Control</th><th>Range</th><th>Default</th><th>Shown as</th></tr>";
+    if (said) t.querySelector("tr").append(el("th", null, "What it does"));
     for (const c of m.controls) {
       const r = el("tr"); r.append(el("td", "mono", c.name), el("td", "mono", rangeOf(c)), el("td", "mono", c.defaultValue ?? "0"), el("td", "mono", c.formatter || "—"));
+      if (said) r.append(el("td", "does", does(c) || ""));
       t.append(r);
     }
     const w = el("div", "tablewrap"); w.append(t); csIn.append(w); left.append(cs);
   }
   if (pick(m, "notes")) { const [n, nIn] = section("Notes & limits", false); paras(pick(m, "notes")).forEach((p) => nIn.append(p)); left.append(n); }
+  // Its licence whole, with the notices of the work it is written after: they go where the code goes
+  const licence = m.has_licence && bundled(`modules/${m.folder}/LICENSE`);
+  if (licence) { const [lc, lcIn] = section("Licence & notices", false); lcIn.append(el("pre", "licence", licence)); left.append(lc); }
 
   // right: the data sheet
   const right = el("div"); lay.append(right);
@@ -514,21 +530,20 @@ function renderModulePage(folder) {
   sheet.append(el("h3", null, "Data sheet")); sheet.firstChild.style.marginTop = "0";
   const dl = el("dl", "fact");
   const row = (k, v) => { dl.append(el("dt", null, k), el("dd", null, v)); };
-  row("Type", String(m.type)); row("Kind", m.kind + (m.kind === "audio" ? " rate" : " rate")); row("Version", m.version);
+  row("Type", m.sub != null ? tx("%0, as variant %1 of %2", m.type, m.sub, m.frame) : String(m.type)); row("Kind", m.kind + (m.kind === "audio" ? " rate" : " rate")); row("Version", m.version);
   row("Author", m.author); row("Licence", m.licence);
-  row("Real G1", m.real_g1 ? "Not yet: " + m.real_g1 : "Played on a real G1");
   if (m.status) row("Status", pick(m, "status"));
   sheet.append(dl);
   const ld = m.load || {};
-  const meters = [["cycles", "DSP cycles"], ["prog-mem", "Program memory"], ["x-mem", "X memory"]].filter(([k]) => ld[k] != null);
+  const meters = [["cycles", "of a DSP's cycles"], ["prog-mem", "Program memory"], ["x-mem", "X memory"]].filter(([k]) => ld[k] != null);
   if (meters.length) {
     sheet.append(el("h3", null, "Load (as NME lists it)"));
     const g = el("div", "loads");
     for (const [k, label] of meters) {
       const v = parseFloat(ld[k]); const c = el("div", "load");
       c.innerHTML = "<b></b><span></span><i><u></u></i>";
-      c.querySelector("b").textContent = v; c.querySelector("span").textContent = label;
-      c.querySelector("u").style.width = Math.min(100, v * 100 / (k === "cycles" ? 4 : 6)) + "%";
+      c.querySelector("b").textContent = k === "cycles" ? v + " %" : v; c.querySelector("span").textContent = label;
+      c.querySelector("u").style.width = Math.min(100, k === "cycles" ? v : v * 100 / 6) + "%";   // cycles: of one DSP
       g.append(c);
     }
     sheet.append(g);
@@ -538,7 +553,7 @@ function renderModulePage(folder) {
     const ul = el("ul");
     for (const p of m.patches) {
       const li = el("li"), a = el("a", null, p);
-      a.href = `https://raw.githubusercontent.com/animatek/G1-Mods/main/modules/${m.folder}/${p}`; a.download = p; li.append(a);
+      a.href = `modules/${m.folder}/${p}`; a.download = p; li.append(a);    // make_bundle.py copies them there
       const note = (pick(m, "patch_notes") || {})[p];
       if (note) li.append(el("span", "pnote", " — " + note));
       ul.append(li);
@@ -547,7 +562,7 @@ function renderModulePage(folder) {
     sheet.append(el("p", "cap", "Open them in Animatek NME, on a synth or G1-Emu with these modules."));
   }
   // neighbours
-  const sorted = bundle.modules.slice().sort((a, b) => a.type - b.type);
+  const sorted = bundle.modules.slice().sort(byType);
   const i = sorted.indexOf(m), nav = el("div", "cta");
   for (const [o, label] of [[sorted[i - 1], "←"], [sorted[i + 1], "→"]]) if (o) {
     const a = el("a", "btn", label === "←" ? `← ${o.name}` : `${o.name} →`); a.href = "#/module/" + o.folder; nav.append(a);
@@ -564,7 +579,7 @@ function compareCard(m) {
     const img = el("img"); img.src = m.images[0]; img.alt = m.name + " panel";
     img.style = "width:100%;height:96px;object-fit:contain;display:block"; art.append(img);
   } else {
-    art.innerHTML = panelSvg(m.type);
+    const d = el("div", "pfit"); d.append(noPicture(m, 1)); art.append(d);
   }
   card.append(art);
   const body = el("div", "body");
@@ -573,7 +588,7 @@ function compareCard(m) {
   const open = el("a", "open", "Page →"); open.href = "#/module/" + m.folder; head.append(open);
   body.append(head);
   const tags = el("div", "tags");
-  tags.append(el("span", "pill " + m.kind, m.kind), el("span", "pill", "type " + m.type), el("span", "pill", "v" + m.version));
+  tags.append(el("span", "pill " + m.kind, m.kind), el("span", "pill", typeTag(m)), el("span", "pill", "v" + m.version));
   body.append(tags, el("div", "sum", pick(m, "summary")));
   const ports = el("div", "portcols");
   ports.append(portList("Inputs", m.inputs || []), portList("Outputs", m.outputs || []));
@@ -594,7 +609,7 @@ function compareCard(m) {
 function renderCompare() {
   if (!bundle) return;
   const selA = $("cmpA"), selB = $("cmpB");
-  const sorted = bundle.modules.slice().sort((a, b) => a.type - b.type);
+  const sorted = bundle.modules.slice().sort(byType);
   if (!selA.options.length) {
     for (const m of sorted) selA.add(new Option(m.name, m.folder));
     for (const m of sorted) selB.add(new Option(m.name, m.folder));
@@ -602,7 +617,7 @@ function renderCompare() {
   }
   for (const sel of [selA, selB]) for (const o of sel.options) {
     const mm = bundle.modules.find((x) => x.folder === o.value);
-    if (mm) o.text = tx("%0 · type %1", mm.name, mm.type);
+    if (mm) o.text = mm.sub != null ? tx("%0 · type %1 · variant %2", mm.name, mm.type, mm.sub) : tx("%0 · type %1", mm.name, mm.type);
   }
   const mA = bundle.modules.find((m) => m.folder === selA.value);
   const mB = bundle.modules.find((m) => m.folder === selB.value);
@@ -619,8 +634,6 @@ function applyTheme(t) {
 }
 
 window.addEventListener("hashchange", route);
-$("barAll").addEventListener("click", () => { document.querySelectorAll("#grid input:not(:disabled)").forEach((i) => (i.checked = true)); refresh(); });
-$("barNone").addEventListener("click", () => { document.querySelectorAll("#grid input").forEach((i) => (i.checked = false)); refresh(); });
 $("q").addEventListener("input", () => {
   if (bundle && location.hash !== "#/modules") location.hash = "#/modules";
   if (bundle) renderLibrary();
@@ -652,14 +665,10 @@ $("cmpB").addEventListener("change", renderCompare);
 renderLinks();
 route();
 
-// Counted from the modules, so the overview follows the library: a module is "played on a real G1"
-// unless its module.json says (real_g1) that it is for G1-Emu only. Said in the language in use.
+// What the overview and the builder say that follows the library
 function paintFigures() {
   if (!bundle) return;
-  const real = bundle.modules.filter((m) => !m.real_g1).length, all = bundle.modules.length;
-  $("sReal").textContent = `${real}/${all}`;
-  const played = real === all ? tx("all %0 modules", all) : tx("%0 of %1 modules", real, all);
-  $("riskNotice").innerHTML = tx("<strong>Experimental on a real G1.</strong> On one real Nord Modular G1, %0 have played in one build. A modified OS may lose your patches and may leave your synth unusable. Recovery is not guaranteed. You use it entirely at your own risk.", played);
+  $("riskNotice").innerHTML = tx("<strong>Experimental on a real G1.</strong> A modified OS may lose your patches and may leave your synth unusable. Recovery is not guaranteed. You use it entirely at your own risk. Try everything in G1-Emu first.");
   const free = bundle.free || [];
   $("freeNote").innerHTML = tx("%0 type numbers are still free (%1), so the catalogue grows by families: one type, several panels in NME. What is left of each module, and the G2's modules still to port, is in <a href=\"https://github.com/animatek/G1-Mods/blob/main/PORTING.md\" target=\"_blank\" rel=\"noopener\">PORTING.md</a>.", free.length, free.join(", "));
 }
@@ -701,8 +710,6 @@ drop.addEventListener("drop", (e) => {
   e.preventDefault(); drop.classList.remove("over");
   if (e.dataTransfer.files[0]) pickRom(e.dataTransfer.files[0]);
 });
-$("all").addEventListener("click", () => { document.querySelectorAll("#grid input:not(:disabled)").forEach((i) => (i.checked = true)); refresh(); });
-$("none").addEventListener("click", () => { document.querySelectorAll("#grid input").forEach((i) => (i.checked = false)); refresh(); });
 // Nothing of the builder works until the risk is accepted: the steps are inert (no click, no keyboard,
 // no drop) and dimmed until the box is ticked, and ticking it off locks them again.
 function gate() {

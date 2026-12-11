@@ -23,6 +23,19 @@
     "KBT at 127 and a keyboard's note into CV: the cutoff follows the pitch, an octave an octave.",
     "Reso at the top and nothing at In: a sine at the cutoff."
   ],
+  "controls": {
+    "cutoff": "Where the resonance sits, from 100 Hz at 0 to 20 kHz at 127 (about 350 Hz at 30). It is not where the highs end: with Reso at 0 they roll off softly from well below it.",
+    "reso": "How much the filter lifts what lies at the cutoff, along the 303's own curve and a little past it. At 0 there is no peak, only a soft rolloff; near the top the filter sings by itself, a sine at the cutoff.",
+    "kbt": "How much of the CV input reaches the cutoff. At 0 the CV does nothing; at 127 a keyboard's note moves the cutoff an octave for an octave.",
+    "drive": "Pushes the input into a soft clip in front of the filter: as it is at 0, up to eight times as hard at 127. Louder and more clipped as it rises."
+  },
+  "inputs": {
+    "cv": "A keyboard's note or an envelope for the cutoff: a rising signal moves the cutoff up, by as much as KBT lets through. With KBT at 0 it does nothing.",
+    "in": "The sound to filter: a saw or a pulse for the 303's own voice."
+  },
+  "outputs": {
+    "out": "The filtered sound. With Reso at the top it is a sine at the cutoff, even with nothing at In."
+  },
   "notes": "From NM 3.03 Dirty's Acid (type 55 there), rewritten to this repository's conventions: everything in X behind r3, one-word instructions; 215 words of code, no branch. The coefficients are worked out every sample (a division of 24 steps among them): it is not a cheap module.",
   "patch_notes": {
     "acid.pch": "An OscA (a saw) into In and a Keyboard's note into CV; Out to output 1, the saw as it is to output 2."
