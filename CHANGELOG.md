@@ -5,6 +5,15 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **Rnd has a throw of its own, and keeps its value through the steps that
+  do not sound** (a reviewer's second note: one throw of the dice decided both whether a step sounds and
+  what Rnd's value is, and a step sounds when the throw is under Prob, so with Prob at 64 Rnd only ever
+  gave the lower half of its range, at 20 the lowest sixth; and Rnd was still 0 at a rest, which Chaos and
+  Glide no longer are). Now a step throws twice, the first for Prob, the second for Rnd's value (and the
+  second is what the dice go on from); and Rnd's value is replaced only when the step sounds and is given
+  whatever the step does, as the chaos is. 237 words of code, **247 cycles on the dearest tick (239)**,
+  285 told the OS. `check_lucy.py`, thirteen checks, OK: with Prob at 64 a new value at 67 of 126 steps,
+  kept through the others, 68 values from 0.029 to 0.989, 34 of them over a half.
 - [Build] zombieFredrik, Claude: **the start dressed up, as an option: `G1MODS_HELLO=1`** (Fredrik's two
   wishes; a proposal, off unless asked for: without it a build is the same ROM byte for byte). (1) **The
   knobs' LEDs fill as a bar while the OS is unpacked**: `tools/unlz_leds.s`, the unpacker with five

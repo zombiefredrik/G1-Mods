@@ -17,6 +17,8 @@ The four outputs on the synth's four, read as edges and levels.
   in turn at Width 0, many at 127; Glide goes straight from one step's value to the next's.
 - Chaos and Glide in a pattern of 3 in 8: the value moves at the steps that sound and stays through
   the others, never 0.
+- Rnd with Prob 64: a new value at about half of the steps, over the whole range (its throw is not
+  Prob's), kept through the others.
 - Loop: with it on, every round of a pattern has the same random values, the same dice and the same
   chaos; another number, another round; off, no two alike.
 - Run off: nothing; turned on: the four start together.
@@ -231,6 +233,18 @@ def main():
                f"{sum(sounds)} of {len(sounds)} steps sound; Chaos at those within {moved:.5f} of the map on the value "
                f"before, at the others within {stayed:.6f} of it, lowest {min(z):.3f}; Glide flat within {flat:.6f} "
                f"through the others, lowest {min(min(p) for p in g):.3f}")
+
+        # Rnd with Prob 64: a throw of its own (the whole range), kept through the steps that do not sound
+        x = play([ch("x16", wave=5, prob=64), ch("x16"), ch("x16"), ch("x16")], 4.2)
+        steps = edges(x[1])[0][8:-1]
+        v = [x[0][int((t + 0.012) * FS)] / unit for t in steps]
+        new = sum(1 for a, b in zip(v, v[1:]) if abs(a - b) > 1e-6)
+        values = sorted({round(q, 5) for q in v})
+        high = sum(1 for q in values if q > 0.5)
+        report("Rnd with Prob 64", 0.3 < new / len(v) < 0.7 and max(v) > 0.85 and min(v) < 0.15
+               and 0.25 < high / len(values) < 0.75,
+               f"a new value at {new} of {len(v)} steps, kept through the others; {len(values)} values from "
+               f"{min(v):.3f} to {max(v):.3f}, {high} of them over a half")
 
         # Loop: a round of the pattern throws the same dice every time
         def rounds(loop):
