@@ -9,7 +9,7 @@
     <connector component-id="c5" index="3" name="out 4" type="output" signal="control" />
     <!-- parameter(s) -->
     <parameter component-id="p1" index="0" name="rate 1" class="parameter" defaultValue="8" maxValue="19" extension="m1" />
-    <parameter component-id="p2" index="1" name="wave 1" class="parameter" defaultValue="0" maxValue="5" extension="m2" />
+    <parameter component-id="p2" index="1" name="wave 1" class="parameter" defaultValue="0" maxValue="7" extension="m2" />
     <parameter component-id="p3" index="2" name="width 1" class="parameter" defaultValue="64" extension="m3" />
     <parameter component-id="p4" index="3" name="phase 1" class="parameter" defaultValue="0" extension="m4" />
     <parameter component-id="p5" index="4" name="swing 1" class="parameter" defaultValue="0" maxValue="63" extension="m5" />
@@ -18,7 +18,7 @@
     <parameter component-id="p8" index="7" name="rot 1" class="parameter" defaultValue="0" maxValue="31" extension="m8" />
     <parameter component-id="p9" index="8" name="prob 1" class="parameter" defaultValue="127" extension="m9" />
     <parameter component-id="p10" index="9" name="rate 2" class="parameter" defaultValue="10" maxValue="19" extension="m10" />
-    <parameter component-id="p11" index="10" name="wave 2" class="parameter" defaultValue="0" maxValue="5" extension="m11" />
+    <parameter component-id="p11" index="10" name="wave 2" class="parameter" defaultValue="0" maxValue="7" extension="m11" />
     <parameter component-id="p12" index="11" name="width 2" class="parameter" defaultValue="64" extension="m12" />
     <parameter component-id="p13" index="12" name="phase 2" class="parameter" defaultValue="0" extension="m13" />
     <parameter component-id="p14" index="13" name="swing 2" class="parameter" defaultValue="0" maxValue="63" extension="m14" />
@@ -27,7 +27,7 @@
     <parameter component-id="p17" index="16" name="rot 2" class="parameter" defaultValue="0" maxValue="31" extension="m17" />
     <parameter component-id="p18" index="17" name="prob 2" class="parameter" defaultValue="127" extension="m18" />
     <parameter component-id="p19" index="18" name="rate 3" class="parameter" defaultValue="12" maxValue="19" extension="m19" />
-    <parameter component-id="p20" index="19" name="wave 3" class="parameter" defaultValue="0" maxValue="5" extension="m20" />
+    <parameter component-id="p20" index="19" name="wave 3" class="parameter" defaultValue="0" maxValue="7" extension="m20" />
     <parameter component-id="p21" index="20" name="width 3" class="parameter" defaultValue="64" extension="m21" />
     <parameter component-id="p22" index="21" name="phase 3" class="parameter" defaultValue="0" extension="m22" />
     <parameter component-id="p23" index="22" name="swing 3" class="parameter" defaultValue="0" maxValue="63" extension="m23" />
@@ -36,7 +36,7 @@
     <parameter component-id="p26" index="25" name="rot 3" class="parameter" defaultValue="0" maxValue="31" extension="m26" />
     <parameter component-id="p27" index="26" name="prob 3" class="parameter" defaultValue="127" extension="m27" />
     <parameter component-id="p28" index="27" name="rate 4" class="parameter" defaultValue="4" maxValue="19" extension="m28" />
-    <parameter component-id="p29" index="28" name="wave 4" class="parameter" defaultValue="0" maxValue="5" extension="m29" />
+    <parameter component-id="p29" index="28" name="wave 4" class="parameter" defaultValue="0" maxValue="7" extension="m29" />
     <parameter component-id="p30" index="29" name="width 4" class="parameter" defaultValue="64" extension="m30" />
     <parameter component-id="p31" index="30" name="phase 4" class="parameter" defaultValue="0" extension="m31" />
     <parameter component-id="p32" index="31" name="swing 4" class="parameter" defaultValue="0" maxValue="63" extension="m32" />
@@ -48,7 +48,7 @@
     <parameter component-id="p38" index="37" name="run" class="parameter" defaultValue="1" maxValue="1" extension="m38" />
     <parameter component-id="p39" index="38" name="loop" class="parameter" defaultValue="0" extension="m39" />
     <parameter component-id="m1" index="0" name="morph:rate 1" class="morph" role="morph"  minValue="-19" maxValue="19"/>
-    <parameter component-id="m2" index="1" name="morph:wave 1" class="morph" role="morph"  minValue="-5" maxValue="5"/>
+    <parameter component-id="m2" index="1" name="morph:wave 1" class="morph" role="morph"  minValue="-7" maxValue="7"/>
     <parameter component-id="m3" index="2" name="morph:width 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m4" index="3" name="morph:phase 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m5" index="4" name="morph:swing 1" class="morph" role="morph"  minValue="-63" maxValue="63"/>
@@ -57,7 +57,7 @@
     <parameter component-id="m8" index="7" name="morph:rot 1" class="morph" role="morph"  minValue="-31" maxValue="31"/>
     <parameter component-id="m9" index="8" name="morph:prob 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m10" index="9" name="morph:rate 2" class="morph" role="morph"  minValue="-19" maxValue="19"/>
-    <parameter component-id="m11" index="10" name="morph:wave 2" class="morph" role="morph"  minValue="-5" maxValue="5"/>
+    <parameter component-id="m11" index="10" name="morph:wave 2" class="morph" role="morph"  minValue="-7" maxValue="7"/>
     <parameter component-id="m12" index="11" name="morph:width 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m13" index="12" name="morph:phase 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m14" index="13" name="morph:swing 2" class="morph" role="morph"  minValue="-63" maxValue="63"/>
@@ -66,7 +66,7 @@
     <parameter component-id="m17" index="16" name="morph:rot 2" class="morph" role="morph"  minValue="-31" maxValue="31"/>
     <parameter component-id="m18" index="17" name="morph:prob 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m19" index="18" name="morph:rate 3" class="morph" role="morph"  minValue="-19" maxValue="19"/>
-    <parameter component-id="m20" index="19" name="morph:wave 3" class="morph" role="morph"  minValue="-5" maxValue="5"/>
+    <parameter component-id="m20" index="19" name="morph:wave 3" class="morph" role="morph"  minValue="-7" maxValue="7"/>
     <parameter component-id="m21" index="20" name="morph:width 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m22" index="21" name="morph:phase 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m23" index="22" name="morph:swing 3" class="morph" role="morph"  minValue="-63" maxValue="63"/>
@@ -75,7 +75,7 @@
     <parameter component-id="m26" index="25" name="morph:rot 3" class="morph" role="morph"  minValue="-31" maxValue="31"/>
     <parameter component-id="m27" index="26" name="morph:prob 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m28" index="27" name="morph:rate 4" class="morph" role="morph"  minValue="-19" maxValue="19"/>
-    <parameter component-id="m29" index="28" name="morph:wave 4" class="morph" role="morph"  minValue="-5" maxValue="5"/>
+    <parameter component-id="m29" index="28" name="morph:wave 4" class="morph" role="morph"  minValue="-7" maxValue="7"/>
     <parameter component-id="m30" index="29" name="morph:width 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m31" index="30" name="morph:phase 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m32" index="31" name="morph:swing 4" class="morph" role="morph"  minValue="-63" maxValue="63"/>

@@ -12,10 +12,13 @@
 ; pattern goes one place on: Fill of its Steps sound, spread evenly (the count goes Fill up and
 ; Steps down, a step sounds when the count is under Fill), starting from Rot's place, which the
 ; knobs' routines work out; then Prob's dice may silence it. Wave is the shape a sounding step
-; has: Gate (high for Width of it), Down, Up, Tri, Sine, or Rnd (a random value held). With Loop
-; on, a pattern's first step starts the channel's dice from Loop's number: every round of the
-; pattern throws the same, for Prob and for Rnd.
-; X data (106 words):
+; has: Gate (high for Width of it), Down, Up, Tri, Sine, Rnd (a random value held), Chaos (the
+; logistic map a step on at every step, z = r z (1 - z), held) or Glide (the same, going from
+; the step before's value to this step's). Width is how wild the chaos is: r from 3.25, two
+; values in turn, by four and eight to chaos from about 3.57, to 3.99. With Loop on, a pattern's
+; first step starts the channel's dice and its chaos from Loop's number: every round of the
+; pattern is the same, for Prob, Rnd, Chaos and Glide.
+; X data (118 words):
 ; [0] Rst as it was, [1] this tick's channel, as its words' number, [2] Tempo's word,
 ; [3] and 0 while it is stopped, [4] Run, [5] as it was, [6] the starts so far, [7] Loop,
 ; [8] $0343fd: the dice's multiplier, [9] channel 1's output,, [10] 2's,, [11] 3's,, [12] 4's,
@@ -26,35 +29,40 @@
 ; [22] which step of the pair it was in,, [23] Steps,, [24] Fill,, [25] the step of the pattern,,
 ; [26] the pattern's count at Rot's place,, [27] the pattern's count,,
 ; [28] the channel's own part of a round's first dice,, [29] its dice,, [30] Prob,,
-; [31] the step's random value,, [32] whether the step sounds,, [33] Wave,, [34] Width,,
-; [35] where its output's word is,, [36] where the next channel's words are,
-; [37] channel 2: Rate, as 48 times its steps a beat,, [38] Phase,,
-; [39] its place in a pair of steps, -1..1,, [40] and that place's low word,,
-; [41] the start it has seen,, [42] Swing: where the second step starts,,
-; [43] 1 / the first step's length,, [44] a quarter of 1 / the second's,,
-; [45] which step of the pair it was in,, [46] Steps,, [47] Fill,, [48] the step of the pattern,,
-; [49] the pattern's count at Rot's place,, [50] the pattern's count,,
-; [51] the channel's own part of a round's first dice,, [52] its dice,, [53] Prob,,
-; [54] the step's random value,, [55] whether the step sounds,, [56] Wave,, [57] Width,,
-; [58] where its output's word is,, [59] where the next channel's words are,
-; [60] channel 3: Rate, as 48 times its steps a beat,, [61] Phase,,
-; [62] its place in a pair of steps, -1..1,, [63] and that place's low word,,
-; [64] the start it has seen,, [65] Swing: where the second step starts,,
-; [66] 1 / the first step's length,, [67] a quarter of 1 / the second's,,
-; [68] which step of the pair it was in,, [69] Steps,, [70] Fill,, [71] the step of the pattern,,
-; [72] the pattern's count at Rot's place,, [73] the pattern's count,,
-; [74] the channel's own part of a round's first dice,, [75] its dice,, [76] Prob,,
-; [77] the step's random value,, [78] whether the step sounds,, [79] Wave,, [80] Width,,
-; [81] where its output's word is,, [82] where the next channel's words are,
-; [83] channel 4: Rate, as 48 times its steps a beat,, [84] Phase,,
-; [85] its place in a pair of steps, -1..1,, [86] and that place's low word,,
-; [87] the start it has seen,, [88] Swing: where the second step starts,,
-; [89] 1 / the first step's length,, [90] a quarter of 1 / the second's,,
-; [91] which step of the pair it was in,, [92] Steps,, [93] Fill,, [94] the step of the pattern,,
-; [95] the pattern's count at Rot's place,, [96] the pattern's count,,
-; [97] the channel's own part of a round's first dice,, [98] its dice,, [99] Prob,,
-; [100] the step's random value,, [101] whether the step sounds,, [102] Wave,, [103] Width,,
-; [104] where its output's word is,, [105] where the next channel's words are.
+; [31] Width as the chaos's r, a quarter of it,, [32] the chaos's value this step,,
+; [33] and the step before,, [34] the step's random value,, [35] whether the step sounds,,
+; [36] Wave,, [37] Width,, [38] where its output's word is,,
+; [39] where the next channel's words are, [40] channel 2: Rate, as 48 times its steps a beat,,
+; [41] Phase,, [42] its place in a pair of steps, -1..1,, [43] and that place's low word,,
+; [44] the start it has seen,, [45] Swing: where the second step starts,,
+; [46] 1 / the first step's length,, [47] a quarter of 1 / the second's,,
+; [48] which step of the pair it was in,, [49] Steps,, [50] Fill,, [51] the step of the pattern,,
+; [52] the pattern's count at Rot's place,, [53] the pattern's count,,
+; [54] the channel's own part of a round's first dice,, [55] its dice,, [56] Prob,,
+; [57] Width as the chaos's r, a quarter of it,, [58] the chaos's value this step,,
+; [59] and the step before,, [60] the step's random value,, [61] whether the step sounds,,
+; [62] Wave,, [63] Width,, [64] where its output's word is,,
+; [65] where the next channel's words are, [66] channel 3: Rate, as 48 times its steps a beat,,
+; [67] Phase,, [68] its place in a pair of steps, -1..1,, [69] and that place's low word,,
+; [70] the start it has seen,, [71] Swing: where the second step starts,,
+; [72] 1 / the first step's length,, [73] a quarter of 1 / the second's,,
+; [74] which step of the pair it was in,, [75] Steps,, [76] Fill,, [77] the step of the pattern,,
+; [78] the pattern's count at Rot's place,, [79] the pattern's count,,
+; [80] the channel's own part of a round's first dice,, [81] its dice,, [82] Prob,,
+; [83] Width as the chaos's r, a quarter of it,, [84] the chaos's value this step,,
+; [85] and the step before,, [86] the step's random value,, [87] whether the step sounds,,
+; [88] Wave,, [89] Width,, [90] where its output's word is,,
+; [91] where the next channel's words are, [92] channel 4: Rate, as 48 times its steps a beat,,
+; [93] Phase,, [94] its place in a pair of steps, -1..1,, [95] and that place's low word,,
+; [96] the start it has seen,, [97] Swing: where the second step starts,,
+; [98] 1 / the first step's length,, [99] a quarter of 1 / the second's,,
+; [100] which step of the pair it was in,, [101] Steps,, [102] Fill,,
+; [103] the step of the pattern,, [104] the pattern's count at Rot's place,,
+; [105] the pattern's count,, [106] the channel's own part of a round's first dice,,
+; [107] its dice,, [108] Prob,, [109] Width as the chaos's r, a quarter of it,,
+; [110] the chaos's value this step,, [111] and the step before,, [112] the step's random value,,
+; [113] whether the step sounds,, [114] Wave,, [115] Width,, [116] where its output's word is,,
+; [117] where the next channel's words are.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
@@ -177,6 +185,11 @@ whicha:
     beq dicea
     add y1,a                ;       number and the channel's own, so every round throws the same
     move a1,x0
+    asr a
+    asr a
+    move #$20,x1
+    add x1,a
+    move a1,x:(r2+$3)       ;       and its chaos from a quarter of that number and a quarter (CZ)
 dicea:
     move x:(r3+$8),x1
     mpy x1,x0,a             ;       x = x * $0343fd
@@ -191,12 +204,23 @@ dicea:
     mpy x0,y1,a
     cmp x1,a
     clr b ifge              ;       Prob says no
-    move x0,x:(r2)+
-    move b1,x:(r2)+
     move x0,x1
+; --- and the chaos a step on: z = r z (1 - z), r from Width (3.25 to 3.99)
+    move x:(r2)+,y1
+    move x:(r2)+,x0
+    move x0,x:(r2)-         ;       the step before's (CZP)
+    tfr x0,a
+    mac -x0,x0,a            ;       z - z z
+    move a,x0
+    mpy x0,y1,a
+    asl #$2,a,a
+    move a1,x:(r2)+         ;       this step's (CZ)
+    move (r2)+
+    move x1,x:(r2)+
+    move b1,x:(r2)+
     bra shapea
 samea:
-    lua (r2+$8),r2          ;       past the pattern's words
+    lua (r2+$b),r2          ;       past the pattern's words and the chaos's
     move x:(r2)+,x1
     move x:(r2)+,b
 ; --- the step's shape by Wave (y0 how far into the step, x1 its random value, b whether it sounds)
@@ -205,9 +229,20 @@ shapea:
     move x:(r2)+,x0
     move a1,r1
 jumpwa:
-    bra r1                  ;       @to gatea downa upa tria sinea rnda
+    bra r1                  ;       @to gatea downa upa tria sinea rnda chaosa glidea
 rnda:
     tfr x1,a                ;       5 Rnd: the step's random value, held
+    bra levela
+chaosa:
+    move x:(r2-$6),a        ;       6 Chaos: the chaos's value, held
+    bra levela
+glidea:
+    move x:(r2-$5),x0       ;       7 Glide: from the step before's value to this step's
+    move x:(r2-$6),a
+    sub x0,a
+    move a,y1
+    tfr x0,a
+    mac y1,y0,a
     bra levela
 gatea:
     tfr y0,a                ;       0 Gate: high for Width of the step

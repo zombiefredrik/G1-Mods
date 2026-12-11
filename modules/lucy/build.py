@@ -26,17 +26,21 @@ DEFAULTS = {1: (8, 0, 64, 0, 0, 15, 16, 0, 127),
             4: (4, 0, 64, 0, 0, 15, 16, 0, 127)}
 TEMPO_KNOB, RUN, LOOP = 80, 1, 0
 SEED = lambda k: 0x1F3A5 * k                    # a channel's own part of a looped round's first dice
+# Chaos and Glide: the logistic map, z = r z (1 - z), a step on at every step. Width is r, 3.25 (two values in
+# turn) to 3.99 (chaos from about 3.57, with its islands of order: three values at 99 and 100); the word is r / 4.
+CHAOS_R = lambda width: (3.25 + 0.75 * width / 128) / 4
+CHAOS_START = lambda k: W(0.3 + 0.05 * k)       # where a channel's chaos is when the patch starts
 NAMES = (
-    "PRST JP T TEFF RUN PRUN GEN LOOP CLCG OUT1 OUT2 OUT3 OUT4 NWORDS R1 PHS1 PHI1 PLO1 GENB1 SP1 RA1 RB1 "
-    "REG1 STEPS1 FILL1 CNT1 ACC01 ACC1 SEEDK1 NSC1 PROB1 RV1 ACT1 WAVE1 WIDTH1 DST1 NXP1 R2 PHS2 PHI2 "
-    "PLO2 GENB2 SP2 RA2 RB2 REG2 STEPS2 FILL2 CNT2 ACC02 ACC2 SEEDK2 NSC2 PROB2 RV2 ACT2 WAVE2 WIDTH2 "
-    "DST2 NXP2 R3 PHS3 PHI3 PLO3 GENB3 SP3 RA3 RB3 REG3 STEPS3 FILL3 CNT3 ACC03 ACC3 SEEDK3 NSC3 PROB3 "
-    "RV3 ACT3 WAVE3 WIDTH3 DST3 NXP3 R4 PHS4 PHI4 PLO4 GENB4 SP4 RA4 RB4 REG4 STEPS4 FILL4 CNT4 ACC04 "
-    "ACC4 SEEDK4 NSC4 PROB4 RV4 ACT4 WAVE4 WIDTH4 DST4 NXP4").split()
+    "PRST JP T TEFF RUN PRUN GEN LOOP CLCG OUT1 OUT2 OUT3 OUT4 NWORDS R1 PHS1 PHI1 PLO1 GENB1 SP1 RA1 RB1 REG1 "
+    "STEPS1 FILL1 CNT1 ACC01 ACC1 SEEDK1 NSC1 PROB1 CR1 CZ1 CZP1 RV1 ACT1 WAVE1 WIDTH1 DST1 NXP1 R2 PHS2 PHI2 "
+    "PLO2 GENB2 SP2 RA2 RB2 REG2 STEPS2 FILL2 CNT2 ACC02 ACC2 SEEDK2 NSC2 PROB2 CR2 CZ2 CZP2 RV2 ACT2 WAVE2 "
+    "WIDTH2 DST2 NXP2 R3 PHS3 PHI3 PLO3 GENB3 SP3 RA3 RB3 REG3 STEPS3 FILL3 CNT3 ACC03 ACC3 SEEDK3 NSC3 PROB3 "
+    "CR3 CZ3 CZP3 RV3 ACT3 WAVE3 WIDTH3 DST3 NXP3 R4 PHS4 PHI4 PLO4 GENB4 SP4 RA4 RB4 REG4 STEPS4 FILL4 CNT4 "
+    "ACC04 ACC4 SEEDK4 NSC4 PROB4 CR4 CZ4 CZP4 RV4 ACT4 WAVE4 WIDTH4 DST4 NXP4").split()
 
 
 def shapes():
-    """Wave's six shapes as the code takes them: each one's distance, in words, from the branch that goes to it
+    """Wave's eight shapes as the code takes them: each one's distance, in words, from the branch that goes to it
     (lucy.asm's labels: the branch at jumpwa)."""
     place, n = {}, 0
     for line in open(ASM):
@@ -45,7 +49,7 @@ def shapes():
             place[c[:-1]] = n
         elif c:
             n += 1
-    return [place[l] - place["jumpwa"] for l in ("gatea", "downa", "upa", "tria", "sinea", "rnda")]
+    return [place[l] - place["jumpwa"] for l in ("gatea", "downa", "upa", "tria", "sinea", "rnda", "chaosa", "glidea")]
 
 
 def words(*pairs):
@@ -74,6 +78,10 @@ def build(b, new_type):
     sp, ra, rb = (look_up3(table([W(f(s)) for s in SWING])) for f in
                   (lambda s: s, lambda s: 1 / (1 + s), lambda s: 1 / (4 * (1 - s))))
     frac = "2002 7210 e3a0"                              # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
+    frac3 = "2003 7210 e3a0"                             # the same from d3, inside words()
+    step = W(CHAOS_R(1)) - W(CHAOS_R(0))
+    assert step < 0x10000 and W(CHAOS_R(0)) + 127 * step < 0x800000
+    chaos_r = f"2003 c0fc {step:04x} 0680 {W(CHAOS_R(0)):08x}"   # move.l d3,d0 / mulu.w #,d0 / addi.l #,d0
     tempo = f"2002 0680 0000 0028 c0fc {TEMPO:04x}"      # move.l d2,d0 / addi.l #40,d0 / mulu.w #,d0
     at = {n: i for i, n in enumerate(NAMES)}
     value = lambda p: VALUE + 8 * p                      # parameter p's value in the record
@@ -115,6 +123,7 @@ def build(b, new_type):
                        f"FILL{k}": min(fill, steps + 1) << 16, f"CNT{k}": 0x7E0000,
                        f"ACC0{k}": ((rot * min(fill, steps + 1)) % (steps + 1)) << 16,
                        f"PROB{k}": prob << 16, f"WAVE{k}": shape[wave], f"WIDTH{k}": width << 16,
+                       f"CR{k}": W(CHAOS_R(0)) + width * step, f"CZ{k}": CHAOS_START(k), f"CZP{k}": CHAOS_START(k),
                        f"DST{k}": at[f"OUT{k}"], f"SEEDK{k}": SEED(k), f"NSC{k}": SEED(k)})
     values.update(NXP1=at["R2"], NXP2=at["R3"], NXP3=at["R4"], NXP4=at["R1"])
     for n, v in values.items():
@@ -122,8 +131,9 @@ def build(b, new_type):
 
     params = []
     for k in CH:
-        params += [Param(f"{k} Rate", len(RATES) - 1, at[f"R{k}"], rate), Param(f"{k} Wave", 5, at[f"WAVE{k}"], wave_law),
-                   Param(f"{k} Width", 127, at[f"WIDTH{k}"], frac), Param(f"{k} Phase", 127, at[f"PHS{k}"], frac),
+        params += [Param(f"{k} Rate", len(RATES) - 1, at[f"R{k}"], rate), Param(f"{k} Wave", 7, at[f"WAVE{k}"], wave_law),
+                   Param(f"{k} Width", 127, at[f"WIDTH{k}"], routine=(lambda k=k: lambda bd: bd.put(words(
+                       (at[f"WIDTH{k}"], frac3), (at[f"CR{k}"], chaos_r))))()), Param(f"{k} Phase", 127, at[f"PHS{k}"], frac),
                    Param(f"{k} Swing", 63, at[f"SP{k}"], routine=(lambda k=k: lambda bd: bd.put(words(
                        (at[f"SP{k}"], sp), (at[f"RA{k}"], ra), (at[f"RB{k}"], rb))))()),
                    Param(f"{k} Steps", 31, at[f"STEPS{k}"], routine=pattern(k, "steps")),

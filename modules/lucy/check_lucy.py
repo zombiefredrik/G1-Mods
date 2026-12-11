@@ -13,8 +13,10 @@ The four outputs on the synth's four, read as edges and levels.
 - Prob 64: about half of the steps; 0: none.
 - Wave: Down, Up, Tri and Sine at three places of a step, Rnd held through a step and new at the
   next; Width 32; Phase 64.
-- Loop: with it on, every round of a pattern has the same random values and the same dice; another
-  number, another round; off, no two alike.
+- Chaos and Glide: each step's value is r z (1 - z) of the step before's, r from Width; two values
+  in turn at Width 0, many at 127; Glide goes straight from one step's value to the next's.
+- Loop: with it on, every round of a pattern has the same random values, the same dice and the same
+  chaos; another number, another round; off, no two alike.
 - Run off: nothing; turned on: the four start together.
 Exit code 0 when all hold.
 """
@@ -187,20 +189,46 @@ def main():
         rows.append(f"Width 32: high for {high:.4f} s of 0.25; Phase 64: {late:.4f} s after the others")
         report("Wave, Width, Phase", good, "; ".join(rows))
 
+        # Chaos and Glide: the logistic map a step on at every step, r from Width
+        unit = TOP / (0x7F / 128)                    # the chaos's 1 at the synth's output
+        r_of = lambda width: 3.25 + 0.75 * width / 128
+        x = play([ch("x16", wave=6, width=127), ch("x16", wave=6, width=0), ch("x16"), ch("x16")], 2.6)
+        steps = edges(x[3])[0][8:-1]
+        z = [[x[c][int((t + 0.012) * FS)] / unit for t in steps] for c in (0, 1)]
+        law = lambda v, width: max(abs(b - r_of(width) * a * (1 - a)) for a, b in zip(v, v[1:]))
+        two = max(abs(a - b) for a, b in zip(z[1][20:], z[1][22:]))
+        y = play([ch("x2", wave=7, width=100), ch("x2"), ch("x2"), ch("x2")], 4.2)   # long steps: a tick is little of one
+        long = edges(y[1])[0][1:]
+        line = [(y[0][int((t + 0.25 * (u - t)) * FS)] / unit, y[0][int((t + 0.75 * (u - t)) * FS)] / unit)
+                for t, u in zip(long, long[1:])]     # a quarter and three quarters into each step
+        ends = [(q - (h - q) / 2, h + (h - q) / 2) for q, h in line]         # a step's first and last value
+        joined = max(abs(a[1] - b[0]) for a, b in zip(ends, ends[1:]))
+        glide = law([e[1] for e in ends], 100)
+        report("Chaos and Glide", law(z[0], 127) < 0.002 and len({round(v, 3) for v in z[0]}) > len(z[0]) // 2
+               and law(z[1], 0) < 0.002 and two < 0.002 and abs(z[1][20] - z[1][21]) > 0.2
+               and len(ends) > 10 and joined < 0.003 and glide < 0.006,
+               f"Width 127: each of {len(z[0])} steps within {law(z[0], 127):.5f} of 3.994 z (1 - z) of the one before, "
+               f"{len({round(v, 3) for v in z[0]})} values, {min(z[0]):.3f} to {max(z[0]):.3f}; Width 0: {z[1][20]:.3f} and "
+               f"{z[1][21]:.3f} in turn (within {two:.5f}); Glide: each of {len(ends)} steps ends within {joined:.5f} of where the next starts, "
+               f"its ends within {glide:.5f} of the map")
+
         # Loop: a round of the pattern throws the same dice every time
         def rounds(loop):
-            x = play([ch("x16", wave=5, steps=8), ch("x16", prob=64, steps=8), ch("x16", steps=8, fill=1), ch("x16")],
-                     1.6, loop=loop)
+            x = play([ch("x16", wave=5, steps=8), ch("x16", prob=64, steps=8), ch("x16", steps=8, fill=1),
+                      ch("x16", wave=6, steps=8)], 1.6, loop=loop)
             starts = edges(x[2])[0][1:4]             # three whole rounds of eight sixteenths
             values = [[round(x[0][int((t + i * 0.03125 + 0.012) * FS)], 5) for i in range(8)] for t in starts]
             hits = [[x[1][int((t + i * 0.03125 + 0.004) * FS)] > TOP / 2 for i in range(8)] for t in starts]
-            return values, hits
+            chaos = [[round(x[3][int((t + i * 0.03125 + 0.012) * FS)], 5) for i in range(8)] for t in starts]
+            return values, hits, chaos
         free, five, six = rounds(0), rounds(5), rounds(6)
-        same = lambda r: r[0][0] == r[0][1] == r[0][2] and r[1][0] == r[1][1] == r[1][2]
-        report("Loop", same(five) and same(six) and not same(free) and five[0][0] != six[0][0]
-               and len(set(five[0][0])) > 5 and 1 <= sum(five[1][0]) <= 7,
-               f"Loop 5: three rounds of eight the same, Rnd's values and Prob's dice ({sum(five[1][0])} of 8 sound): "
-               f"{same(five)}; Loop 6: the same again, and other values than 5's: {same(six) and five[0][0] != six[0][0]}; "
+        same = lambda r: all(part[0] == part[1] == part[2] for part in r)
+        report("Loop", same(five) and same(six) and not same(free) and five[0][0] != six[0][0] and five[2][0] != six[2][0]
+               and free[2][0] != free[2][1] and len(set(five[0][0])) > 5 and len(set(five[2][0])) > 5
+               and 1 <= sum(five[1][0]) <= 7,
+               f"Loop 5: three rounds of eight the same, Rnd's values, Prob's dice ({sum(five[1][0])} of 8 sound) and "
+               f"the chaos: {same(five)}; Loop 6: the same again, and other values than 5's: "
+               f"{same(six) and five[0][0] != six[0][0] and five[2][0] != six[2][0]}; "
                f"Loop 0: no two rounds alike: {not same(free)}")
 
         # Run
