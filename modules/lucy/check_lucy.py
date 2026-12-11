@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Checks Lucy (frame40's variant 3) in G1-Emu with the G1-Mods ROM. Every patch has a ClkGen into Lucy's Clk.
+"""Checks Lucy (frame16's variant 3) in G1-Emu with the G1-Mods ROM. Every patch has four Lucys, a lane each, on
+one ClkGen (its first output, 24 pulses a beat, into every Lucy's Clk).
 
-    modules/lucy/check_lucy.py
+    modules/lucy/check_lucy.py          the checks
+    modules/lucy/check_lucy.py --pch    writes lucy.pch (the patch the first check plays)
 
-The four outputs on the synth's four, read as edges and levels.
+The four lanes on the synth's four outputs, read as edges and levels.
 - The patch as it is, 120 beats a minute: a beat, eighths, sixteenths with triplet swing, and 3 in
   8; the four on one grid.
-- Pulses (24, 12 and 48 on the ClkGen's 24 pulses a beat; 4, 2 and 8 on its 4), the clock at another
-  tempo, Rate from /2 to x48; the steps that fall on a pulse are on it; the clock stopped and started;
-  nothing in Clk.
+- The clock at another tempo, Rate from /2 to x48; the steps that fall on a pulse are on it; the clock
+  stopped and started; nothing in Clk.
 - Swing 0, 28 and 63: where the pair's second step starts.
 - The pattern: Steps and Fill (3, 5 and 7 in 8, 5 in 16, 2 in 5, none, all) and Rot, each against a
   channel that marks the pattern's first step; and Fill and Rot turned while it runs.
@@ -23,7 +24,8 @@ The four outputs on the synth's four, read as edges and levels.
   Prob's), kept through the others.
 - Loop: with it on, every round of a pattern has the same random values, the same dice and the same
   chaos; another number, another round; off, no two alike.
-- Run off: nothing; turned on: the four start together.
+- Rst: the ClkGen's Sync into every Lucy's Rst; the clock switched off and on: the four start their
+  patterns together; without the cable they go on where they were.
 Exit code 0 when all hold.
 """
 import os
@@ -43,27 +45,37 @@ RATES = {"/2": 6, "x1": 8, "x2": 10, "x3": 11, "x4": 12, "x8": 14, "x16": 16, "x
 PER_BEAT = {"/2": 0.5, "x1": 1, "x2": 2, "x3": 3, "x4": 4, "x8": 8, "x16": 16, "x24": 24, "x48": 48}
 
 
-def ch(rate="x1", wave=0, width=64, phase=0, swing=0, steps=16, fill=16, rot=0, prob=127):
-    return (RATES[rate], wave, width, phase, swing, steps - 1, fill, rot, prob)
+def ch(rate="x1", wave=0, width=64, phase=0, swing=0, steps=16, fill=16, rot=0, prob=127, loop=0):
+    return (RATES[rate], wave, width, phase, swing, steps - 1, fill, rot, prob, loop)
 
 
-PULSES = {1: 0, 2: 1, 3: 2, 4: 3, 6: 4, 8: 5, 12: 6, 16: 7, 24: 8, 32: 9, 48: 10, 96: 11}
+CLOCK = 7          # the ClkGen's module; Lucys are 1 to 4, the two Outs 5 and 6
 
 
-def patch(chans, pulses=24, run=1, loop=0, clock=64, clock_out=0, cabled=True):
-    """Lucy on the synth's four outputs, a ClkGen (120 beats a minute at 64) into its Clk: its first output, 24
-    pulses a beat, or its second, 4."""
-    line = "1 119 40 " + " ".join(str(v) for c in chans for v in c) + f" {PULSES[pulses]} {run} {loop} 0 "
+def patch(chans, loop=None, clock=64, cabled=True, rst=False):
+    """Four Lucys on the synth's four outputs, a ClkGen (120 beats a minute at 64) into every Clk; with rst, its
+    Sync into every Rst. loop, when given, is every lane's Loop."""
+    lanes = [c if loop is None else c[:9] + (loop,) for c in chans]
     block = lambda tag, rows: f"[{tag}]\n1 \n" + "".join(r + "\n" for r in rows) + f"[/{tag}]\n[{tag}]\n0 \n[/{tag}]\n"
+    lucys = range(1, 5)
+    cables = [f"1 5 0 0 1 0 1 ", "1 5 1 0 2 0 1 ", "1 6 0 0 3 0 1 ", "1 6 1 0 4 0 1 "]
+    cables += [f"1 {k} 0 0 {CLOCK} 0 1 " for k in lucys] if cabled else []
+    cables += [f"1 {k} 1 0 {CLOCK} 3 1 " for k in lucys] if rst else []
     return ("[Header]\nVersion=Nord Modular patch 3.0\n0 127 0 127 2 0 0 1 4000 2 1 1 0 0 0 0 1 1 1 1 1 1 1 \n[/Header]\n"
-            + block("ModuleDump", ["1 119 0 0 ", "2 4 0 10 ", "3 4 0 13 ", "4 68 0 16 "])
+            + block("ModuleDump", [f"{k} 116 0 {(k - 1) * 7} " for k in lucys]
+                    + ["5 4 18 0 ", "6 4 18 3 ", f"{CLOCK} 68 18 7 "])
             + "[CurrentNoteDump]\n64 0 0 64 0 0 \n[/CurrentNoteDump]\n"
-            + block("CableDump", ["1 2 0 0 1 0 1 ", "1 2 1 0 1 1 1 ", "1 3 0 0 1 2 1 ", "1 3 1 0 1 3 1 "]
-                    + ([f"1 1 0 0 4 {clock_out} 1 "] if cabled else []))
-            + block("ParameterDump", [line, "2 4 3 127 0 0 ", "3 4 3 127 1 0 ", f"4 68 2 {clock} 1 "])
+            + block("CableDump", cables)
+            + block("ParameterDump", [f"{k} 116 16 " + " ".join(str(v) for v in c) + " 0 0 0 0 0 0 "
+                                      for k, c in zip(lucys, lanes)]
+                    + ["5 4 3 127 0 0 ", "6 4 3 127 1 0 ", f"{CLOCK} 68 2 {clock} 1 "])
             + "[MorphMapDump]\n0 0 0 0 \n[/MorphMapDump]\n[KeyboardAssignment]\n0 0 0 0 \n[/KeyboardAssignment]\n"
             "[KnobMapDump]\n[/KnobMapDump]\n[CtrlMapDump]\n[/CtrlMapDump]\n"
-            + block("CustomDump", ["1 1 3 "]) + block("NameDump", ["1 Lucy", "2 Out 1 2", "3 Out 3 4", "4 Clock"]))
+            + block("CustomDump", [f"{k} 1 3 " for k in lucys])
+            + block("NameDump", [f"{k} Lucy {k}" for k in lucys] + ["5 Out 1 2", "6 Out 3 4", f"{CLOCK} Clock"]))
+
+
+PCH = [ch("x1"), ch("x2"), ch("x4", swing=28), ch("x4", steps=8, fill=3)]      # lucy.pch
 
 
 def record(rom, xml, text, tmp, seconds, *extra):
@@ -121,13 +133,12 @@ def main():
         grid = all(min(abs(t - u) for c in (1, 2, 3) for u in up[c]) < 0.0002 for t in up[0])
         report("the four on one grid", grid, f"every beat of Out 1 has an edge of each of the others within 0.2 ms: {grid}")
 
-        # Pulses, the clock's tempo and Rate
+        # the clock's tempo and Rate
         rows, good = [], True
-        for pulses, out, want in ((24, 0, 0.5), (12, 0, 0.25), (48, 0, 1.0), (4, 1, 0.5), (2, 1, 0.25), (8, 1, 1.0)):
-            x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 5.2, pulses=pulses, clock_out=out)
-            g = gaps(edges(x[0])[0])[-1]
-            good &= near(g, want, 0.0005)
-            rows.append(f"Pulses {pulses} on the clock's {'24' if out == 0 else '4'} a beat: a beat {g:.4f} s ({want:.4f})")
+        x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 5.2)
+        g = gaps(edges(x[0])[0])[-1]
+        good &= near(g, 0.5, 0.0005)
+        rows.append(f"a beat {g:.4f} s (0.5000)")
         x = play([ch("x1"), ch("x24"), ch("x4"), ch("x8")], 5.2, clock=80)      # another tempo: a beat is 24 pulses
         beat = gaps(edges(x[0])[0])[-1]
         pulse = sum(gaps(edges(x[1], TOP / 2)[0])[-48:]) / 48      # (a pulse lands on a channel's tick: the mean of 48)
@@ -138,14 +149,14 @@ def main():
             g = gaps(edges(x[c])[0])[2:]                 # (after the first beat: the clock's pace is being found)
             good &= all(near(v, 0.5 / PER_BEAT[rate], 0.0003) for v in g) and len(g) > 1
             rows.append(f"{rate}: {min(g):.5f} to {max(g):.5f} s ({0.5 / PER_BEAT[rate]:.5f})")
-        report("Pulses, the clock and Rate", good, "; ".join(rows))
+        report("The clock and Rate", good, "; ".join(rows))
         # every step that falls on a pulse is on it: x24 is the pulses themselves, and x1, x3, x8 start with one
         x = play([ch("x24"), ch("x1"), ch("x3"), ch("x8")], 3.2)
         pulse_at = edges(x[0])[0]
         off = max(min(abs(t - u) for u in pulse_at) for c in (1, 2, 3) for t in edges(x[c])[0][1:])
         report("steps on the pulses", off < 0.0002, f"x1, x3 and x8: every step within {off * 1e6:.0f} microseconds of a pulse")
         # the clock stopped: everything stands; started again: it goes on
-        x = play([ch("x4"), ch("x4", wave=2), ch("x8"), ch("x16")], 4.0, "--param-at", "1.5:1:4:1:0", "--param-at", "2.5:1:4:1:1")
+        x = play([ch("x4"), ch("x4", wave=2), ch("x8"), ch("x16")], 4.0, "--param-at", f"1.5:1:{CLOCK}:1:0", "--param-at", f"2.5:1:{CLOCK}:1:1")
         up = edges(x[0])[0]
         during = [t for t in up if 1.56 < t < 2.5]
         still = max(x[1][int(1.7 * FS):int(2.45 * FS)]) - min(x[1][int(1.7 * FS):int(2.45 * FS)])
@@ -187,7 +198,7 @@ def main():
         good &= all(30 <= n <= 33 for n in all_on)
         rows.append(f"8 in 8 and 20 in 8: {all_on[0]} and {all_on[1]} steps in a second, of 32")
         report("Steps, Fill and Rot", good, "; ".join(rows))
-        live = pattern(8, 3, 0, 2.0, "--param-at", "0.5:1:1:15:5", "--param-at", "0.5:1:1:16:2")
+        live = pattern(8, 3, 0, 2.0, "--param-at", "0.5:1:2:6:5", "--param-at", "0.5:1:2:7:2")
         report("Fill turned to 5 and Rot to 2 while it runs", live == rule(8, 5, 2), f"{live} ({rule(8, 5, 2)})")
 
         # Prob
@@ -299,19 +310,23 @@ def main():
                f"{same(six) and five[0][0] != six[0][0] and five[2][0] != six[2][0]}; "
                f"Loop 0: no two rounds alike: {not same(free)}")
 
-        # Run
-        x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 1.0, run=0)
-        still = max(max(abs(v) for v in c) for c in x)
-        x = play([ch("x1"), ch("x2"), ch("x4"), ch("x8")], 2.0, "--param-at", "1.0:1:1:37:1", run=0)
-        first = [edges(c)[0][0] for c in x]
-        before = max(max(abs(v) for v in c[:int(0.99 * FS)]) for c in x)
-        report("Run", still == 0 and before == 0 and max(first) - min(first) < 0.0002 and 1.0 <= min(first) < 1.2,
-               f"off: peak {still}; turned on at 1 s: the four start at {min(first):.4f} s, within "
-               f"{(max(first) - min(first)) * 1e6:.0f} microseconds of each other")
+        # Rst: the clock's Sync (a pulse when it is switched on) into every Rst starts the four patterns together
+        def restart(rst):
+            x = play([ch("x16", steps=n, fill=1) for n in (3, 5, 7, 8)], 2.6, "--param-at", f"1.5:1:{CLOCK}:1:0",
+                     "--param-at", f"2.0:1:{CLOCK}:1:1", rst=rst)
+            return [next(t for t in edges(c)[0] if t > 1.99) for c in x]
+        first, free = restart(True), restart(False)
+        report("Rst", max(first) - min(first) < 0.0002 and 2.0 <= min(first) < 2.05 and max(free) - min(free) > 0.02,
+               f"Sync into Rst, the clock on again at 2 s: the four patterns start at {min(first):.4f} s, within "
+               f"{(max(first) - min(first)) * 1e6:.0f} microseconds of each other; without the cable "
+               f"{max(free) - min(free):.4f} s apart")
 
     print("OK" if ok else "FAILED")
     sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--pch"]:
+        open(os.path.join(HERE, "lucy.pch"), "w").write(patch(PCH))
+    else:
+        main()

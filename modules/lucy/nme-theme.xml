@@ -1,157 +1,62 @@
-	<module component-id="m119" width="255" height="150">
+	<module component-id="m119" width="255" height="105">
 		<name>Lucy</name>
-		<label x="20" y="14">Rate</label>
-		<label x="43" y="14">Wave</label>
-		<label x="69" y="14">Wid</label>
-		<label x="92" y="14">Pha</label>
-		<label x="115" y="14">Swg</label>
-		<label x="138" y="14">Stp</label>
-		<label x="158" y="14">Fill</label>
-		<label x="184" y="14">Rot</label>
-		<label x="204" y="14">Prob</label>
-		<label x="6" y="31">1</label>
-		<connector x="233" y="30" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="out 1" />
-		</connector>
-		<knob x="20" y="26" size="21">
-			<parameter component-id="p1" alt="rate 1" />
+		<button x="40" y="16" width="192" height="16" cyclic="false" landscape="true">
+			<parameter component-id="p2" alt="wave" />
+			<btn index="0">Gate</btn>
+			<btn index="1">Down</btn>
+			<btn index="2">Up</btn>
+			<btn index="3">Tri</btn>
+			<btn index="4">Sine</btn>
+			<btn index="5">Rnd</btn>
+			<btn index="6">Chs</btn>
+			<btn index="7">Gld</btn>
+		</button>
+		<label x="44" y="33">Rate</label>
+		<knob x="44" y="45" size="21">
+			<parameter component-id="p1" alt="rate" />
 		</knob>
-		<knob x="43" y="26" size="21">
-			<parameter component-id="p2" alt="wave 1" />
+		<label x="76" y="33">Width</label>
+		<knob x="78" y="45" size="21">
+			<parameter component-id="p3" alt="width" />
 		</knob>
-		<knob x="66" y="26" size="21">
-			<parameter component-id="p3" alt="width 1" />
+		<label x="110" y="33">Phase</label>
+		<knob x="112" y="45" size="21">
+			<parameter component-id="p4" alt="phase" />
 		</knob>
-		<knob x="89" y="26" size="21">
-			<parameter component-id="p4" alt="phase 1" />
+		<label x="144" y="33">Swing</label>
+		<knob x="146" y="45" size="21">
+			<parameter component-id="p5" alt="swing" />
 		</knob>
-		<knob x="112" y="26" size="21">
-			<parameter component-id="p5" alt="swing 1" />
+		<label x="42" y="67">Steps</label>
+		<knob x="44" y="79" size="21">
+			<parameter component-id="p6" alt="steps" />
 		</knob>
-		<knob x="135" y="26" size="21">
-			<parameter component-id="p6" alt="steps 1" />
+		<label x="78" y="67">Fill</label>
+		<knob x="78" y="79" size="21">
+			<parameter component-id="p7" alt="fill" />
 		</knob>
-		<knob x="158" y="26" size="21">
-			<parameter component-id="p7" alt="fill 1" />
+		<label x="115" y="67">Rot</label>
+		<knob x="112" y="79" size="21">
+			<parameter component-id="p8" alt="rot" />
 		</knob>
-		<knob x="181" y="26" size="21">
-			<parameter component-id="p8" alt="rot 1" />
+		<label x="180" y="33">Prob</label>
+		<knob x="180" y="45" size="21">
+			<parameter component-id="p9" alt="prob" />
 		</knob>
-		<knob x="204" y="26" size="21">
-			<parameter component-id="p9" alt="prob 1" />
+		<label x="146" y="67">Loop</label>
+		<knob x="146" y="79" size="21">
+			<parameter component-id="p10" alt="loop" />
 		</knob>
-		<label x="6" y="54">2</label>
-		<connector x="233" y="53" size="13" class="cCONTROL">
-			<connector component-id="c4" alt="out 2" />
-		</connector>
-		<knob x="20" y="49" size="21">
-			<parameter component-id="p10" alt="rate 2" />
-		</knob>
-		<knob x="43" y="49" size="21">
-			<parameter component-id="p11" alt="wave 2" />
-		</knob>
-		<knob x="66" y="49" size="21">
-			<parameter component-id="p12" alt="width 2" />
-		</knob>
-		<knob x="89" y="49" size="21">
-			<parameter component-id="p13" alt="phase 2" />
-		</knob>
-		<knob x="112" y="49" size="21">
-			<parameter component-id="p14" alt="swing 2" />
-		</knob>
-		<knob x="135" y="49" size="21">
-			<parameter component-id="p15" alt="steps 2" />
-		</knob>
-		<knob x="158" y="49" size="21">
-			<parameter component-id="p16" alt="fill 2" />
-		</knob>
-		<knob x="181" y="49" size="21">
-			<parameter component-id="p17" alt="rot 2" />
-		</knob>
-		<knob x="204" y="49" size="21">
-			<parameter component-id="p18" alt="prob 2" />
-		</knob>
-		<label x="6" y="77">3</label>
-		<connector x="233" y="76" size="13" class="cCONTROL">
-			<connector component-id="c5" alt="out 3" />
-		</connector>
-		<knob x="20" y="72" size="21">
-			<parameter component-id="p19" alt="rate 3" />
-		</knob>
-		<knob x="43" y="72" size="21">
-			<parameter component-id="p20" alt="wave 3" />
-		</knob>
-		<knob x="66" y="72" size="21">
-			<parameter component-id="p21" alt="width 3" />
-		</knob>
-		<knob x="89" y="72" size="21">
-			<parameter component-id="p22" alt="phase 3" />
-		</knob>
-		<knob x="112" y="72" size="21">
-			<parameter component-id="p23" alt="swing 3" />
-		</knob>
-		<knob x="135" y="72" size="21">
-			<parameter component-id="p24" alt="steps 3" />
-		</knob>
-		<knob x="158" y="72" size="21">
-			<parameter component-id="p25" alt="fill 3" />
-		</knob>
-		<knob x="181" y="72" size="21">
-			<parameter component-id="p26" alt="rot 3" />
-		</knob>
-		<knob x="204" y="72" size="21">
-			<parameter component-id="p27" alt="prob 3" />
-		</knob>
-		<label x="6" y="100">4</label>
-		<connector x="233" y="99" size="13" class="cCONTROL">
-			<connector component-id="c6" alt="out 4" />
-		</connector>
-		<knob x="20" y="95" size="21">
-			<parameter component-id="p28" alt="rate 4" />
-		</knob>
-		<knob x="43" y="95" size="21">
-			<parameter component-id="p29" alt="wave 4" />
-		</knob>
-		<knob x="66" y="95" size="21">
-			<parameter component-id="p30" alt="width 4" />
-		</knob>
-		<knob x="89" y="95" size="21">
-			<parameter component-id="p31" alt="phase 4" />
-		</knob>
-		<knob x="112" y="95" size="21">
-			<parameter component-id="p32" alt="swing 4" />
-		</knob>
-		<knob x="135" y="95" size="21">
-			<parameter component-id="p33" alt="steps 4" />
-		</knob>
-		<knob x="158" y="95" size="21">
-			<parameter component-id="p34" alt="fill 4" />
-		</knob>
-		<knob x="181" y="95" size="21">
-			<parameter component-id="p35" alt="rot 4" />
-		</knob>
-		<knob x="204" y="95" size="21">
-			<parameter component-id="p36" alt="prob 4" />
-		</knob>
-		<label x="4" y="121">Clk</label>
-		<connector x="5" y="134" size="13" class="cLOGIC">
+		<label x="6" y="33">Clk</label>
+		<connector x="7" y="48" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="clk" />
 		</connector>
-		<label x="28" y="121">Rst</label>
-		<connector x="29" y="134" size="13" class="cLOGIC">
+		<label x="6" y="67">Rst</label>
+		<connector x="7" y="82" size="13" class="cLOGIC">
 			<connector component-id="c2" alt="rst" />
 		</connector>
-		<label x="64" y="121">Pulses</label>
-		<knob x="68" y="131" size="21">
-			<parameter component-id="p37" alt="pulses" />
-		</knob>
-		<label x="112" y="121">Run</label>
-		<knob x="110" y="131" size="21">
-			<parameter component-id="p38" alt="run" />
-		</knob>
-		<label x="154" y="121">Loop</label>
-		<knob x="154" y="131" size="21">
-			<parameter component-id="p39" alt="loop" />
-		</knob>
-		<label x="230" y="14">Out</label>
+		<label x="232" y="33">Out</label>
+		<connector x="234" y="48" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="out" />
+		</connector>
 	</module>

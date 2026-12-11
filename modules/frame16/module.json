@@ -14,5 +14,5 @@
   "about": [
     "Frame8's larger sister: the frame for modules with nine to sixteen parameters. Frames come in sizes because a frame's parameter count is for ever and every variant's dump has that many, so a small module in a large frame would carry the padding in every patch."
   ],
-  "notes": "Variants in this build: 2 Organ. Subtype 1 was an alias's (registry.json, retired)."
+  "notes": "Variants in this build: 2 Organ, 3 Lucy. Subtype 1 was an alias's (registry.json, retired)."
 }

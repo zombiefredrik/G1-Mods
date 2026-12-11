@@ -1,9 +1,9 @@
 {
-  "frame": "frame40",
+  "frame": "frame16",
   "sub": 3,
   "name": "Lucy",
-  "fullname": "Lucy's Gym: four clocked channels",
-  "summary": "A clock's gym: four channels off one clock, each with a rate of its own (a sixteenth of a beat to forty-eight a beat), a shape, swing, a Euclidean pattern, dice and chaos, which Loop makes the same every round. Clk and Rst in, four outputs; nine knobs a channel, Pulses, Run and Loop. A prototype.",
+  "fullname": "Lucy's Gym: a clocked lane",
+  "summary": "A lane off a clock: a rate of its own against the clock (a sixteenth of a beat to forty-eight a beat), a shape, swing, a Euclidean pattern, dice and chaos, which Loop makes the same every round. Clk and Rst in, one output, ten knobs. As many lanes as you want go on one clock. A prototype.",
   "kind": "control",
   "author": "zombieFredrik",
   "licence": "MIT",
@@ -14,76 +14,44 @@
     "check_lucy.py"
   ],
   "about": [
-    "It has no tempo of its own: it follows the clock in Clk, as the synth's own sequencers do, so a ClkGen sets the tempo and a MIDI clock is followed when the ClkGen follows one. Pulses says how many pulses of that clock are a beat: 24 for the ClkGen's first output and a MIDI clock as they are, 4 for its second output; 12 on a clock of 24 makes everything twice as fast, 48 half as fast, and it stays locked. A channel's Rate is its steps a beat: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. Every pulse takes every channel on by the same amount, so the steps that fall on a pulse are on it, and the four stay where they started against each other.",
-    "Between two pulses the channels go on at the pace the last pulses had (a new tempo is found within a few pulses), which is what the ramps, the sine and the steps finer than the clock are drawn by; they never run ahead of the next pulse. With no clock everything stands still, where it is.",
+    "It has no tempo of its own: it follows the clock in Clk, 24 pulses a beat, as the synth's own sequencers do, so a ClkGen's first output sets the tempo and a MIDI clock is followed when the ClkGen follows one. Rate is the lane's steps a beat: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. Every pulse takes the lane on by the same amount, so the steps that fall on a pulse are on it, and lanes on one clock stay where they started against each other.",
+    "Between two pulses the lane goes on at the pace the last pulses had (a new tempo is found within a few pulses), which is what the ramps, the sine and the steps finer than the clock are drawn by; they never run ahead of the next pulse. With no clock everything stands still, where it is.",
     "Each step has a shape (Wave): Gate, high for Width of the step; Down, a ramp from the top; Up; Tri; Sine, from 0 to the top and back; Rnd, a random value, a new one at every step that sounds and kept through the others; Chaos and Glide, below. A slow Rate makes the shapes LFOs in time with the rest. The top is a logic high, the top of a control signal.",
-    "Chaos is a value that follows from the step before's by a rule and yet does not settle (the logistic map, z = r z (1 - z), a step on at every step that sounds), held; Glide is the same value, going straight from the last one to this step's. A step that does not sound (the pattern's gaps, Prob's) leaves the chaos where it is, and Chaos and Glide keep their value through it, as Rnd does, where the other shapes are 0: a pitch stays on its note through a rest, and the pattern is the chaos's clock. Width is how wild it is: at 0 two values in turn, further apart as it is turned up; from 35 four, from 51 eight; from 55 chaos, with islands of order in it (three values in turn at 99 and 100); at 127 nearly the whole range. Every channel has its own.",
-    "Swing makes every second step start later and shorter: 0 is straight, 28 is triplets (two thirds), 63 the second step in the last eighth of the pair. Phase moves the channel later by up to a step.",
+    "Chaos is a value that follows from the step before's by a rule and yet does not settle (the logistic map, z = r z (1 - z), a step on at every step that sounds), held; Glide is the same value, going straight from the last one to this step's. A step that does not sound (the pattern's gaps, Prob's) leaves the chaos where it is, and Chaos and Glide keep their value through it, as Rnd does, where the other shapes are 0: a pitch stays on its note through a rest, and the pattern is the chaos's clock. Width is how wild it is: at 0 two values in turn, further apart as it is turned up; from 35 four, from 51 eight; from 55 chaos, with islands of order in it (three values in turn at 99 and 100); at 127 nearly the whole range.",
+    "Swing makes every second step start later and shorter: 0 is straight, 28 is triplets (two thirds), 63 the second step in the last eighth of the pair. Phase moves the lane later by up to a step.",
     "Steps, Fill and Rot are a pattern: of Steps steps, Fill sound, spread as evenly as they go (a Euclidean rhythm), and Rot turns the pattern. Fill at Steps or more: every step. Prob is the chance a step that would sound does: 127 always, 0 never. Prob's dice and Rnd's value are two throws: Rnd has its whole range whatever Prob is.",
-    "Loop makes the chance repeat: from 1 up, every round of a channel's pattern (its Steps) throws the same dice, so Prob's gaps, Rnd's values and the chaos come back each round, a sequence of Steps steps. The knob's number is which sequence; 0 is free.",
-    "Rst, or Run turned on, starts all four from the first step of their patterns, at once; the pulses go on as they were. Run off: the outputs are low and nothing moves."
+    "Loop makes the chance repeat: from 1 up, every round of the pattern (its Steps) throws the same dice, so Prob's gaps, Rnd's values and the chaos come back each round, a sequence of Steps steps. The knob's number is which sequence; 0 is free.",
+    "A rising edge in Rst starts the lane from the first step of its pattern; the clock goes on as it was. Lanes that share a Rst start together."
   ],
   "usage": [
-    "A ClkGen's first output into Clk, Pulses at 24. Out 1 at x4 into a sequencer's clock, Out 2 at /4 into its reset: sixteenths and a bar.",
-    "Steps 8, Fill 3 on a channel at x4 into a drum's trigger: the tresillo. Fill 5: the cinquillo. Rot to move the accent.",
+    "A ClkGen's first output into Clk. One Lucy at x4 into a sequencer's clock, another at /4 into its reset: sixteenths and a bar.",
+    "Steps 8, Fill 3 at x4 into a drum's trigger: the tresillo. Fill 5: the cinquillo. Rot to move the accent.",
     "Wave Down with a short step into a filter: an envelope every step. Wave Rnd at x2 into a pitch: a new note every eighth.",
-    "Swing 28 on the hi-hat's channel only: the hat swings against a straight kick.",
+    "Swing 28 on the hi-hat's Lucy only: the hat swings against a straight kick.",
     "Wave Chaos at x4 with Steps 8 and Loop 1 into a pitch: an eight-note line that is the same every bar; turn Width for another line, Loop for another start."
   ],
   "controls": {
-    "rate 1": "How many steps channel 1 takes a beat (Pulses says how much of the clock a beat is). From 0 to 19: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. A slow rate makes the shapes LFOs in time with the rest.",
-    "wave 1": "The shape of each step of channel 1. From 0 to 7: Gate, Down (a ramp from the top), Up, Tri, Sine, Rnd (a new random value each step, held), Chaos (a value that never settles, held) and Glide (the chaos, going straight from one value to the next).",
-    "width 1": "With Gate, how much of each of channel 1's steps is high: 64 is half. With Chaos and Glide, how wild the values are: two in turn at 0, chaos from 55, nearly the whole range at 127.",
-    "phase 1": "Moves channel 1 later by up to a step: at 0 it is in line with the others, at 64 half a step behind them.",
-    "swing 1": "Makes every second step of channel 1 start later and last shorter. 0 is straight, 28 is triplets, and at 63 the second step is in the last eighth of the pair.",
-    "steps 1": "How long channel 1's pattern is, from 1 to 32 steps. With Loop on it is also the length of the sequence that repeats.",
-    "fill 1": "How many steps of channel 1's pattern sound, spread as evenly as they go (a Euclidean rhythm). At 0 none sound; at Steps or more every step does.",
-    "rot 1": "Turns channel 1's pattern round by that many steps, which moves its accents to other places in the round.",
-    "prob 1": "The chance that a step of channel 1's pattern that would sound does: always at 127, about half of them at 64, never at 0.",
-    "rate 2": "How many steps channel 2 takes a beat (Pulses says how much of the clock a beat is). From 0 to 19: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. A slow rate makes the shapes LFOs in time with the rest.",
-    "wave 2": "The shape of each step of channel 2. From 0 to 7: Gate, Down (a ramp from the top), Up, Tri, Sine, Rnd (a new random value each step, held), Chaos (a value that never settles, held) and Glide (the chaos, going straight from one value to the next).",
-    "width 2": "With Gate, how much of each of channel 2's steps is high: 64 is half. With Chaos and Glide, how wild the values are: two in turn at 0, chaos from 55, nearly the whole range at 127.",
-    "phase 2": "Moves channel 2 later by up to a step: at 0 it is in line with the others, at 64 half a step behind them.",
-    "swing 2": "Makes every second step of channel 2 start later and last shorter. 0 is straight, 28 is triplets, and at 63 the second step is in the last eighth of the pair.",
-    "steps 2": "How long channel 2's pattern is, from 1 to 32 steps. With Loop on it is also the length of the sequence that repeats.",
-    "fill 2": "How many steps of channel 2's pattern sound, spread as evenly as they go (a Euclidean rhythm). At 0 none sound; at Steps or more every step does.",
-    "rot 2": "Turns channel 2's pattern round by that many steps, which moves its accents to other places in the round.",
-    "prob 2": "The chance that a step of channel 2's pattern that would sound does: always at 127, about half of them at 64, never at 0.",
-    "rate 3": "How many steps channel 3 takes a beat (Pulses says how much of the clock a beat is). From 0 to 19: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. A slow rate makes the shapes LFOs in time with the rest.",
-    "wave 3": "The shape of each step of channel 3. From 0 to 7: Gate, Down (a ramp from the top), Up, Tri, Sine, Rnd (a new random value each step, held), Chaos (a value that never settles, held) and Glide (the chaos, going straight from one value to the next).",
-    "width 3": "With Gate, how much of each of channel 3's steps is high: 64 is half. With Chaos and Glide, how wild the values are: two in turn at 0, chaos from 55, nearly the whole range at 127.",
-    "phase 3": "Moves channel 3 later by up to a step: at 0 it is in line with the others, at 64 half a step behind them.",
-    "swing 3": "Makes every second step of channel 3 start later and last shorter. 0 is straight, 28 is triplets, and at 63 the second step is in the last eighth of the pair.",
-    "steps 3": "How long channel 3's pattern is, from 1 to 32 steps. With Loop on it is also the length of the sequence that repeats.",
-    "fill 3": "How many steps of channel 3's pattern sound, spread as evenly as they go (a Euclidean rhythm). At 0 none sound; at Steps or more every step does.",
-    "rot 3": "Turns channel 3's pattern round by that many steps, which moves its accents to other places in the round.",
-    "prob 3": "The chance that a step of channel 3's pattern that would sound does: always at 127, about half of them at 64, never at 0.",
-    "rate 4": "How many steps channel 4 takes a beat (Pulses says how much of the clock a beat is). From 0 to 19: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. A slow rate makes the shapes LFOs in time with the rest.",
-    "wave 4": "The shape of each step of channel 4. From 0 to 7: Gate, Down (a ramp from the top), Up, Tri, Sine, Rnd (a new random value each step, held), Chaos (a value that never settles, held) and Glide (the chaos, going straight from one value to the next).",
-    "width 4": "With Gate, how much of each of channel 4's steps is high: 64 is half. With Chaos and Glide, how wild the values are: two in turn at 0, chaos from 55, nearly the whole range at 127.",
-    "phase 4": "Moves channel 4 later by up to a step: at 0 it is in line with the others, at 64 half a step behind them.",
-    "swing 4": "Makes every second step of channel 4 start later and last shorter. 0 is straight, 28 is triplets, and at 63 the second step is in the last eighth of the pair.",
-    "steps 4": "How long channel 4's pattern is, from 1 to 32 steps. With Loop on it is also the length of the sequence that repeats.",
-    "fill 4": "How many steps of channel 4's pattern sound, spread as evenly as they go (a Euclidean rhythm). At 0 none sound; at Steps or more every step does.",
-    "rot 4": "Turns channel 4's pattern round by that many steps, which moves its accents to other places in the round.",
-    "prob 4": "The chance that a step of channel 4's pattern that would sound does: always at 127, about half of them at 64, never at 0.",
-    "pulses": "How many pulses of the clock in Clk make a beat. From 0 to 11: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 96. 24 suits a ClkGen's first output or a MIDI clock, 4 its second output; half the clock's number makes everything twice as fast.",
-    "run": "At 0 nothing moves and the four outputs stay low. Turned to 1, all four channels start together from the first step of their patterns.",
-    "loop": "At 0 the chance is free. From 1 up, every round of a channel's pattern throws the same dice, so Prob's gaps, Rnd's values and the chaos come back each round. The number picks which sequence."
+    "rate": "How many steps the lane takes a beat. From 0 to 19: /16, /12, /8, /6, /4, /3, /2, /1.5, x1, x1.5, x2, x3, x4, x6, x8, x12, x16, x24, x32, x48. A slow rate makes the shapes LFOs in time with the rest.",
+    "wave": "The shape of each step of the lane. From 0 to 7: Gate, Down (a ramp from the top), Up, Tri, Sine, Rnd (a new random value each step, held), Chaos (a value that never settles, held) and Glide (the chaos, going straight from one value to the next).",
+    "width": "With Gate, how much of each of the lane's steps is high: 64 is half. With Chaos and Glide, how wild the values are: two in turn at 0, chaos from 55, nearly the whole range at 127.",
+    "phase": "Moves the lane later by up to a step: at 0 it is in line with the others, at 64 half a step behind them.",
+    "swing": "Makes every second step of the lane start later and last shorter. 0 is straight, 28 is triplets, and at 63 the second step is in the last eighth of the pair.",
+    "steps": "How long the lane's pattern is, from 1 to 32 steps. With Loop on it is also the length of the sequence that repeats.",
+    "fill": "How many steps of the lane's pattern sound, spread as evenly as they go (a Euclidean rhythm). At 0 none sound; at Steps or more every step does.",
+    "rot": "Turns the lane's pattern round by that many steps, which moves its accents to other places in the round.",
+    "prob": "The chance that a step of the lane's pattern that would sound does: always at 127, about half of them at 64, never at 0.",
+    "loop": "Makes the dice repeat: from 1 up, every round of the pattern has the same gaps, random values and chaos, and the number says which. At 0 every round is new."
   },
   "inputs": {
-    "clk": "The clock all four channels follow, a ClkGen's output for one: it sets the tempo, and Pulses says how many of its pulses are a beat. With no clock everything stands still where it is.",
-    "rst": "A trigger or a gate: each rising edge starts all four channels again from the first step of their patterns."
+    "clk": "The clock the lane follows, 24 pulses a beat: a ClkGen's first output, for one. With no clock the lane stands still where it is.",
+    "rst": "A trigger or a gate: each rising edge starts the lane again from the first step of its pattern."
   },
   "outputs": {
-    "out 1": "Channel 1's signal: its Wave's shape on every step that sounds, from 0 up to a logic high. It serves as a clock, a trigger or a gate, and as a control signal for a pitch, a level or a filter. Low while Run is off.",
-    "out 2": "Channel 2's signal: its Wave's shape on every step that sounds, from 0 up to a logic high. It serves as a clock, a trigger or a gate, and as a control signal for a pitch, a level or a filter. Low while Run is off.",
-    "out 3": "Channel 3's signal: its Wave's shape on every step that sounds, from 0 up to a logic high. It serves as a clock, a trigger or a gate, and as a control signal for a pitch, a level or a filter. Low while Run is off.",
-    "out 4": "Channel 4's signal: its Wave's shape on every step that sounds, from 0 up to a logic high. It serves as a clock, a trigger or a gate, and as a control signal for a pitch, a level or a filter. Low while Run is off."
+    "out": "The lane's signal: its Wave's shape on every step that sounds, from 0 up to a logic high. It serves as a clock, a trigger or a gate, and as a control signal for a pitch, a level or a filter."
   },
-  "notes": "New in G1-Mods, a prototype: no level or offset a channel. Control rate, one channel a tick: a channel moves 6,000 times a second, so an edge is within 167 microseconds of where it should be, and a channel is up to 125 microseconds after the first. A channel's place in a pair of steps is 48 bits, kept as it was at the last pulse; a pulse adds what Rate and Pulses make together (rate / (48 n) of a pair's 2, worked out by the two knobs' routines as 48 bits, rounded up so that a step on a pulse is there at it). How far into a pulse it is comes from a guess of the pulse's length, trimmed at every pulse by where the guess had come, by a half or a double at most; a pulse faster than 375 a second is beyond it. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. Wave is a branch by a register, the shape's distance written by the knob's routine. The chaos is 24 bits and r stays under 4, so it never reaches 0 (where it would stay): at Width 127 it goes from 0.006 to 0.999. 287 words of code, 131 of X; 300 cycles on its dearest tick, a quarter of that a sample.",
+  "notes": "New in G1-Mods, a prototype: no level or offset (NM's own modules do that). Control rate: the lane moves 24,000 times a second, so an edge is within 42 microseconds of where it should be. Its place in a pair of steps is 48 bits, kept as it was at the last pulse; a pulse adds Rate's share (rate / 48 of a pair's 2, worked out by the knob's routine, rounded up so that a step on a pulse is there at it). How far into a pulse it is comes from a guess of the pulse's length, trimmed at every pulse by where the guess had come, by a half or a double at most. The work is cut in three turns, one a tick: the place and the step, the pattern and the dice, the shape and the chaos. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. The chaos is 24 bits and r stays under 4, so it never reaches 0: at Width 127 it goes from 0.006 to 0.999. Until 2026-12-11 Lucy was four channels in one module (frame40's 3, retired); a patch made with that one gets the frame.",
   "patch_notes": {
-    "lucy.pch": "A ClkGen at 120 beats a minute into Clk: Out 1 a beat, Out 2 eighths, Out 3 sixteenths with triplet swing, Out 4 sixteenths in the pattern of 3 in 8; on the synth's four outputs.",
-    "lucy-chaos.pch": "The chaos as a line, a ClkGen into Clk: channel 1 (sixteenths, Chaos, eight steps) into an oscillator's pitch, channel 2 (Down, 5 in 8) its level, channel 3 (a beat, Glide) its pulse width. Loop is at 3, so the five notes are the same every bar; Loop 0 lets it run free, another number is another line, and 1 Width is how wild."
+    "lucy.pch": "Four Lucys on a ClkGen at 120 beats a minute: lane 1 a beat, lane 2 eighths, lane 3 sixteenths with triplet swing, lane 4 sixteenths in the pattern of 3 in 8; on the synth's four outputs.",
+    "lucy-chaos.pch": "The chaos as a line, three Lucys on a ClkGen: lane 1 (sixteenths, Chaos, eight steps) into an oscillator's pitch, lane 2 (Down, 5 in 8) its level, lane 3 (a beat, Glide) its pulse width. Loop is at 3, so the five notes are the same every bar; Loop 0 lets it run free, another number is another line, and lane 1's Width how wild."
   }
 }

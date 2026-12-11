@@ -155,12 +155,12 @@
       "38": "knobcv"
     },
     "frame16": {
-      "2": "organ"
+      "2": "organ",
+      "3": "lucy"
     },
     "frame40": {
       "1": "divider",
-      "2": "op4",
-      "3": "lucy"
+      "2": "op4"
     }
   },
   "_wide": "A frame with more than one block of 32 subtypes (tools/g1rom.py, 'Escape frames'): how many it has. The OS has four blocks for all the frames together, so with frame8's two none is left for a fourth frame.",
@@ -172,7 +172,7 @@
     "frame8": {},
     "frame16": {}
   },
-  "_retired": "Subtypes that were given once and are not given again: the aliases' (frame8's 5-15, frame16's 1), which were on a published branch. A patch that asks for one gets the frame.",
+  "_retired": "Subtypes that were given once and are not given again: the aliases' (frame8's 5-15, frame16's 1), which were on a published branch, and frame40's 3, the four-channel Lucy's, which became one lane a module in frame16 (2026-12-11). A patch that asks for one gets the frame.",
   "retired": {
     "frame8": [
       5,
@@ -189,6 +189,9 @@
     ],
     "frame16": [
       1
+    ],
+    "frame40": [
+      3
     ]
   }
 }

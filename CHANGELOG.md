@@ -5,6 +5,28 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **One lane a module, in frame16 (variant 3), where it was four channels
+  in one (frame40's 3, now retired).** Fredrik: "borde lucy vara EN lane och så får man lägga till
+  flera?", and Pulses, Run and Loop-for-all out: "bort är bra i detta läget, för mycket rattar". A lane
+  has Clk and Rst in, one output and ten knobs (Rate, Wave, Width, Phase, Swing, Steps, Fill, Rot, Prob,
+  Loop); it follows a clock of 24 pulses a beat (a ClkGen's first output, or a MIDI clock through it),
+  and as many as are wanted go on one clock and stay in step. The work is three turns, one a tick (the
+  place and the step; the pattern and the dice; the chaos, the shape and the level), so a lane moves
+  8,000 times a second where a channel moved 6,000. In NME, Wave is a row of eight buttons. **Rst now
+  starts the lane at the beginning of its pattern:** it used to start it a pulse on when the clock had
+  stood (the guess of how far into the pulse is held at a whole one then), so after a ClkGen's Sync the
+  first step was lost; the start is now the beginning less that guess, and the clock's first pulse
+  takes it on from there. Cost: 170 cycles on a lane's dearest tick (196 told the OS, about 6 % of a
+  DSP); the four channels were 300 (345, 11 %), so a patch with four lanes pays about twice the old
+  Lucy; half of a lane is the clock's edges and guess, which every tick does. `check_lucy.py`, sixteen
+  checks on four Lucys on one ClkGen, OK (Pulses' checks out, Run's become Rst's: the ClkGen's Sync into
+  every Rst, the clock off and on, the four patterns start within 0 microseconds of each other).
+  `lucy.pch`, `lucy-chaos.pch` (three lanes) and `modules/knobcv/lucy-talks.pch` (four lanes) rebuilt;
+  `lucy-chaos.pch` plays the same notes as before, bar for bar, and `lucy-talks.pch`'s voice still
+  loads (with the Acid filter halved). `lucy_d.s` (Rate's and Pulses' routines) gone: Rate's are
+  look-ups now. `check_nme_data`, `check_panel_frames`, `check_insert`, Organ's, Divider's, Op4's and
+  KnobCV's checks OK. A patch made with the four-channel Lucy gets the frame. Not on a real G1.
+
 - [Chip] zombieFredrik, Claude: **104 cycles on its dearest sample where it was 220** (32 % of a DSP as
   the OS is told; 15 now), **and two modes do what their text says, which they did not.** Every sample
   worked out the pitch and the Shape with its CV, stepped both shift registers when the step changed
