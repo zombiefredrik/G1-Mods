@@ -23,7 +23,7 @@ line here, in the same commit (see `CLAUDE.md`).
   list, and the room bar measures the OS update against what an update has room for (all 48 and the panel
   functions on Clavia's 3.03b: 342,032 bytes of 393,184) where it measured the package against 8 KB. The
   "played on a real G1" figures and the `real_g1` field are gone with them (Fredrik). About: who made what,
-  both names; the guides and the README no longer say to choose modules. New test
+  both names (the Patreon and Donate buttons are Animatek's and say so: "Support Animatek:"); the guides and the README no longer say to choose modules. New test
   `tests/check_web_bundle.py`: the bundle's 250 files alone, in an empty folder, build all 48 modules and
   the panel functions through `web/builder.py`, and the ROM and the OS update are the repository's byte for
   byte (ok). In a browser, from `web/` served locally: the builder loads, takes Clavia's 3.03b updater,
