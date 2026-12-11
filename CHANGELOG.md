@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **Chaos and Glide keep their value through the steps that do not sound**
+  (a reviewer's note the same morning: every shape is multiplied by "the step sounds", so in a pattern with
+  gaps, or with Prob under 127, the chaos fell to 0 at each rest and Glide jumped; "no jumps" held only
+  with every step sounding). Now a step that does not sound leaves the chaos where it is (the map goes a
+  step on only when the step sounds: the pattern is its clock) and the two shapes give their value
+  whatever the step does; the other shapes are 0 at a rest as before. No branch for it on the dearest way
+  through: the new value is taken back with a `tfr ... ifeq`, and the value before is then the same as
+  the value, so Glide's line is flat. 228 words of code, **239 cycles on the dearest tick (236)**, 275
+  told the OS. `check_lucy.py`, twelve checks, OK: in a pattern of 3 in 8, Chaos within 0.0004 of the map
+  at the steps that sound and exactly where it was at the others, Glide flat through them, neither at 0.
 - [Tests] zombieFredrik, Claude: **the whole suite with Lucy's chaos: 53 tests, all OK** (`check_micro.py`
   has no Micro image here and says so, as before). `all` and `all+panel` (the usual layout and
   `G1MODS_TABLE=top`) with the local banks are 369,684 bytes each, the package 60,512 and 62,612 of

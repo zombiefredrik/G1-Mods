@@ -13,8 +13,9 @@
 ; Steps down, a step sounds when the count is under Fill), starting from Rot's place, which the
 ; knobs' routines work out; then Prob's dice may silence it. Wave is the shape a sounding step
 ; has: Gate (high for Width of it), Down, Up, Tri, Sine, Rnd (a random value held), Chaos (the
-; logistic map a step on at every step, z = r z (1 - z), held) or Glide (the same, going from
-; the step before's value to this step's). Width is how wild the chaos is: r from 3.25, two
+; logistic map, z = r z (1 - z), a step on at every step that sounds, held) or Glide (the same,
+; going from the last value to this step's). A step that does not sound leaves the chaos where
+; it is, and Chaos and Glide keep their value through it (the other shapes are 0 there). Width is how wild the chaos is: r from 3.25, two
 ; values in turn, by four and eight to chaos from about 3.57, to 3.99. With Loop on, a pattern's
 ; first step starts the channel's dice and its chaos from Loop's number: every round of the
 ; pattern is the same, for Prob, Rnd, Chaos and Glide.
@@ -205,15 +206,18 @@ dicea:
     cmp x1,a
     clr b ifge              ;       Prob says no
     move x0,x1
-; --- and the chaos a step on: z = r z (1 - z), r from Width (3.25 to 3.99)
+; --- and the chaos a step on, if the step sounds: z = r z (1 - z), r from Width (3.25 to 3.99)
     move x:(r2)+,y1
     move x:(r2)+,x0
-    move x0,x:(r2)-         ;       the step before's (CZP)
+    move x0,x:(r2)-         ;       the step before's (CZP): the same as this step's when it does not sound
     tfr x0,a
     mac -x0,x0,a            ;       z - z z
     move a,x0
     mpy x0,y1,a
     asl #$2,a,a
+    move x:(r2),x0
+    tst b
+    tfr x0,a ifeq           ;       a step that does not sound: the chaos stays where it is
     move a1,x:(r2)+         ;       this step's (CZ)
     move (r2)+
     move x1,x:(r2)+
@@ -234,10 +238,12 @@ rnda:
     tfr x1,a                ;       5 Rnd: the step's random value, held
     bra levela
 chaosa:
-    move x:(r2-$6),a        ;       6 Chaos: the chaos's value, held
+    move x:(r2-$6),a        ;       6 Chaos: the chaos's value, held, through the steps that do not sound too
+    move #$7f,b
     bra levela
 glidea:
-    move x:(r2-$5),x0       ;       7 Glide: from the step before's value to this step's
+    move x:(r2-$5),x0       ;       7 Glide: from the last value to this step's (the same two when it does not sound)
+    move #$7f,b
     move x:(r2-$6),a
     sub x0,a
     move a,y1

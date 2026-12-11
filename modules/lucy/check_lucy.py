@@ -15,6 +15,8 @@ The four outputs on the synth's four, read as edges and levels.
   next; Width 32; Phase 64.
 - Chaos and Glide: each step's value is r z (1 - z) of the step before's, r from Width; two values
   in turn at Width 0, many at 127; Glide goes straight from one step's value to the next's.
+- Chaos and Glide in a pattern of 3 in 8: the value moves at the steps that sound and stays through
+  the others, never 0.
 - Loop: with it on, every round of a pattern has the same random values, the same dice and the same
   chaos; another number, another round; off, no two alike.
 - Run off: nothing; turned on: the four start together.
@@ -211,6 +213,24 @@ def main():
                f"{len({round(v, 3) for v in z[0]})} values, {min(z[0]):.3f} to {max(z[0]):.3f}; Width 0: {z[1][20]:.3f} and "
                f"{z[1][21]:.3f} in turn (within {two:.5f}); Glide: each of {len(ends)} steps ends within {joined:.5f} of where the next starts, "
                f"its ends within {glide:.5f} of the map")
+
+        # Chaos and Glide through the steps that do not sound: the value stays, and the chaos with it
+        x = play([ch("x16", wave=6, width=127, steps=8, fill=3), ch("x16", steps=8, fill=3),
+                  ch("x16", wave=7, width=127, steps=8, fill=3), ch("x16")], 2.6)
+        steps = edges(x[3])[0][8:-1]
+        pairs = list(zip(steps, steps[1:]))
+        sounds = [x[1][int((t + 0.004) * FS)] > TOP / 2 for t, _ in pairs]
+        z = [x[0][int((t + 0.012) * FS)] / unit for t, _ in pairs]
+        moved = max(abs(b - r_of(127) * a * (1 - a)) for a, b, on in zip(z, z[1:], sounds[1:]) if on)
+        stayed = max(abs(b - a) for a, b, on in zip(z, z[1:], sounds[1:]) if not on)
+        g = [(x[2][int((t + 0.25 * (u - t)) * FS)] / unit, x[2][int((t + 0.75 * (u - t)) * FS)] / unit) for t, u in pairs]
+        flat = max(abs(a - b) for (a, b), on in zip(g, sounds) if not on)
+        slope = min(abs(a - b) for (a, b), on in zip(g, sounds) if on)
+        report("Chaos and Glide in a pattern of 3 in 8", 0.3 < sum(sounds) / len(sounds) < 0.45 and moved < 0.002
+               and stayed < 1e-5 and min(z) > 0.005 and flat < 1e-5 and min(min(p) for p in g) > 0.005 and slope > 1e-4,
+               f"{sum(sounds)} of {len(sounds)} steps sound; Chaos at those within {moved:.5f} of the map on the value "
+               f"before, at the others within {stayed:.6f} of it, lowest {min(z):.3f}; Glide flat within {flat:.6f} "
+               f"through the others, lowest {min(min(p) for p in g):.3f}")
 
         # Loop: a round of the pattern throws the same dice every time
         def rounds(loop):
