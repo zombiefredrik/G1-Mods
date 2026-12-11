@@ -107,8 +107,13 @@ def main():
         for kbt in (127, 0):
             for note in (64, 76):
                 f = f0 * 2 ** ((note - 64) / 12)
-                lift = [a - b for a, b in zip(gain(f, reso=110, kbt=kbt, note=note), gain(f, kbt=kbt, note=note))]
-                where[kbt, note] = max(range(16), key=lambda k: lift[k]) + 1
+                (wet, saw_w), (dry, saw_d) = play(reso=110, kbt=kbt, note=note), play(kbt=kbt, note=note)
+                plain = harmonics(dry, f)
+                lift = [(a - b) - (c - d) for a, b, c, d in zip(harmonics(wet, f), harmonics(saw_w, f), plain, harmonics(saw_d, f))]
+                # a harmonic the filter leaves under -100 dB is its own noise, which resonance raises as well:
+                # at E5 the sixteenth read 20 dB "lifted", -109 against -129, level with the second's real 20
+                heard = [k for k in range(16) if plain[k] > -100]
+                where[kbt, note] = max(heard, key=lambda k: lift[k]) + 1
         good = where[127, 76] == where[127, 64] and abs(where[0, 76] - where[0, 64] / 2) <= 1 and where[0, 76] < where[0, 64]
         report("KBT", good, f"the harmonic lifted most at E4 and E5: {where[127, 64]} and {where[127, 76]} at KBT 127, "
                             f"{where[0, 64]} and {where[0, 76]} at KBT 0")

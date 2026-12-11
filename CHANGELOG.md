@@ -5,6 +5,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Tests] zombieFredrik, Claude: **`check_acid.py`'s KBT case no longer reads the noise.** It took the
+  harmonic that Reso lifts most out of sixteen; at E5 the sixteenth lies under the filter's own noise,
+  which resonance raises as well (-109 dB against -129), 20 dB "lifted" and level with the second
+  harmonic's real 20. Which of the two won turned on the last decibel: it passed until a build whose
+  package was 16 bytes longer (nothing of the Acid's changed; the note found the oscillator a few
+  samples elsewhere). Now only harmonics the plain filter leaves above -100 dB count. The Acid as it
+  was: harmonic 2 lifted by 20 dB at KBT 0, the same harmonic an octave up at KBT 127.
+
 - [Lucy] zombieFredrik, Claude: **from 416 cycles a tick to 220** (Fredrik: "maybe a bit dense / heavy?
   Anything to optimize?"). Two things: **one channel a tick** where it was two (a channel moves 6,000
   times a second: an edge within 167 microseconds, a channel up to 125 after the first), so the channel's
