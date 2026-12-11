@@ -90,6 +90,13 @@ PACKOS_DATA = _PACKOS == "data"
 PKG_FLASH, DATA_FLASH, DATA_FLASH_END = 0x330000, 0x340000, 0x360000
 FREE = RUN = 0x1C6000      # where the package runs: every address in it is a RUN address
 FREE_END = 0x1E8000        # (the OS leaves $1C57F0-$1EFECF alone; 32 KB kept below its stacks)
+# G1MODS_HELLO=1 (off unless asked for): the start dressed up. A screen of G1-Mods' own in the OS's start
+# message (system/hello/hello.s: the jump to it replaces the two instructions at HELLO_SITE, clr.w (sp) /
+# pea the synth's name, after the OS's "NORD MODULAR / V3.03" and its 500 ms), and, with the OS packed,
+# the knobs' LEDs filling as a bar while it is unpacked (tools/unlz_leds.s, through packos.compose).
+HELLO = os.environ.get("G1MODS_HELLO") == "1"
+HELLO_SITE = 0x102CA2       # ($102CC2 in the 3.03b)
+HELLO_CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "system", "hello", "hello.m68k")
 LIST_LAST_JSR = 0x10DF1E  # the registration list's last jsr (type 17's, $143350)
 LIST_LAST_TARGET = 0x143350
 
@@ -138,7 +145,7 @@ MICRO_ADDR = {
 # same code there; so are the type table ($1C3B20, 31 of 31 uses), the slots ($1AB9A8, 94 of 94) and the MIDI
 # OUT queue ($15E2F2, 4 of 4), with the same offsets inside them (NOTES.md, "The 3.03b update as the base").
 RACK303B_SHIFT = 0x20
-RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228, 0x160CB0, 0x10B6AE,
+RACK303B_ADDR = set(MICRO_ADDR) | {0x100E6E, 0x1156BE, 0x124228, 0x160CB0, 0x10B6AE, 0x102CA2,   # (the last: HELLO_SITE)
                                    0x100EE0, 0x10219E} | {   # the panel functions' hook (system/panel)
     0x11D86A, 0x11B00E, 0x11B000, 0x103E78, 0x11DD08, 0x11F23E, 0x112B6E,   # the escape frames' (below)
     0x12349A, 0x1237B6} | {                                                  # the DSP libraries' (below)
@@ -610,6 +617,8 @@ class Build:
             self._frames()
         if self.libs:
             self._libraries()
+        if HELLO:
+            self._hello()
         reg = self.put(register_routine() + b"".join(self.register) + b"\xff\xff")
         if self.boot:       # the types first, then what else there is to do at boot
             reg = self.put(bytes.fromhex("4eb9") + reg.to_bytes(4, "big") + b"".join(self.boot) + bytes.fromhex("4e75"))
@@ -663,6 +672,23 @@ class Build:
         boot += bytes.fromhex("4e71") * ((BOOT_LEN - len(boot)) // 2)   # nop
         blocks = [(s1 + BOOT_LEN, first)] + ([(s2, rest)] if rest else [])
         return blocks + [(s1, boot)], self._hook(s1), False
+
+    def _hello(self):
+        """G1MODS_HELLO=1: system/hello's screens in the OS's start message. The delay routine and the synth's
+        name are read off the image (the jsr before the site, the pea at it), so one source serves every OS."""
+        assert TARGET != "micro", "no start screen on the Micro yet"
+        site = osa(HELLO_SITE)
+        o = ram_to_rom(site)
+        old = bytes(self.rom[o:o + 8])
+        assert old[:4] == bytes.fromhex("42574879") and bytes(self.rom[o - 6:o - 4]) == b"\x4e\xb9", old.hex()
+        code = open(HELLO_CODE, "rb").read()
+        for mark, value in ((0x5A5A0002, bytes(self.rom[o - 4:o])), (0x5A5A0004, old[4:8]),
+                            (0x5A5A0006, (site + 8).to_bytes(4, "big"))):
+            m = mark.to_bytes(4, "big")
+            assert code.count(m) == 1
+            code = code.replace(m, value)
+        at = self.put(code)
+        self.edits.append((site, old, bytes.fromhex("4ef9") + at.to_bytes(4, "big") + bytes.fromhex("4e71")))
 
     def _frames(self):
         """The escape frames' part of the build: their code into the package, the OS's five places pointed at

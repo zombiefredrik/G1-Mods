@@ -5,6 +5,23 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Build] zombieFredrik, Claude: **the start dressed up, as an option: `G1MODS_HELLO=1`** (Fredrik's two
+  wishes; a proposal, off unless asked for: without it a build is the same ROM byte for byte). (1) **The
+  knobs' LEDs fill as a bar while the OS is unpacked**: `tools/unlz_leds.s`, the unpacker with five
+  instructions more where it fetches a control byte, which put a byte in the LEDs' latch (`$202004`) and
+  choose the three knob rows at once (`$202005`), so whole columns of three knobs light and nothing has to
+  take turns; the byte is read off how far the unpacked bytes have come, a column a 64 KB. 106 bytes (74);
+  `packos_tail.s` takes the unpacker's length by `--defsym` (`packos_tail_leds.m68k`), `packos.compose`
+  has `leds=`. The boot ROM writes both latches itself as it starts (its `$BA`-`$CA`), so they answer
+  before the OS is entered. (2) **Two screens of ours in the OS's start message**: `system/hello/hello.s`,
+  122 bytes in the package. The OS's routine writes "NORD MODULAR" and "V3.03", waits 500 ms, writes the
+  synth's name and waits again; the two instructions before the name (`$102CA2`, `$102CC2` in the 3.03b)
+  become a jump to ours, which shows "G1-Mods v4.04" over "Animatek" and then over "+ zombieFredrik", 600
+  ms each, puts the version's line back and goes on. The delay routine and the name's address are read
+  off the image. The IAm is 3.09 as before. In G1-Emu's bench (a local addition that prints the display
+  and the LED rows through a start): the bar's six stages between 220 and 1,180 ms, the OS's own
+  message at 1,700, ours at 2,200 and 2,780, the name at 3,400; the start is 1.2 s longer for the screens
+  and 0.08 s for the bar. Not on a real G1.
 - [Lucy] zombieFredrik, Claude: **Chaos and Glide keep their value through the steps that do not sound**
   (a reviewer's note the same morning: every shape is multiplied by "the step sounds", so in a pattern with
   gaps, or with Prob under 127, the chaos fell to 0 at each rest and Glide jumped; "no jumps" held only

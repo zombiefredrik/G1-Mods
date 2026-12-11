@@ -234,7 +234,7 @@ def patch(src, types, in_place=()):
         if b.stored:    # the OS packed (tools/packos.py), the package and the modules' data after it in the flash
             start, o = ram_to_rom(0x100000), ram_to_rom(G.STAGE)
             (boot_at, boot), = blocks
-            flash = packos.compose(bytes(rom[start:o]), b.stored, after=(boot_at, boot))
+            flash = packos.compose(bytes(rom[start:o]), b.stored, after=(boot_at, boot), leds=G.HELLO)
             rom[start:] = flash + b"\xff" * (len(rom) - start - len(flash))
             data = sum(len(d) for _, d in b.flash_blocks)
             print(f"new types {b.types}: the OS packed (room for it to ${G.PKG_FLASH:06X}); "

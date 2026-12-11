@@ -10,7 +10,9 @@
         .equ    TOP,    0x5A5A0008
         .equ    XDST,   0x5A5A000E
         .equ    XLEN,   0x5A5A0010
+        .ifndef UNLZLEN                 | --defsym UNLZLEN=n: an unpacker of another length (unlz_leds)
         .equ    UNLZLEN, 74             | tools/unlz.m68k's length
+        .endif
         .text
         movea.l #PACKED,%a0
         movea.l #0x100000,%a1
