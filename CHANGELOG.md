@@ -5,6 +5,15 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Tests] zombieFredrik, Claude: **the whole suite with Op4 and Lucy as they are now: 53 tests, 52 OK and
+  `check_acid.py`'s KBT case, which is the entry below** (run before its fix; alone after it: OK). Both
+  panel tests once more with `G1MODS_TABLE=top` and the two new modules in the build: 19 checks and
+  `check_panel_frames.py`, OK. `all` and `all+panel` (the usual layout and `G1MODS_TABLE=top`) with the
+  local banks are 369,532 bytes each, 23,652 under an update's limit, and each went through the Key boot
+  ROM's update utility in the bench: update, IAm 3.09, eight patches (`op4.pch` and `lucy.pch` among them)
+  against the same image from the rack ROM, noise in RAM, a store in a bank, a new start, and back to
+  Clavia's. The package is 60,392 bytes, 62,492 with the panel functions, of the 65,536 before `$340000`.
+
 - [Tests] zombieFredrik, Claude: **`check_acid.py`'s KBT case no longer reads the noise.** It took the
   harmonic that Reso lifts most out of sixteen; at E5 the sixteenth lies under the filter's own noise,
   which resonance raises as well (-109 dB against -129), 20 dB "lifted" and level with the second
