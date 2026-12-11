@@ -5,6 +5,13 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Tests] zombieFredrik, Claude: **the whole suite with Lucy's chaos: 53 tests, all OK** (`check_micro.py`
+  has no Micro image here and says so, as before). `all` and `all+panel` (the usual layout and
+  `G1MODS_TABLE=top`) with the local banks are 369,684 bytes each, the package 60,512 and 62,612 of
+  65,536, and each went through the Key boot ROM's update utility in G1-Emu's bench, started as 3.09,
+  played nine patches (`lucy-chaos.pch` among them) the same from the flash as from the rack ROM, twice
+  with noise in the RAM, stored in a bank, started again, and went back to Clavia's 3.03b. Not on a
+  real G1.
 - [Lucy] zombieFredrik, Claude: **chaos: two more shapes, Chaos and Glide** (Fredrik: "eller om kaos kan in
   i Lucy?", where a chaos module of its own was the other way). Every channel has a logistic map,
   z = r z (1 - z), which goes a step on at each of the channel's steps; Chaos (Wave 6) is its value held for
