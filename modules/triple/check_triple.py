@@ -17,6 +17,7 @@ exactly two octaves up, so everything is a harmonic of the note:
 - Level 127 and 64: the peak in that proportion.
 - Clean on against off, saws, ten, twelve and fourteen semitones up: what is not a harmonic of
   the note falls by more than 6 dB, on the three's average.
+- Clean's level: a band-limited saw and square within half a dB of the plain ones.
 Exit code 0 when all hold.
 """
 import importlib.util
@@ -159,6 +160,13 @@ def main():
         a0, a1 = (sum(v) / len(v) for v in zip(*pairs))
         report("Clean", a1 < a0 - 6, f"not a harmonic, the mean of Pitch 74, 76 and 78: {a0:.1f} dB of the wave off, {a1:.1f} on "
                                      f"(each: {', '.join(f'{x - y:.1f}' for x, y in pairs)} dB better)")
+        # a band-limited saw and square are as loud as the plain ones (a little apart, so no fixed phase counts): the
+        # shapes' harmonics above do not tell a shape that has lost half its level
+        rms = lambda y: math.sqrt(sum(v * v for v in y) / len(y))
+        levels = [20 * math.log10(rms(play(shape=shape, int2=66, int3=62, clean=1)) / rms(play(shape=shape, int2=66, int3=62, clean=0)))
+                  for shape in (0, 1)]
+        report("Clean's level", all(abs(v) < 0.5 for v in levels),
+               f"band-limited against plain: a saw {levels[0]:+.2f} dB, a square {levels[1]:+.2f} dB")
 
     print("OK" if ok else "FAILED")
     sys.exit(0 if ok else 1)

@@ -5,6 +5,28 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Triple] zombieFredrik, Claude: **175 cycles on its dearest sample where it was 533: a third.** It was
+  79 % of a DSP as the OS is told; it is 26. The same pitches, table, shapes and mix. **The pitches in
+  eight turns, one a sample:** each oscillator's octaves to an increment (the cubic for a power of two,
+  three times a sample before), the two intervals from the table, and for the band-limited saw and
+  square the inverse of four increments, as the shift that makes them 1/2 .. 1 (`clb`, `normf`) and a
+  quarter over that (one division of 16 steps a turn): **the sample's path multiplies where it divided,
+  three times a sample.** The three increments are taken together in the last turn, so the oscillators
+  keep their places against each other however the pitch moves (the first try let each take its own in
+  its own turn: two at one pitch then slid apart by three samples of every pitch change, and a patch
+  with both intervals at 127 was 1 dB off). **The sample's path is one of six**, a straight run of the
+  three oscillators for a plain saw, a plain square, each band-limited, a triangle and a sine, chosen by
+  one jump whose distance a turn takes from a table at Shape and Clean (as another takes the mix's two
+  weights); each oscillator leaves half its value, the second and third summed first. 580 words of code
+  (433), 63 of X and the three tables. The master's word is taken 12,000 times a second where it was
+  every sample: an audio-rate modulation of the master reaches the three at that rate. **Against the
+  build before, the same patch in both ROMs, the RMS of eight settings:** within 0.01 dB (0.08 at Pitch
+  20 and 100). That comparison, not the module's test, is what found the band-limited shapes at half
+  their level in the first try (16 steps of `div` give 15 bits and the sign's): `check_triple.py` has a
+  check for it now, a band-limited saw and square against the plain ones (-0.01 and +0.00 dB), and
+  passes as before (the note within 0.1 cent, the shapes' harmonics, the intervals, Level, Clean: what
+  is not a harmonic 8.7 dB down on the three's average). `triple.asm` is written by a generator
+  (`tools/g1mods_port/triple/gen_triple.py` in the private repo). Not on a real G1.
 - [Acid] zombieFredrik, Claude: **153 cycles on its dearest sample where it was 312: half** (Fredrik, after
   `lucy-talks.pch` met the one-DSP wall: "ska vi se vad som går att banta på cykler i de tidiga
   modulerna, t.ex. acid"). The same equations and constants; what changed is when things are done, the
