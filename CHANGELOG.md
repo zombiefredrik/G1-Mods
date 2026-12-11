@@ -5,6 +5,25 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [KnobCV] zombieFredrik, Claude: **`lucy-talks.pch` grown at Fredrik's word: a word broken into the
+  sentence now and then, and an acid bass line, all on one Lucy.** Lucy's channel 3 (a Gate in a pattern
+  of its own, 2 in 7) is added to the chaos that chooses the word, in a stock control mixer before the
+  KnobCV: at its steps another word is said, and against the sentence's four steps that comes round after
+  28 (in the bench: the same four levels eight rounds running with its Fill at 0; other words at other
+  places round by round with 2, the eighth round like the first). Channel 4 (sixteenths, Chaos, a bar of
+  sixteen) is a bass line: through a control mixer and the scale quantiser into a stock saw's pitch, the
+  saw through the Acid filter, an AD envelope on the ClkGen's four pulses a beat opening the filter and
+  shaping the note (read in the bench with the filter open: whole semitones, 39 51 - 44 44 46 44 47 42 44
+  44 46 44 46 42 47, the same every bar). **Two things learnt making it:** the scale quantiser's
+  semitone is what an oscillator's pitch input takes at 127 (a Constant's unit there is half a semitone:
+  measured, +1, +3, +5 and +12 semitones for 1-4, 6-8, 12 and 24); and **one voice is one DSP**: the
+  first try, with a second Lucy for the bass, was 107 % of a DSP by the modules' own figures and loaded
+  silent; as it is the voice is at about 97 % (the Acid filter 46, Speak 21, Lucy 11, the saw 11).
+- [Tests] zombieFredrik, Claude: **the whole suite with Lucy on its clock and KnobCV's reload fix: 54
+  tests, all OK.** Two images with the local banks, `all+panel` with `G1MODS_TABLE=top`, with and
+  without `G1MODS_HELLO=1` (370,024 bytes each; the package 64,304 and 64,182 of 65,536), each through
+  the Key boot ROM's update utility in G1-Emu's bench: started as 3.09, eleven patches the same from the
+  flash as from the rack ROM, noise in the RAM twice, a store in a bank, a new start, back to 3.03b.
 - [KnobCV] zombieFredrik, Claude: **a patch loaded again lost what the module had given** (Fredrik, in the
   emulator: "när jag bytte patch och tillbaka var det något som inte hade sparats"). Stored in a bank
   from the panel and loaded from it, the OS puts every parameter at its own value, and the module's
