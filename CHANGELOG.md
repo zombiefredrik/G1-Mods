@@ -5,6 +5,33 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Chip] zombieFredrik, Claude: **104 cycles on its dearest sample where it was 220** (32 % of a DSP as
+  the OS is told; 15 now), **and two modes do what their text says, which they did not.** Every sample
+  worked out the pitch and the Shape with its CV, stepped both shift registers when the step changed
+  whatever the mode, and compared its way down to the mode. **Three turns, one a sample:** 0 the
+  increment; 1 Shape with its CV and the short noise's tap; 2 the pulse's threshold and where the chosen
+  wave is, from their tables. **One jump to the mode's code:** Mode's routine sends its distance (a
+  table on the 68k from the labels). **A shift register steps in its own mode only,** when the step it
+  is clocked by is not the one it last stepped at (a word each); they ran in every mode before, which
+  was not heard. Modes 0 and 4 are one piece of code with two thresholds; the triangle of Mode 3 is the
+  step's low four bits, turned over in the first half by one `eor`. A mode leaves its value in a1 and
+  Level takes a1 as the word is. **The two faults, found by comparing with the build before:**
+  **Mode 6** (the SID's pulse with triangle): with Shape over 64 the pulse is open into the second half
+  of the period, where the triangle falls; the old code was silent there. It took the phase into the
+  accumulator with its sign, so in the second half the bits over the word were set, and the move that
+  followed the centring held the sum at -1. Shape over 64 did nothing in that mode; now it widens the
+  wave into the falling half, as the text says. **Mode 7** (the SID's noise): the text says 16 clocks a
+  period, the SID's; the old code gave 32. Its test for "an even step" was `and x1,a` with x1 "= 1",
+  but x1 had just been given the other register's feedback bit, at bit 14, so the test never held and
+  the register stepped at every step. Now it is 16: **the noise is an octave lower than it was at the
+  same Pitch** (the bands above 2 kHz 2.5 to 3 dB down at C4). A patch that wants the old noise turns
+  Pitch up 12. **Against the build before, the same patch in both ROMs:** Modes 0, 1, 3, 4 and 5 at
+  Shape 10, 56 and 100, Mode 6 at 10, 56 and 64, three corners: the RMS within 0.00 dB, the first
+  twelve harmonics within 0.8 dB where they are less than 40 dB under the strongest. Mode 2, long and
+  short, at two pitches: the RMS the same, four bands within 0.3 dB. `check_chip.py` OK, twelve checks,
+  its figures as before. **What is given up:** the Shape's CV is taken 32,000 times a second where it
+  was every sample. `chip.asm` is written by a generator (`tools/g1mods_port/chip/gen_chip.py` in the
+  private repo). Not on a real G1.
 - [CSaw] zombieFredrik, Claude: **131 cycles on its dearest sample where it was 215** (31 % of a DSP as
   the OS is told; 19 now). The same saw, notch, polyBLEP and overdrive. **Three turns, one a sample:**
   0 the increment and the notch's end (as inc times (3 + 60 w) / 64, shifted, where it was a row of

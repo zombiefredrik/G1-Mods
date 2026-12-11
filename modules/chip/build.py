@@ -6,29 +6,22 @@ from g1rom import Param, audio_type
 
 ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chip.asm")
 
-# X words 14-30
-CONSTANTS = (
-    0x400000,   # [14] 0.5 (and Shape 64)
-    0x7FFFFF,   # [15] 1
-    0x800000,   # [16] -1
-    0x780000,   # [17] 7.5 << 20: a nibble's middle
-    0x00000F,   # [18] 15
-    0x7F0000,   # [19] $7F0000: the knob's top
-    0x000000,   # [20] 0
-    0x000FFF,   # [21] $FFF
-    0x0000FF,   # [22] $FF
-    0x000001,   # [23] 1
-    0x000002,   # [24] 2
-    0x000003,   # [25] 3
-    0x000004,   # [26] 4
-    0x000005,   # [27] 5
-    0x000006,   # [28] 6
-    0x000007,   # [29] 7
-    0x000010,   # [30] 16
+# the X words, in chip.asm's order (its list says what each is); the tables start at the last of them: the four
+# duties, then the eight waves
+NAMES = ("TJ INC SHW TAP THR WADR L15 ST15 L23 ST23 POS NEG MID N15 MFFF ONEI M23 MFF LEVEL4 NWORDS ND0 "
+         "PITCH FINE ND1 SHAPE SMAX S64 ONEA SIX ND2 DOFF WOFF PH JM T0").split()
+CONSTANTS = dict(
+    POS=0x7FFFFF, NEG=0x800000,     # 1 and -1
+    MID=0x780000,                   # 7.5 << 20: a nibble's middle
+    N15=15, MFFF=0xFFF, ONEI=1, ONEA=1, SIX=6,
+    M23=0x7FFFFF, MFF=0xFF0000,     # the 23-bit register's bits; its top eight, a bit up
+    SMAX=0x7F0000, S64=0x400000,    # the knob's top; Shape 64
+    L15=1, L23=1,                   # the two registers start at 1
 )
-# X words 32-35: the pulse's four duties, as where the phase / 2 turns it low (1/8, 1/4, 1/2, 3/4)
+MODES = ("pulse", "wave", "noise", "tri", "pwm", "cmb5", "cmb6", "noise23")
+# the pulse's four duties, as where the phase / 2 turns it low (1/8, 1/4, 1/2, 3/4)
 DUTIES = (0x100000, 0x200000, 0x400000, 0x600000)
-# X words 36-99: the eight waves of Mode 1, 32 steps of 4 bits each, four steps a word from bit 0 up:
+# the eight waves of Mode 1, 32 steps of 4 bits each, four steps a word from bit 0 up:
 # triangle, saw, square, sine, organ (a sine and its second), clarinet (a sine and its third), stairs, random
 WAVES = (
     0x003210, 0x007654, 0x00BA98, 0x00FEDC, 0x00CDEF, 0x0089AB, 0x004567, 0x000123,
@@ -42,10 +35,22 @@ WAVES = (
 )
 
 
+def distances(jump, labels):
+    """How far each label is, in words, from the jump that goes to it (chip.asm's labels)."""
+    place, n = {}, 0
+    for line in open(ASM):
+        c = line.split(";")[0].strip()
+        if c.endswith(":"):
+            place[c[:-1]] = n
+        elif c:
+            n += 1
+    return [place[l] - place[jump] for l in labels]
+
+
 def build(b, new_type):
     """Chip: a chip tune oscillator in eight modes. Master and a CV for Shape in, Out; Pitch, Fine,
     Mode (0-7), Shape, Level. Pitch's and Fine's laws are worked out on the 68k when a knob moves,
-    as the TZFM's are; Mode goes as it is."""
+    as the TZFM's are; Mode sends where its code is, as its distance from the jump that goes there."""
     # Pitch: the ratio 2^((v - 64) / 12) as 8.16. The semitones split into octaves and a rest
     # 0..11 (a division rounded down), the rest looked up, the octaves a shift.
     table = b.put(b"".join(round(2 ** (k / 12) * 65536).to_bytes(4, "big") for k in range(12)))
@@ -63,9 +68,22 @@ def build(b, new_type):
              " c1fc 0977"                     # muls.w #2423,d0
              " d081 0680 0040 0000")          # add.l d1,d0 / addi.l #$400000,d0
     frac = "2002 7210 e3a0"                   # move.l d2,d0 / moveq #16,d1 / asl.l d1,d0: value << 16
-    whole = "2002"                            # move.l d2,d0
-    audio_type(b, new_type, ASM,
-               (0x010000, 0x400000, 0, 64 << 16, 100 << 16, 0, 1, 1) + (0,) * 6 + CONSTANTS + (100,) + DUTIES + WAVES,
-               [Param("Pitch", 127, 0, ratio), Param("Fine", 127, 1, cents), Param("Mode", 7, 2, whole),
-                Param("Shape", 127, 3, frac), Param("Level", 127, 4, frac)],
+    quarter = "2002 720e e3a0"                # move.l d2,d0 / moveq #14,d1 / asl.l d1,d0: a quarter of that
+    turns = distances("jumpt", [f"t{k}" for k in range(3)])
+    modes = distances("jumpm", MODES)
+    at = {n: i for i, n in enumerate(NAMES)}
+    place = b.put(b"".join(v.to_bytes(4, "big") for v in modes))
+    mode = f"2002 41f9 {place:08x} 2030 0400"     # move.l d2,d0 / lea table,a0 / move.l (a0,d0.w*4),d0
+    first = at["T0"]                          # the tables: the four duties, the eight waves
+    values = dict(CONSTANTS, TJ=turns[0], PITCH=0x010000, FINE=0x400000, SHAPE=64 << 16, SHW=64 << 16, TAP=6,
+                  THR=DUTIES[2], LEVEL4=100 << 14, JM=modes[0], DOFF=first, WOFF=first + 4,
+                  NWORDS=first + len(DUTIES) + len(WAVES))
+    values.update({f"ND{k}": turns[(k + 1) % 3] for k in range(3)})
+    x = [0] * len(NAMES)
+    for name, v in values.items():
+        x[at[name]] = v
+    audio_type(b, new_type, ASM, tuple(x[:first]) + DUTIES + WAVES,
+               [Param("Pitch", 127, at["PITCH"], ratio), Param("Fine", 127, at["FINE"], cents),
+                Param("Mode", 7, at["JM"], mode), Param("Shape", 127, at["SHAPE"], frac),
+                Param("Level", 127, at["LEVEL4"], quarter)],
                masters=(0,))

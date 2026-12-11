@@ -19,245 +19,254 @@
 ;   guess at the hollow sound, not reSID's measured tables).
 ; Mode 7 Noise23: the SID's 23-bit shift register (bit 22 ^ bit 17), clocked 16 times a period,
 ;   its top 8 bits the level.
-; X data (100 words): [0] Pitch's ratio, [1] Fine's, [2] Mode (a whole number), [3] Shape,
-; [4] Level (fractions; all written by their routines), [5] the phase (one period is the whole
-; word), [6] the 15-bit register, [7] the 23-bit one (both start at 1 and step in every mode),
-; [8] the increment, [9] the step 0..31, [10] Shape with its CV, [11] the short register's tap,
-; then the mode, [12] the 12-bit saw, [13] the SID's pulse, [14]-[30] constants (build.py names
-; them), [31] 100, [32]-[35] the four duties, [36]-[99] the eight waves, four nibbles a word.
+; A module costs what its dearest sample costs. Three turns, one a sample (each 32,000 times a
+; second): 0 the increment; 1 Shape with its CV, and the short noise's tap; 2 the pulse's
+; threshold and where the chosen wave is, from their tables. The mode's code is reached by one
+; jump: the distance is what Mode's routine sends. A shift register steps in its own mode only
+; (they stepped in every mode: it was not heard), when the step it is clocked by has changed.
+; Level's routine sends a quarter of Level.
+; X data (35 words; the last is the first of the tables' 68: the four duties, then the
+; eight waves, four nibbles a word):
+; [0] this sample's turn, as its distance from the jump, [1] the increment,
+; [2] Shape with its CV, [3] the 15-bit register's tap (1; 6 in its short mode),
+; [4] the pulse's threshold on the phase / 2, [5] where the chosen wave's eight words are,
+; [6] the 15-bit register,, [7] and the step it last stepped at, [8] the 23-bit register,,
+; [9] and the even step it last stepped at, [10] 1, [11] -1, [12] 7.5 << 20: a nibble's middle,
+; [13] 15, [14] $FFF, [15] 1 as a number, [16] $7FFFFF, [17] $FF0000, [18] Level, a quarter,
+; [19] the words of this data, the tables with it, [20] turn 0: the next turn's distance,,
+; [21] Pitch's ratio (8.16),, [22] Fine's, halved, [23] turn 1: the next turn's distance,,
+; [24] Shape,, [25] $7F0000, the knob's top,, [26] Shape 64,, [27] 1,, [28] 6,
+; [29] turn 2: the next turn's distance,, [30] where the four duties are,, [31] and the waves,
+; [32] the sample's stream: the phase (one period is the whole word),,
+; [33] the mode's code as its distance from the jump,
+; [34] the first of the four duties: the tables start here, the four duties and the eight waves of eight words.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
-; after it. r2 points into the two tables.
+; after it. r1 points into the tables.
 
     move x:$0,x0            ; @in0  x0 = the master's increment
-    move x:(r3),y0          ; Pitch's ratio
-    mpy y0,x0,a
+    move x:(r3),a
+    move a1,r1
+jumpt:
+    bra r1                  ;       @to t0 t1 t2
+; === turn 0: the increment
+t0:
+    lua (r3+$14),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r2)+,y0
+    mpy y0,x0,a x:(r2)+,y0
     asl #$6,a,a
     move a,x0
-    move x:(r3+$1),y0       ; Fine's, halved
     mpy y0,x0,a
-    asl a                   ; inc: one cycle = the 24-bit word
-    move a,x:(r3+$8)
-; --- shape + 4 cv, clamped to the knob's range
+    asl a                   ;       inc: one cycle = the 24-bit word
+    move a,x:(r3+$1)
+    bra join
+; === turn 1: Shape + 4 CV, held to the knob's range; Shape 64 and up: the short noise's tap
+t1:
+    lua (r3+$17),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
     move x:$0,y1            ; @in1  y1 = Shape CV
-    move y1,a
+    tfr y1,a x:(r2)+,x1
     asl #$2,a,a
-    move x:(r3+$3),x1
     add x1,a
-    move x:(r3+$13),x1
-    cmp x1,a
-    tgt x1,a
-    move x:(r3+$14),x1
     tst a
-    tmi x1,a
-    move a1,x:(r3+$a)
-    move x:(r3+$e),x1
-    cmp x1,a                ; shape >= 64: the short noise
-    move x:(r3+$17),b
-    move x:(r3+$1c),x1
-    tge x1,b
-    move b1,x:(r3+$b)
-; --- phase += inc; the step 0..31; the LFSRs step when the step changes (the 23-bit one on even steps)
-    move x:(r3+$8),x0
-    move x:(r3+$5),a
-    move a1,x1              ; the old phase
-    add x0,a
-    move a1,x:(r3+$5)       ; the new phase (wraps in a1)
-    lsr #$13,a
-    move a1,x:(r3+$9)       ; the step
-    move x1,b
-    lsr #$13,b
-    cmp a,b
-    beq gen
-    move x:(r3+$6),a        ; the 15-bit LFSR
-    move a1,x0
-    move x:(r3+$b),y0
-    move x0,b
-    lsr y0,b                ; s >> tap
-    move b1,x1
-    eor x1,a                ; s ^ (s >> tap)
-    move x:(r3+$17),x1
-    and x1,a                ; the feedback bit
-    lsl #$e,a               ; -> bit 14
-    move x0,b
-    lsr b                   ; s >> 1
-    move a1,x1
-    or x1,b
-    move b1,x:(r3+$6)       ; the new state (15 bits)
-    move x:(r3+$9),a
-    and x1,a                ; (x1 = 1) odd step: the 23-bit one rests
-    bne gen
-    move x:(r3+$7),a        ; the 23-bit LFSR
-    move a1,x0
-    move x0,b
-    lsr #$11,b              ; s >> 17
-    move b1,x1
-    lsr #$16,a              ; s >> 22
-    eor x1,a
-    move x:(r3+$17),x1
-    and x1,a                ; bit 22 ^ bit 17
-    move a1,x1
-    move x0,b
-    lsl b                   ; s << 1
-    or x1,b
-    move b1,a               ; keep 23 bits
-    move x:(r3+$f),x1
-    and x1,a
-    move a1,x:(r3+$7)
-; --- the waveform by mode: a = the signed output (full scale +-1) at `out`
-gen:
-    move x:(r3+$5),a
-    lsr #$c,a
-    move a1,x:(r3+$c)       ; the 12-bit saw
-    move x:(r3+$2),a        ; Mode, 0..7
-    move x:(r3+$17),x1
-    tst a
-    beq pulse
+    clr a iflt
+    move x:(r2)+,x1
     cmp x1,a
-    beq wave
-    move x:(r3+$18),x1
+    tfr x1,a ifgt
+    move a1,x:(r3+$2)
+    move x:(r2)+,x1
     cmp x1,a
-    beq noise
-    move x:(r3+$19),x1
-    cmp x1,a
-    beq tri
-    move x:(r3+$1d),x1
-    cmp x1,a
-    beq noise23
-; --- SID pulse: high while phase >> 1 < shape (12 bits of width), for modes 4..6
-    move a1,x:(r3+$b)       ; the mode, kept (the tap's word is free now)
-    move x:(r3+$5),b
-    lsr b
-    move b1,x0
-    move x0,b               ; a clean positive b: the move sign-extended the phase into b2
-    move x:(r3+$a),x1
-    cmp x1,b                ; (phase >> 1) - shape
-    move x:(r3+$15),a
-    move x:(r3+$14),x0
-    tge x0,a
-    move a1,x:(r3+$d)
-    move x:(r3+$b),a
-    move x:(r3+$1a),x1
-    cmp x1,a
-    bne combo
-    move x:(r3+$d),a        ; mode 4: the pulse itself
-    bra out12
-combo:
-    move x:(r3+$1b),x1
-    cmp x1,a
-    move x:(r3+$c),a        ; mode 5: the saw
-    beq cmb
-    move x:(r3+$5),a        ; mode 6: the 12-bit triangle: ((phase >> 11) & $fff) ^ (msb ? $fff : 0)
-    lsr #$b,a
-    move x:(r3+$15),x1
-    and x1,a
-    move x:(r3+$5),b
-    tst b                   ; the phase's top bit
-    move x:(r3+$14),b
-    tmi x1,b                ; $fff in the second half (moves keep the flags)
-    move b1,x1
-    eor x1,a
-cmb:
-    move a1,x0              ; the wave, 12 bits
-    move x0,b
-    lsr b
-    move b1,x1
-    and x1,a                ; wave & (wave >> 1): the hollow combination
-    move x:(r3+$d),x1
-    and x1,a                ; gated by the pulse
-out12:
-    lsl #$c,a               ; 12 bits -> the top of the word
-    move x:(r3+$10),x1
-    add x1,a                ; centred: 0..$fff000 -> +-
-    bra out
-; --- NES pulse: duty from shape in four steps
-pulse:
-    move x:(r3+$a),a
-    lsr #$15,a              ; 0..3
+    move x:(r2)+,b
+    move x:(r2)+,x1
+    tfr x1,b ifge
+    move b1,x:(r3+$3)
+    bra join
+; === turn 2: the pulse's threshold from the four duties (Shape in four steps); where the chosen wave is (Shape in
+;     eight steps, eight words each)
+t2:
+    lua (r3+$1d),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$2),a
+    lsr #$15,a              ;       0..3
     move r3,b
     add a,b
-    add #<$20,b
-    move b1,r2
-    move x:(r3+$5),b
-    lsr b
-    move b1,x0
-    move x0,b               ; clean (see above)
-    move x:(r2),x1          ; the threshold on phase >> 1
-    cmp x1,b
-    move x:(r3+$f),a
-    move x:(r3+$10),x0
-    tge x0,a                ; low after the threshold
-    bra out
-; --- GB wave: nibble i of wave w, w = shape >> 4
+    move x:(r2)+,x1
+    add x1,b
+    move b1,r1
+    move x:(r3+$2),a
+    move x:(r1),x1
+    move x1,x:(r3+$4)
+    lsr #$14,a              ;       0..7
+    lsl #$3,a
+    move r3,b
+    add a,b
+    move x:(r2)+,x1
+    add x1,b
+    move b1,x:(r3+$5)
+; === the sample: the phase, and to the mode's code with it in x0 and a1
+join:
+    lua (r3+$20),r2
+    move x:(r3+$1),x1
+    move x:(r2),a
+    add x1,a
+    move a1,x:(r2)+           ;       the new phase (wraps in a1)
+    move x:(r2)+,b
+    move b1,r1
+    move a1,x0
+jumpm:
+    bra r1                  ;       @to pulse wave noise tri pwm cmb5 cmb6 noise23
+; --- Mode 1, the GB's wave: nibble i of the chosen wave, i = the phase's top five bits
 wave:
-    move x:(r3+$a),a
-    lsr #$14,a              ; w 0..7
-    lsl #$3,a               ; 8 w
-    move x:(r3+$9),b
-    lsr #$2,b               ; i / 4
-    add b,a
-    move r3,b
-    add a,b
-    add #<$24,b
-    move b1,r2
-    move x:(r3+$9),a
-    move x:(r3+$19),x1
-    and x1,a
-    lsl #$2,a               ; 4 (i & 3)
-    move a1,x0
-    move x:(r2),a           ; the word
-    lsr x0,a
-    move x:(r3+$12),x1
-    and x1,a                ; the nibble
-nib:
-    lsl #$14,a              ; nibble << 20 
-    move x:(r3+$11),x1
-    sub x1,a                ; centred on 7.5
-    bra out
-; --- NES noise: bit 0 of the 15-bit LFSR
-noise:
-    move x:(r3+$6),a
-    move x:(r3+$17),x1
-    and x1,a
-    move x:(r3+$10),b
-    move x:(r3+$f),x0
-    tst a
-    tne x0,b
-    tfr b,a
-    bra out
-; --- NES triangle: step i -> 15 - i (i < 16), i - 16 (i >= 16)
-tri:
-    move x:(r3+$9),a
-    move x:(r3+$12),x1
-    and x1,a                ; i & 15
-    move a1,x0
-    move x:(r3+$12),b
-    sub x0,b                ; 15 - (i & 15)
-    move x:(r3+$9),a
-    move x:(r3+$1e),x1
-    and x1,a                ; 0 in the first half
-    tst a
-    move x0,a               ; second half: i & 15 (moves keep the flags)
-    teq b,a                 ; first half: 15 - (i & 15)
-    bra nib
-; --- SID noise: the top 8 bits of the 23-bit LFSR as a level
-noise23:
-    move x:(r3+$7),a
-    lsr #$f,a
-    move x:(r3+$16),x1
-    and x1,a                ; 0..255
-    lsl #$10,a
-    move x:(r3+$10),x1
+    move x0,a
+    lsr #$15,a              ;       i / 4: the word
+    move x:(r3+$5),x1
     add x1,a
-; --- Level
-out:
-    move a,x0
+    move a1,r1
+    move x0,b
+    lsr #$13,b
+    move x:(r3+$d),y1
+    lsl #$2,b               ;       4 i
+    and y1,b                ;       4 (i & 3), with bit 3 and 2 of 15: 0, 4, 8 or 12
+    move b1,x1
+    move x:(r1),a           ;       the word
+    lsr x1,a
+    and y1,a                ;       the nibble
+    bra nib
+; --- Mode 3, the NES's triangle: step i -> 15 - i (i < 16), i - 16 (i >= 16)
+tri:
+    move x0,a
+    lsr #$13,a
+    move x:(r3+$d),y1
+    and y1,a                ;       i & 15
+    tfr x0,b
+    tst b
+    eor y1,a ifpl           ;       the first half: 15 - (i & 15)
+nib:
+    lsl #$14,a              ;       nibble << 20
+    move x:(r3+$c),x1
+    sub x1,a                ;       centred on 7.5
+    bra out
+; --- Mode 2, the NES's noise: the 15-bit register steps when the step (32 a period) has changed; its bit 0
+noise:
+    move x0,a
+    lsr #$13,a
+    move a1,y1              ;       the step
+    move x:(r3+$7),x1
+    eor x1,a
+    move x:(r3+$6),b
+    beq nbit
+    move y1,x:(r3+$7)
+    move b1,x0              ;       s
+    move x:(r3+$3),y0
+    lsr y0,b                ;       s >> tap
+    move b1,x1
+    move x0,a
+    eor x1,a                ;       s ^ (s >> tap)
+    move x:(r3+$f),x1
+    and x1,a                ;       the feedback bit
+    lsl #$e,a               ;       -> bit 14
+    move x0,b
+    lsr b                   ;       s >> 1
+    move a1,x1
+    or x1,b
+    move b1,x:(r3+$6)           ;       the new state (15 bits)
+nbit:
+    lsr b                   ;       its bit 0
+    move x:(r3+$b),a
+    move x:(r3+$a),x1
+    tfr x1,a ifcs
+    bra out
+; --- Mode 7, the SID's noise: the 23-bit register (bit 22 ^ bit 17) steps when the even step (16 a period) has
+;     changed; its top 8 bits the level
+noise23:
+    move x0,a
+    lsr #$14,a
+    move a1,y1              ;       the even step
+    move x:(r3+$9),x1
+    eor x1,a
+    move x:(r3+$8),b
+    beq n23
+    move y1,x:(r3+$9)
+    move b1,x0              ;       s
+    lsr #$11,b              ;       s >> 17
+    move b1,x1
+    move x0,a
+    lsr #$16,a              ;       s >> 22
+    eor x1,a
+    move x:(r3+$f),x1
+    and x1,a                ;       bit 22 ^ bit 17
+    move a1,x1
+    move x0,b
+    lsl b                   ;       s << 1
+    or x1,b
+    move x:(r3+$10),x1
+    and x1,b                ;       keep 23 bits
+    move b1,x:(r3+$8)
+n23:
+    lsl b                   ;       bits 22..15 at the top of the word
+    move b1,a
+    move x:(r3+$11),x1
+    and x1,a
+    move x:(r3+$b),x1
+    add x1,a
+    bra out
+; --- Mode 6, the SID's pulse with triangle: ((phase >> 11) & $fff) ^ (msb ? $fff : 0)
+cmb6:
+    move x0,a
+    lsr #$b,a
+    move x:(r3+$e),x1
+    and x1,a
+    tfr x0,b
+    tst b
+    eor x1,a ifmi           ;       $fff the other way in the second half
+    bra cmb
+; --- Mode 5, the SID's pulse with saw: the 12-bit saw
+cmb5:
+    move x0,a
+    lsr #$c,a
+cmb:
+    move a1,y1              ;       the wave, 12 bits
+    tfr y1,b
+    lsr b
+    move b1,x1
+    and x1,a                ;       wave & (wave >> 1): the hollow combination
+    move x0,b
+    lsr b
+    move b1,x1
+    tfr x1,b                ;       the phase / 2, a clean positive number
+    move x:(r3+$2),x1
+    cmp x1,b
+    clr a ifge              ;       gated by the pulse: none after the width
+    lsl #$c,a               ;       12 bits -> the top of the word
+    move x:(r3+$b),x1
+    add x1,a                ;       centred: 0..$fff000 -> +-
+    bra out
+; --- Mode 4, the SID's pulse: high while phase / 2 < Shape; Mode 0, the NES's: while it is under the duty
+pwm:
+    move x:(r3+$2),y1
+    bra pw
+pulse:
     move x:(r3+$4),y1
-    mpy x0,y1,a
-    asr #$2,a,a             ; an oscillator's level: a quarter of the word
-    tfr a,b
+pw:
+    move x0,b
+    lsr b
+    move b1,x1
+    tfr x1,b                ;       the phase / 2, a clean positive number
+    cmp y1,b
+    move x:(r3+$a),a
+    move x:(r3+$b),x1
+    tfr x1,a ifge           ;       low after the threshold
+; === Level. A mode leaves its value in a1, as the word is (what is over it does not count)
+out:
+    move a1,x0
+    move x:(r3+$12),y1
+    mpy x0,y1,b             ;       an oscillator's level: a quarter of the word
     move r3,a
-    move x:(r3+$1f),x0
+    move x:(r3+$13),x0
     add x0,a
-    move a1,r3              ; r3 -> past the data
-    nop                     ; the next module's word 0 goes here
+    move a1,r3
+    nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out
