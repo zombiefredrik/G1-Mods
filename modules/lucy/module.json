@@ -31,6 +31,7 @@
   ],
   "notes": "New in G1-Mods, a prototype: no clock input yet (it is the master), no level or offset a channel. Control rate, one channel a tick: a channel moves 6,000 times a second, so an edge is within 167 microseconds of where it should be, and a channel is up to 125 microseconds after the first. A channel's place in a pair of steps is 48 bits. The three knobs of a pattern each work out where the pattern's count starts, (Rot * Fill) mod Steps, from the other two's values in the module's record. Wave is a branch by a register, the shape's distance written by the knob's routine. The chaos is 24 bits and r stays under 4, so it never reaches 0 (where it would stay): at Width 127 it goes from 0.006 to 0.999. 223 words of code, 118 of X; 236 cycles on its dearest tick, a quarter of that a sample.",
   "patch_notes": {
-    "lucy.pch": "120 beats a minute: Out 1 a beat, Out 2 eighths, Out 3 sixteenths with triplet swing, Out 4 sixteenths in the pattern of 3 in 8; on the synth's four outputs."
+    "lucy.pch": "120 beats a minute: Out 1 a beat, Out 2 eighths, Out 3 sixteenths with triplet swing, Out 4 sixteenths in the pattern of 3 in 8; on the synth's four outputs.",
+    "lucy-chaos.pch": "The chaos as a line: channel 1 (sixteenths, Chaos, eight steps) into an oscillator's pitch, channel 2 (Down, 5 in 8) its level, channel 3 (a beat, Glide) its pulse width. Loop is at 3, so the five notes are the same every bar; Loop 0 lets it run free, another number is another line, and 1 Width is how wild."
   }
 }

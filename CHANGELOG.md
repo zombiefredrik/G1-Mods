@@ -18,6 +18,9 @@ line here, in the same commit (see `CLAUDE.md`).
   272 told the OS; the package 120 bytes more. `check_lucy.py`, eleven checks, OK: each of 75 steps within
   0.0004 of the map on the step before, two values in turn at Width 0, a glide's end where the next
   starts, and the chaos the same every round with Loop on.
+  `lucy-chaos.pch` to hear it: the chaos into an oscillator's pitch, a pattern of 5 in 8 as its level, a
+  glide on its pulse width; with Loop at 3 the bench reads the same five notes every bar, at 0 no two bars
+  alike.
 - [Tests] zombieFredrik, Claude: **the whole suite with Op4 and Lucy as they are now: 53 tests, 52 OK and
   `check_acid.py`'s KBT case, which is the entry below** (run before its fix; alone after it: OK). Both
   panel tests once more with `G1MODS_TABLE=top` and the two new modules in the build: 19 checks and
