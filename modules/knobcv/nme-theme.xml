@@ -1,0 +1,22 @@
+	<module component-id="m119" width="255" height="45">
+		<name>KnobCV</name>
+		<label x="20" y="8">In</label>
+		<connector x="18" y="22" size="13" class="cCONTROL">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="80" y="3">Knob</label>
+		<knob x="82" y="15" size="20">
+			<parameter component-id="p1" alt="knob" />
+		</knob>
+		<textDisplay x="108" y="19" width="24" height="14">
+			<parameter component-id="p1" alt="knob" />
+		</textDisplay>
+		<label x="150" y="3">Amount</label>
+		<knob x="156" y="15" size="20">
+			<parameter component-id="p2" alt="amount" />
+		</knob>
+		<label x="222" y="8">Thru</label>
+		<connector x="228" y="22" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="thru" />
+		</connector>
+	</module>

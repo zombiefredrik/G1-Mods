@@ -1,0 +1,30 @@
+{
+  "frame": "frame8",
+  "sub": 38,
+  "name": "KnobCV",
+  "fullname": "A CV that turns a knob",
+  "summary": "A CV on the parameter a panel knob is assigned to: the parameter follows In around the value it has, by Amount of its range. In, In thru; Knob and Amount. A prototype.",
+  "kind": "control",
+  "author": "zombieFredrik",
+  "licence": "MIT",
+  "version": "0.1.0",
+  "nme_after": 118,
+  "micro": false,
+  "tests": [
+    "check_knobcv.py"
+  ],
+  "about": [
+    "Assign a panel knob to any parameter of the patch (Assign on the G1, the knobs' window in the editor), set Knob to that knob's number, and patch a control signal into In: the parameter moves with it. So a parameter with no input of its own gets one: a bank, an algorithm, a rate, a filter's type.",
+    "The parameter swings around the value it has in the patch, which stays as it is: turning the knob (or the parameter in the editor) moves the centre, and with In at 0 or Amount at 0 the parameter is where it was. Amount is how far: at 127, In at +64 units is the parameter's whole range up, at -64 the whole range down; the value stops at the parameter's ends.",
+    "It is a knob's turn, not an audio path: the value has the parameter's own steps (128 at most), and it goes through the synth's processor, some hundreds of times a second at most. For sweeps at an LFO's pace and for steps from a sequencer, not for audio rate."
+  ],
+  "usage": [
+    "A sequencer's row into In, Knob at the knob assigned to an oscillator's waveform or a filter's type: a step chooses it.",
+    "A slow LFO into In, Knob at the knob assigned to Wave's Bank or Op4's Algo, Amount to taste.",
+    "Lucy's Chaos into In with Steps and Loop: a line of values on any parameter, the same every bar."
+  ],
+  "notes": "A prototype (2026-12-11, Fredrik's idea). One knob a patch moves one parameter, so one module in a patch a knob; in the poly section the first voice's In counts. A knob assigned to a morph group is left alone for now, and so is a knob assigned to nothing. The editor is not told, and the patch does not change: the value goes to the DSP only, with the OS's own routine, as a knob's turn does before it is stored. The 68k reads the module's word from the OS's main loop (as Note Out and CtrlSend do, whose polls this one is chained with) and acts only when the value to give has changed, for one module a turn. A parameter it turned and no longer does (Knob turned to another knob, the knob assigned to something else, the module deleted) gets its own value back. What it cannot know: some parameters are worked out together from the patch's values (an oscillator's coarse and fine pitch are one frequency), so when the other of such a pair is turned, by hand or by a second KnobCV, the one this module turned is at its own value again until In next moves; two KnobCVs on such a pair: the last to move wins. 708 bytes of 68k code more than the first build's, 882 with its state; the DSP side is 8 words.",
+  "patch_notes": {
+    "knobcv.pch": "A Constant into In, knob 1 assigned to an oscillator's coarse pitch: turn the Constant and the pitch follows in semitones; turn Amount to 0 and it is back."
+  }
+}

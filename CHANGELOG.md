@@ -5,6 +5,32 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [KnobCV] zombieFredrik, Claude: **a new module, a prototype: a CV that turns a knob** (frame8's variant
+  38; Fredrik's idea: "tänk om man kunde assigna en ratt på panelen ... sen gör vi en modul CTRL-to-Knob",
+  and "en attenuator och sen svänga från där ratten står"). In, In thru; Knob (1-18) and Amount. The
+  parameter the panel's knob Knob is assigned to in the patch's knob map follows In around the value it
+  has, by Amount of its range (In at +64 units and Amount at 127: the whole range up), kept to its ends.
+  So any parameter gets an input: a bank, an algorithm, a rate, a filter's type. **How:** the DSP leaves
+  In times Amount as a whole number of 127ths (8 words of code); `knobcv_poll.s`, chained on the main
+  loop's first call with Note Out's and CtrlSend's polls and written after them, reads that word, looks
+  the knob up in the slot's knob table (`+$5C36`, four bytes a knob), takes the parameter's own value
+  from its module's record and its maximum from the type table, and gives the sum to the OS's own
+  "to the DSP" routine (`$10D8D8`, the one system/panel uses): the value in the patch stays, the editor
+  is told nothing, and at Amount 0 the parameter is where it was. It acts only when the value to give or
+  the parameter's own value has changed, for one module a turn; a parameter it no longer turns (Knob
+  turned, the knob assigned anew, the module deleted) gets its own value back; a knob on a morph group
+  is left alone for now. A type's parameter count guards the knob table's entry. 882 bytes with its
+  state; the package 1,210 bytes more. **Its limit, found by its own test:** parameters worked out
+  together from the patch's values (an oscillator's coarse and fine pitch) undo each other: when the
+  other of the pair is turned, by hand or by a second KnobCV, this one's is at its own value until In
+  next moves. `check_knobcv.py`, eleven checks, OK: +31 and -32 semitones for In at +16 and -16 units,
+  half at Amount 64, the parameter's two ends, another knob, the Constant and Amount and the parameter
+  itself turned while it plays, what it no longer turns coming back, in the common section with one and
+  four voices, two in a patch on two modules, noise in the RAM at three seeds, `knobcv.pch`.
+  **Seen on the way, in Note Out and CtrlSend:** each writes its thru output after the nop slot from
+  y0 or y1, which the next module's word 0 (run in that slot) may write: CtrlSend's word 0 loads y0,
+  so a Note Out before a CtrlSend, or before another Note Out, puts the next module's input on its
+  thru. KnobCV keeps its thru in b, which a word 0 never writes. Not changed in the two here.
 - [Tests] zombieFredrik, Claude: **the whole suite with Lucy as she is now and the start option in the
   tree: 53 tests, all OK** (`check_micro.py` has no Micro image here and says so). Four images with the
   local banks, 369,740 bytes each: `all`, `all+panel` with `G1MODS_TABLE=top`, `all+panel`, and the
