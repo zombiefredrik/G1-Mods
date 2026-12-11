@@ -34,14 +34,14 @@ SEED = 0x1F3A5                                  # the lane's own part of a loope
 CHAOS_R = lambda width: (3.25 + 0.75 * width / 128) / 4
 CHAOS_START = W(0.35)                           # where the chaos is when the patch starts
 NAMES = (
-    "PCLK PRST TJ GEN PULSES GI GMIN HH HL GC LOOP CLCG NDA NDB NDC FRAC NEW TACT TRND OUTW NWORDS DH "
-    "DL PHS PHI PLO GENB SEEN SP RA RB REG STEPS FILL CNT ACC0 ACC SEEDK NSC PROB CR CZ CZP RV ACT "
-    "WAVE WIDTH").split()
+    "PHF PLV RHF RLV TJ PEND REND PULSES GI GMIN HH HL LOOP CLCG P FRAC NEW FIRST TACT TRND OUTW ND0 ND1 ND2 "
+    "ND3 ND4 ND5 ND6 ND7 PROB TPROB LOOPK LOOPZ DH DL PHS PHI PLO SEEN SP RA RB REG STEPS FILL CNT ACC0 ACC "
+    "NSC CR CZ CZP RV ACT WAVE WIDTH").split()
 
 
 def shapes():
     """Wave's eight shapes as the code takes them: each one's distance, in words, from the branch that goes to it,
-    and the three turns' from theirs (lucy.asm's labels)."""
+    and the eight turns' from theirs (lucy.asm's labels)."""
     place, n = {}, 0
     for line in open(ASM):
         c = line.split(";")[0].strip()
@@ -50,7 +50,10 @@ def shapes():
         elif c:
             n += 1
     return ([place[l] - place["jumpw"] for l in ("gate", "down", "up", "tri", "sine", "rnd", "chaos", "glide")],
-            [place[l] - place["jumpt"] for l in ("ta", "tb", "tc")])
+            [place[l] - place["jumpt"] for l in TURNS])
+
+
+TURNS = ("tclock", "tstart", "tplace", "tstep", "tpattern", "tdice", "tchaos", "tshape")
 
 
 def words(*pairs):
@@ -115,12 +118,17 @@ def build(b, new_type):
     r, wave, width, phase, swing, steps, fill, rot, prob, loop = DEFAULTS
     s = SWING[swing]
     d = advance(RATES[r][1])
-    values = dict(TJ=turns[0], NDA=turns[1], NDB=turns[2], NDC=turns[0], GEN=1, LOOP=loop << 16, GI=W(GUESS), GMIN=16,
-                  CLCG=0x0343FD, NWORDS=len(NAMES), DH=d[0], DL=d[1], PHS=phase << 16, SP=W(s), RA=W(1 / (1 + s)),
+    loopk = lambda v: (v << 16) + SEED                  # Loop's first dice: its number and the lane's own
+    loopz = lambda v: (loopk(v) >> 2) + 0x200000        # and its chaos: a quarter of that and a quarter
+    values = dict(TJ=turns[0], **{f"ND{i}": turns[(i + 1) % len(turns)] for i in range(len(turns))},
+                  RHF=1,                                 # a start when the patch starts: its Rst seen high, low before
+                  HH=0x600000,                           # far into the pulse: the start waits for the clock's first
+                  LOOP=loop << 16, LOOPK=loopk(loop), LOOPZ=loopz(loop), GI=W(GUESS), GMIN=16,
+                  CLCG=0x0343FD, DH=d[0], DL=d[1], PHS=phase << 16, SP=W(s), RA=W(1 / (1 + s)),
                   RB=W(1 / (4 * (1 - s))), REG=0x400000, STEPS=(steps + 1) << 16, FILL=min(fill, steps + 1) << 16,
                   CNT=0x7E0000, ACC0=((rot * min(fill, steps + 1)) % (steps + 1)) << 16, PROB=prob << 16,
                   WAVE=shape[wave], WIDTH=width << 16, CR=W(CHAOS_R(0)) + width * step, CZ=CHAOS_START, CZP=CHAOS_START,
-                  SEEDK=SEED, NSC=SEED)
+                  NSC=SEED)
     x_init = [0] * len(NAMES)
     for n, v in values.items():
         x_init[at[n]] = v
@@ -133,5 +141,7 @@ def build(b, new_type):
               Param("Steps", 31, at["STEPS"], routine=pattern("steps")),
               Param("Fill", 32, at["FILL"], routine=pattern("fill")),
               Param("Rot", 31, at["ACC0"], routine=pattern("rot")),
-              Param("Prob", 127, at["PROB"], frac), Param("Loop", 127, at["LOOP"], frac)]
+              Param("Prob", 127, at["PROB"], frac), Param("Loop", 127, at["LOOP"], routine=several(
+                  (at["LOOP"], frac3), (at["LOOPK"], frac3 + f" 0680 {SEED:08x}"),     # addi.l #SEED,d0
+                  (at["LOOPZ"], frac3 + f" 0680 {SEED:08x} e480 0680 00200000")))]  # asr.l #2,d0 / addi.l #$200000,d0
     control_type(b, new_type, ASM, x_init, params)

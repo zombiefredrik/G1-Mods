@@ -5,6 +5,20 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Lucy] zombieFredrik, Claude: **A lane at 88 cycles on its dearest tick where it was 170** (102 told the
+  OS, about 3 % of a DSP; it was 196, 6 %): four lanes cost about what the four-channel Lucy did. Fredrik:
+  "sure .. kör". Half of a lane was the clock's edges and guess, done every tick; now every tick only counts
+  the ticks Clk has been high and notes whether Rst has (a word each, which a turn takes), and writes the
+  output, and the work is eight turns, one a tick: the clock, a start, the place, the step, the pattern, the
+  dice, the chaos, the shape. A lane moves 3,000 times a second (it was 8,000): an edge is within 333
+  microseconds of where it should be, and lanes on one clock in one patch are in step. **The pulse's
+  phase is kept:** the clock's turn sees a pulse up to a round late, so it starts the guess at the ticks
+  Clk has been high (a pulse is wider than a round) and trims it by where it had come at the edge; without
+  that x48's steps were 10.0 to 11.0 ms apart, with it 10.33 to 10.67 (10.42). Loop's routine works out a
+  round's first dice and chaos on the 68k; Prob's compare is in the chaos's turn. `check_lucy.py`, sixteen
+  checks, OK at the tolerances it had; `lucy-chaos.pch` plays the same notes; `lucy-talks.pch` loads and
+  plays. Not on a real G1.
+
 - [Web] zombieFredrik, Claude: **the "played on a real G1" marks are back** (Javier asked: while the
   hang at start-up on the Key is not found, they are what helps most someone about to flash a real
   G1). His `real_g1` in a `module.json` again, now a text of why a module has not played on a real G1

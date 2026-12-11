@@ -27,7 +27,7 @@
     <parameter component-id="m9" index="8" name="morph:prob" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m10" index="9" name="morph:loop" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="6.0" />
+    <attribute name="cycles" type="double" value="3.3" />
     <attribute name="x-mem" type="double" value="0.5" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.0" />

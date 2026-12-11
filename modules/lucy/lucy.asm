@@ -14,7 +14,10 @@
 ; two pulses the place goes on by how far into the pulse it is, which is a guess: the ticks the
 ; last pulse took, kept as their inverse and trimmed at every pulse by where the guess had come
 ; (twice as far or half as far at most at a time: a new tempo is found in a few pulses). The
-; guess never takes the place past the next pulse's: a late pulse is waited for.
+; guess never takes the place past the next pulse's: a late pulse is waited for. A start (Rst,
+; and the patch's own) puts the lane at its pattern's beginning, less how far into the pulse the
+; guess is, so the next pulse takes it on from the beginning (after a clock that stood: from its
+; first pulse).
 ; Swing makes the pair's second step start later (and shorter). At each new step the pattern goes
 ; one place on: Fill of its Steps sound, spread evenly (the count goes Fill up and Steps down, a
 ; step sounds when the count is under Fill), starting from Rot's place, which the knobs' routines
@@ -27,133 +30,158 @@
 ; from 3.25, two values in turn, by four and eight to chaos from about 3.57, to 3.99. With Loop
 ; on, a pattern's first step starts the lane's dice and its chaos from Loop's number: every
 ; round of the pattern is the same, for Prob, Rnd, Chaos and Glide.
-; A module costs what its dearest tick costs. Every tick has the two edges and the pulse's
-; guess; the lane's own work is three turns, one a tick: 0 its place and which step of the pair
-; it is in, and how far; 1 a new step's place in the pattern and its dice; 2 the chaos a step on,
-; the shape and the level. So the lane moves 8,000 times a second: an edge is within 125
-; microseconds of where it should be.
-; X data (47 words):
-; [0] Clk as it was, [1] Rst as it was, [2] this tick's turn, as its distance from the jump,
-; [3] the starts so far, [4] the pulses so far, [5] 64 / the ticks a pulse, as it is guessed,
-; [6] the least that guess may be, [7] half of how far into the pulse it is, by that guess,,
-; [8] and its low word, [9] how far into the pulse, 1 at most: what the lane goes by, [10] Loop,
-; [11] $0343fd: the dice's multiplier, [12] the turn after the first,, [13] after the second,,
-; [14] and after the third: the first, [15] how far into its step the lane is,
-; [16] not 0: the step is a new one,
-; [17] a new step: whether it sounds, by the pattern and Prob,, [18] and its throw for Rnd,
-; [19] the output, [20] the words of all this data,
-; [21] the lane: how far a pulse takes it, a 64th of that, a pair of steps 2,,
-; [22] and that's low word,, [23] Phase,,
-; [24] its place in a pair of steps at the last pulse, -1..1,, [25] and that place's low word,,
-; [26] the start it has seen,, [27] the pulses it has seen,,
-; [28] Swing: where the second step starts,, [29] 1 / the first step's length,,
-; [30] a quarter of 1 / the second's,, [31] which step of the pair it was in,, [32] Steps,,
-; [33] Fill,, [34] the step of the pattern,, [35] the pattern's count at Rot's place,,
-; [36] the pattern's count,, [37] the lane's own part of a round's first dice,, [38] its dice,,
-; [39] Prob,, [40] Width as the chaos's r, a quarter of it,, [41] the chaos's value this step,,
-; [42] and the step before,, [43] Rnd's value,, [44] whether the step sounds,, [45] Wave,,
-; [46] Width.
+; A module costs what its dearest tick costs. Every tick keeps whether Clk and Rst have been high
+; since their turns, and where they are; a turn takes a rising edge from those (a pulse is lost
+; only if it falls and rises again within a round, a clock of more than 3,000 pulses a second),
+; and the tick writes the output; the lane's own work is eight turns, one a tick: 0 the clock (a pulse trims the
+; guess; else the guess goes on), 1 a start, 2 the place, 3 which step of the pair and how far, 4
+; a new step's place in the pattern, 5 its dice, 6 the chaos a step on, 7 the shape and the
+; level. So the lane moves 3,000 times a second: an edge is within 333 microseconds of where it
+; should be, and lanes on one clock in one patch are in step with each other.
+; X data (56 words):
+; [0] 1: Clk was high since the clock's turn, [1] Clk now, [2] the same for Rst,,
+; [3] and Rst now, [4] this tick's turn, as its distance from the jump,
+; [5] Clk at the clock's last turn, [6] Rst at the start's last turn, [7] the pulses so far,
+; [8] 64 / the ticks a pulse, as it is guessed, [9] the least that guess may be,
+; [10] half of how far into the pulse it is, by that guess,, [11] and its low word, [12] Loop,
+; [13] $0343fd: the dice's multiplier, [14] the place less Phase,
+; [15] how far into its step the lane is, [16] not 0: the step is a new one,
+; [17] 0: the pattern's first step, [18] a new step: whether it sounds, by the pattern and Prob,,
+; [19] and its throw for Rnd, [20] the output, [21] the turn after the clock's,
+; [22] the turn after the start's, [23] the turn after the place's,
+; [24] the turn after the step's, [25] the turn after the pattern's,
+; [26] the turn after the dice's, [27] the turn after the chaos's,
+; [28] the turn after the shape's, [29] Prob, [30] a new step's throw for Prob,
+; [31] Loop's number and the lane's own: a round's first dice, [32] and its chaos,
+; [33] the lane: how far a pulse takes it, a 64th of that, a pair of steps 2,,
+; [34] and that's low word,, [35] Phase,,
+; [36] its place in a pair of steps at the last pulse, -1..1,, [37] and that place's low word,,
+; [38] the pulses it has seen,, [39] Swing: where the second step starts,,
+; [40] 1 / the first step's length,, [41] a quarter of 1 / the second's,,
+; [42] which step of the pair it was in,, [43] Steps,, [44] Fill,, [45] the step of the pattern,,
+; [46] the pattern's count at Rot's place,, [47] the pattern's count,, [48] the lane's dice,,
+; [49] Width as the chaos's r, a quarter of it,, [50] the chaos's value this step,,
+; [51] and the step before,, [52] Rnd's value,, [53] whether the step sounds,, [54] Wave,,
+; [55] Width.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
-    move x:(r3),x1          ;       Clk as it was
+    move r3,r2
+    move #$1,x0
     move x:$0,a             ; @in0  Clk
-    move #$7f,x0
-    clr b
-    tst a
-    tgt x0,b
-    move b1,x:(r3)
-    sub x1,b
-    move b1,y1              ;       y1 above 0: Clk's rising edge, a pulse
-    move x:(r3+$1),x1          ;       Rst as it was
+    tst a x:(r2),b
+    add x0,b ifgt
+    move b1,x:(r2)+          ;       the ticks Clk has been high since the clock's turn
+    move a,x:(r2)+           ;       and Clk now
     move x:$0,a             ; @in1  Rst
-    clr b
-    tst a
+    tst a x:(r2),b
     tgt x0,b
-    move b1,x:(r3+$1)
-    sub x1,b                ;       above 0: Rst's rising edge
-    ble nors
-    move x:(r3+$3),b            ;       a new start (the pulse it is in goes on: the steps stay on the pulses)
-    add #<$1,b
-    move b1,x:(r3+$3)
-nors:
-; --- how far into the pulse: a pulse puts it at 0 and trims the guess of a pulse's length by where it had come
-    move x:(r3+$5),y0
-    move x:(r3+$7),b
-    move y1,a
+    move b1,x:(r2)+          ;       the same for Rst
+    move a,x:(r2)+
+    move x:(r2)+,x1
+    move x1,r1
+jumpt:
+    bra r1                  ;       @to tclock tstart tplace tstep tpattern tdice tchaos tshape
+; === turn 0: the clock. A pulse trims the guess by where it had come and counts; else the guess goes on
+tclock:
+    move x:(r3+$15),x1
+    move x1,x:(r3+$4)
+    move x:(r3+$1),a
+    move x:(r3),y1           ;       the ticks Clk was high since the last round
+    move x:(r3+$5),b
+    tst b
+    move #$0,b
+    teq y1,b                ;       a pulse: high since the last round, and low at it
     tst a
+    move #$0,a
+    tgt x0,a
+    move a1,x:(r3+$5)          ;       Clk at this round
+    move #$0,x1
+    move x1,x:(r3)
+    move x:(r3+$8),y0
+    move x:(r3+$a),a
+    move x:(r3+$b),a0
+    tst b
     ble nopulse
-    move x:(r3+$4),a
-    add #<$1,a
-    move a1,x:(r3+$4)
-    move b1,x0              ;       h, half of how far it had come by the guess (1 is on time)
+    move #$8,b
+    sub y1,b
+    move b,x1
+    mac x1,y0,a             ;       on by the ticks from the last round to the pulse's edge
+    move x:(r3+$7),b
+    add #<$1,b
+    move b1,x:(r3+$7)
+    move a1,x0              ;       h, half of how far it had come by the guess (1/2 is on time)
     mpy -y0,x0,b
     add y0,b
     asl b                   ;       the guess times 2 (1 - h): right at once when it was right, by halves or doubles else
-    move x:(r3+$6),x0
+    move x:(r3+$9),x0
     cmp x0,b
     tlt x0,b                ;       never 0: it would stay there
     move b,x0
-    move x0,x:(r3+$5)
-    clr b
+    move x0,x:(r3+$8)
+    mpy x0,y1,a             ;       and how far into this pulse: the ticks since its edge (a pulse is wider than
+                            ;       a round, so Clk is still high), by the new guess
     bra kept
 nopulse:
-    move x:(r3+$8),b0
-    move y0,a
-    asr #$7,a,a
-    add a,b                 ;       a tick on by the guess,
+    move #$8,x0
+    mpy y0,x0,b             ;       the round's eight ticks on by the guess (a tick is GI / 128)
+    add b,a
     move #$60,x0
-    cmp x0,b
-    tgt x0,b                ;       held at 1 1/2: a pulse that late says the guess is twice too fast
+    cmp x0,a
+    tgt x0,a                ;       held at 1 1/2: a pulse that late says the guess is twice too fast
 kept:
-    move b1,x:(r3+$7)
-    move b0,x:(r3+$8)
-    asl b
-    move b,x0               ;       how far into the pulse, held at 1: a late pulse is waited for
-    move x0,x:(r3+$9)
-    move x:(r3+$2),a
-    move a1,r1
-jumpt:
-    bra r1                  ;       @to ta tb tc
-; === turn 0: the lane's place in a pair of steps, from the pulses and how far into this one; which step, how far
-ta:
-    move x:(r3+$c),x1
+    move a1,x:(r3+$a)
+    move a0,x:(r3+$b)
+    bra tail
+; === turn 1: a start: the pair's beginning, less how far into the pulse it is
+tstart:
+    move x:(r3+$16),x1
+    move x1,x:(r3+$4)
+    move x:(r3+$3),a
+    move x:(r3+$2),b
+    move x:(r3+$6),x1
+    sub x1,b                ;       a start: Rst was high since the last round, and low at it
+    tst a
+    move #$0,a
+    tgt x0,a
+    move a1,x:(r3+$6)
+    move #$0,x1
     move x1,x:(r3+$2)
-    lua (r3+$15),r2
-; --- the place in a pair of steps, from the pulses and how far into this one
+    tst b
+    ble tail
+    move x:(r3+$a),a
+    asl a
+    move a,x1               ;       how far into the pulse, held at 1
+    move x:(r3+$21),y0
+    mpy x1,y0,b
+    asl #$6,b,b
+    move #$80,a
+    sub b,a                 ;       so the lane is at the beginning now, and the next pulse takes it on from there
+    move a1,x:(r3+$24)
+    move a0,x:(r3+$25)
+    move x:(r3+$7),x0
+    move x0,x:(r3+$26)          ;       the pulses so far seen,
+    move #$40,x0
+    move x0,x:(r3+$2a)           ;       neither step yet,
+    move #$7e,x0
+    move x0,x:(r3+$2d)           ;       and the pattern's last step, so the next is its first
+    bra tail
+; === turn 2: the place in a pair of steps, from the pulses and how far into this one
+tplace:
+    move x:(r3+$17),x1
+    move x1,x:(r3+$4)
+    lua (r3+$21),r2
     move x:(r2)+,y0
     move x:(r2)+,y1
     move x:(r2)+,x1
     move r2,r1
     move x:(r2)+,a
     move x:(r2)+,a0
-    move x:(r2)+,b
-    move x:(r3+$3),x0
-    cmp x0,b
-    beq going
-    move x:(r3+$9),y1            ;       (y1: DL is not wanted here; x0 is the starts, kept below)
-    mpy y1,y0,b             ;       a new start: the pair's beginning, less how far into the pulse it is (so
-    asl #$6,b,b             ;       the lane is at the beginning now, and the next pulse takes it on from there:
-    move #$80,a             ;       after a stopped clock, the beginning is at the clock's first pulse),
-    sub b,a
-    move a1,x:(r1)+
-    move a0,x:(r1)+
-    move x0,x:(r1)+
-    move x:(r3+$4),x0
-    move x0,x:(r1)          ;       the pulses so far seen,
-    lua (r2+$4),r1
-    move #$40,x0
-    move x0,x:(r1)          ;       neither step yet,
-    lua (r2+$7),r1
-    move #$7e,x0
-    move x0,x:(r1)          ;       and the pattern's last step, so the next is its first
-    bra placed
-going:
-    move x:(r3+$4),x0
+    move x:(r3+$7),x0
     move x:(r2),b
     cmp x0,b
     beq placed
-    move x0,x:(r2)        ;       a pulse since its last turn: the place goes what a pulse takes it on,
+    move x0,x:(r2)         ;       a pulse since the last round: the place goes what a pulse takes it on,
     move y0,b
     move y1,b0
     asl #$6,b,b
@@ -161,16 +189,23 @@ going:
     move a1,x:(r1)+         ;       wrapped: a pair is -1..1
     move a0,x:(r1)+
 placed:
-    move (r2)+
-    move x:(r3+$9),x0
-    mpy y0,x0,b             ;       and from there by how far into this pulse it is
+    move x:(r3+$a),b
+    asl b
+    move b,x0               ;       and from there by how far into this pulse it is (held at 1)
+    mpy y0,x0,b
     asl #$6,b,b
     add b,a
     move a1,y1
     tfr y1,b
     sub x1,b
-    move b1,x0              ;       p: the place less Phase (Phase makes it later), wrapped
-; --- which step of the pair, and how far into it (y0): Swing puts the second step's start at SP
+    move b1,x:(r3+$e)             ;       the place less Phase (Phase makes it later), wrapped
+    bra tail
+; === turn 3: which step of the pair, and how far into it: Swing puts the second step's start at SP
+tstep:
+    move x:(r3+$18),x1
+    move x1,x:(r3+$4)
+    move x:(r3+$e),x0
+    lua (r3+$27),r2
     move x:(r2)+,y1
     tfr x0,a
     sub y1,a                ;       p - SP: below 0 in the first step
@@ -192,23 +227,20 @@ first:
     clr b
 which:
     asl #$2,a,a
-    move a,y0               ;       y0: how far into the step, 0..1
-    move x:(r2),x1         ;       the step it was in,
-    cmp x1,b
-    move b1,x:(r2)+         ;       and is in now
-    move y0,x:(r3+$f)
+    move a,x:(r3+$f)           ;       how far into the step, 0..1
+    move x:(r2),x1          ;       the step it was in,
+    move b1,x:(r2)+          ;       and is in now
     sub x1,b
     move b1,x:(r3+$10)           ;       not 0: a new step
     bra tail
-; === turn 1: a new step's place in the pattern, and its dice
-tb:
-    move x:(r3+$d),x1
-    move x1,x:(r3+$2)
+; === turn 4: a new step's place in the pattern (Steps, Fill, from Rot)
+tpattern:
+    move x:(r3+$19),x1
+    move x1,x:(r3+$4)
     move x:(r3+$10),a
     tst a
     beq tail
-    lua (r3+$20),r2
-; --- a new step: the pattern's next place (Steps, Fill, from Rot), and Prob's dice
+    lua (r3+$2b),r2
     move x:(r2)+,x0
     move x:(r2)+,x1
     move x:(r2),a
@@ -217,6 +249,7 @@ tb:
     cmp x0,a
     clr a ifge              ;       past the last: the first
     move a1,x:(r2)+
+    move a1,x:(r3+$11)
     move x:(r2)+,y1
     move x:(r2),b
     add x1,b
@@ -228,23 +261,29 @@ tb:
     cmp x1,b
     move #$0,b
     move #$7f,x0
-    tlt x0,b                ;       b = this step is one of the pattern's
-    move x:(r2)+,y1
-    move x:(r2),x0         ;       the channel's dice
+    tlt x0,b
+    move b1,x:(r3+$12)          ;       this step is one of the pattern's
+    bra tail
+; === turn 5: a new step's dice (and with Loop on, a round's first step starts them from Loop's number)
+tdice:
+    move x:(r3+$1a),x1
+    move x1,x:(r3+$4)
+    move x:(r3+$10),a
     tst a
-    bne dice
-    move x:(r3+$a),a           ;       the pattern's first step, and Loop on: the round's dice start from Loop's
+    beq tail
+    lua (r3+$30),r2
+    move x:(r2),x0          ;       the lane's dice
+    move x:(r3+$11),a
     tst a
-    beq dice
-    add y1,a                ;       number and the channel's own, so every round throws the same
-    move a1,x0
-    asr a
-    asr a
-    move #$20,x1
-    add x1,a
-    move a1,x:(r2+$3)       ;       and its chaos from a quarter of that number and a quarter (CZ)
-dice:
-    move x:(r3+$b),x1
+    bne throw
+    move x:(r3+$c),a           ;       the pattern's first step, and Loop on: the round's dice start from Loop's
+    tst a
+    beq throw
+    move x:(r3+$1f),x0         ;       number and the lane's own, so every round throws the same,
+    move x:(r3+$20),x1
+    move x1,x:(r3+$32)            ;       and its chaos from a quarter of that and a quarter (Loop's routine)
+throw:
+    move x:(r3+$d),x1
     mpy x1,x0,a             ;       x = x * $0343fd: Prob's throw,
     asr a
     move a0,x0
@@ -254,30 +293,27 @@ dice:
     move a0,x1
     tfr x1,a
     abs a
-    move a,x1               ;       Rnd's, 0..1
+    move a,x:(r3+$13)           ;       Rnd's, 0..1
     tfr x0,a
     abs a
-    move a,x0               ;       Prob's, 0..1
-    move #$7f,y1
-    mpy x0,y1,a
-    move x:(r2)+,y1
-    cmp y1,a
-    clr b ifge              ;       Prob says no
-    move b1,x:(r3+$11)
-    move x1,x:(r3+$12)
+    move a,x:(r3+$1e)          ;       Prob's, 0..1
     bra tail
-; === turn 2: the chaos a step on, the shape and the level
-tc:
-    move x:(r3+$e),x1
-    move x1,x:(r3+$2)
-    lua (r3+$28),r2
-    move x:(r3+$f),y0
+; === turn 6: a new step's chaos, a step on if it sounds: z = r z (1 - z), r from Width (3.25 to 3.99)
+tchaos:
+    move x:(r3+$1b),x1
+    move x1,x:(r3+$4)
     move x:(r3+$10),a
     tst a
-    beq same
-    move x:(r3+$11),b
-    move x:(r3+$12),x1
-; --- and the chaos a step on, if the step sounds: z = r z (1 - z), r from Width (3.25 to 3.99)
+    beq tail
+    move x:(r3+$1e),x0
+    move #$7f,y1
+    mpy x0,y1,a
+    move x:(r3+$1d),y1
+    move x:(r3+$12),b
+    cmp y1,a
+    clr b ifge              ;       Prob says no
+    move x:(r3+$13),x1
+    lua (r3+$31),r2
     move x:(r2)+,y1
     move x:(r2)+,x0
     move x0,x:(r2)-         ;       the step before's (CZP): the same as this step's when it does not sound
@@ -296,14 +332,15 @@ tc:
     tfr x0,a ifeq
     move a1,x:(r2)+
     move b1,x:(r2)+
-    bra shape
-same:
-    lua (r2+$3),r2          ;       past the chaos's words
-    move x:(r2)+,x1
-    move x:(r2)+,b
-; --- the step's shape by Wave (y0 how far into the step, x1 its random value, b whether it sounds)
-shape:
-    move x:(r2)+,a         ;       Wave, as its shape's distance from the branch (the knob's routine)
+    bra tail
+; === turn 7: the step's shape by Wave (y0 how far into the step, b whether it sounds), and the level
+tshape:
+    move x:(r3+$1c),x1
+    move x1,x:(r3+$4)
+    move x:(r3+$f),y0
+    move x:(r3+$35),b
+    lua (r3+$36),r2
+    move x:(r2)+,a          ;       Wave, as its shape's distance from the branch (the knob's routine)
     move x:(r2)+,x0
     move a1,r1
 jumpw:
@@ -369,13 +406,10 @@ level:
     mpy x0,y1,a             ;       nothing when the step does not sound
     asr a
     asr a                   ;       a quarter of the word: a logic high, a control signal's top
-    move a,x:(r3+$13)
+    move a,x:(r3+$14)
 ; === every tick: the output
 tail:
-    move x:(r3+$13),b
-    move r3,a
-    move x:(r3+$14),x0
-    add x0,a
-    move a1,r3
+    move x:(r3+$14),b
+    lua (r3+$38),r3
     nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out
