@@ -18,140 +18,179 @@
 ; it keeps narrow pulses audible and tames the aliasing. Nothing else does: the CZ had nothing.
 ; Units: u = the phase / 2 (0..$7FFFFF a period), H = $400000 (half), d = DCW / 2, the pivot
 ; p = H - d. The phase map's g (0..$7FFFFF) goes to -cos(2 pi g) by a parabolic sine.
-; X data (21 words): [0] Pitch's ratio, [1] Fine's, [2] Wave A, [3] Wave B, [4] Window (whole
-; numbers), [5] DCW, [6] Level (fractions; all written by their routines), [7] the phase (one
-; period is the whole word), [8] which of the two waves this period has, [9] the increment,
-; [10] u, [11] d, [12] p, [13] $400000, [14] $7FFFFF, [15] 0.225, [16] $7F0000, [17] 0,
-; [18] $3FFFFF, [19] 1, [20] 21.
+; A module costs what its dearest sample costs, so what does not change with the sample is
+; worked out in four turns, one a sample (each 24,000 times a second, the G1's control rate):
+; 0 the increment, the DCW with its CV, the other period's wave; 1 the chip's limit, d, the
+; pivot and 1 - the pivot; 2 a quarter over 1 - the pivot; 3 the pivot as a shift and a quarter
+; over it so shifted, and the pivot taken with them. The maps divide by p and by 1 - p: the
+; sample's path multiplies by those. A wave's code and a window's are reached by one jump each;
+; the distances are what Wave A's, Wave B's and Window's routines send. The phase counts two
+; periods to the word: its top bit is which of the two waves, the rest u.
+; X data (35 words):
+; [0] this sample's turn, as its distance from the jump,
+; [1] Wave B's code as its distance from the waves' jump (0: as A),
+; [2] the DCW with its CV, halved, [3] the pivot to come, [4] 1 - the pivot, [5] d,
+; [6] a quarter over 1 - p, [7] 1/2, [8] $3FFFFF, [9] 1, [10] Level, [11] the words of this data,
+; [12] turn 0: the next turn's distance,, [13] Pitch's ratio (8.16),, [14] Fine's, halved,,
+; [15] the DCW,, [16] $7F0000, [17] turn 1: the next turn's distance,, [18] 1/2,
+; [19] turn 2: the next turn's distance,, [20] 1/4, [21] turn 3: the next turn's distance,,
+; [22] 1/4, [23] the sample's stream: half the increment (two periods are the whole word),,
+; [24] the phase, two periods to the word,,
+; [25] Wave A's code as its distance from the waves' jump,, [26] the other period's,, [27] u,,
+; [28] the pivot p,, [29] the shift that makes p 1/2 .. 1,, [30] a quarter over p so shifted,
+; [31] the cosine's stream: 1/2,, [32] 1,, [33] 0.225,,
+; [34] the window's code as its distance from the windows' jump.
 ; Word 0 runs in the previous module's nop slot (no a or b); no branch lands on the nop slot or
 ; after it.
 
     move x:$0,x0            ; @in0  x0 = the master's increment
-    move x:(r3),y0          ; Pitch's ratio
-    mpy y0,x0,a
+    move x:(r3),a
+    move a1,r1
+jumpt:
+    bra r1                  ;       @to t0 t1 t2 t3
+; === turn 0: half the increment; the DCW with its CV, 0 .. $7F0000, halved; the other period's wave
+t0:
+    lua (r3+$c),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r2)+,y0
+    mpy y0,x0,a x:(r2)+,y0
     asl #$6,a,a
     move a,x0
-    move x:(r3+$1),y0       ; Fine's, halved
-    mpy y0,x0,a
-    asl a                   ; inc: one cycle = the 24-bit word
-    move a,x:(r3+$9)
-; --- d = clamp(dcw + 4 cv) / 2, limited to H - 5 inc (the chip's pitch limit); p = H - d
+    mpy y0,x0,a             ;       half the increment: Fine's ratio is halved
+    move a,x:(r3+$17)
     move x:$0,y1            ; @in1  y1 = DCW CV
-    move y1,a
+    tfr y1,a x:(r2)+,x1
     asl #$2,a,a
-    move x:(r3+$5),x1
     add x1,a
-    move x:(r3+$10),x1
-    cmp x1,a
-    tgt x1,a
-    move x:(r3+$11),x1
     tst a
-    tmi x1,a
+    clr a iflt
+    move x:(r2)+,x1
+    cmp x1,a
+    tfr x1,a ifgt
     asr a
-    move a1,x1              ; d from the knob
-    move x:(r3+$9),b
+    move a1,x:(r3+$2)
+    move x:(r3+$1),a
+    move x:(r3+$19),x1
+    tst a
+    tfr x1,a ifeq           ;       Wave B 0: as A
+    move a1,x:(r3+$1a)
+    bra join
+; === turn 1: d = the DCW's half, at most H - 5 inc (the chip's pitch limit); the pivot H - d, and 1 - it, H + d
+t1:
+    lua (r3+$11),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$2),x1
+    move x:(r3+$17),b
     move b,y0
     asl #$2,b,b
-    add y0,b                ; 5 inc
-    move x:(r3+$d),a
-    sub b,a                 ; the limit
-    move x:(r3+$11),y0
-    tst a
-    tmi y0,a
-    move x1,b
-    cmp b,a                 ; limit - d
-    tlt a,b                 ; d = min(d, limit)
-    move b1,x:(r3+$b)
-    move x:(r3+$d),a
-    sub b,a
-    move a1,x:(r3+$c)       ; p, >= $8000
-; --- the phase; u = the phase / 2; a wrap turns to the other wave
-    move x:(r3+$9),x0
-    move x:(r3+$7),a
-    move a1,b
-    lsr b
-    move b1,x1              ; the old u
-    add x0,a
-    move a1,x:(r3+$7)       ; the new phase (wraps in a1)
-    lsr a
-    move a1,x0
-    move x0,x:(r3+$a)
-    move x0,a               ; u, clean
+    add y0,b                ;       5 times half the increment
+    asl b                   ;       5 inc
+    move x:(r2)+,y0
+    tfr y0,a
+    sub b,a                 ;       the limit
+    clr a iflt
     cmp x1,a
-    bge same
-    move x:(r3+$8),b
-    move x:(r3+$13),x1      ; 1
-    eor x1,b
-    move b1,x:(r3+$8)
-; --- the wave this period: A, or B every other period when B is not 0
-same:
-    move x:(r3+$2),a
-    move x:(r3+$8),b
-    tst b
-    beq wsel
-    move x:(r3+$3),b
-    tst b
-    beq wsel
-    sub #<$1,b              ; B's wave is one less than its value
-    tfr b,a
-wsel:
-    move x:(r3+$a),x0       ; x0 = u, y0 = p for the cases
-    move x:(r3+$c),y0
-    tst a
-    beq saw
-    cmp #<$1,a
-    beq squ
-    cmp #<$2,a
-    beq pul
-    cmp #<$3,a
-    beq dsn
-    cmp #<$4,a
-    beq swp
-    cmp #<$5,a
-    beq res
-; --- DblPulse: v = u mod H; v < p: g = (v / p) H, else hold
-    move x0,a
-    move x:(r3+$12),x1
-    and x1,a
-    cmp y0,a
-    bge hold
-    clr b
-    move y0,x0
-    bra divh
-hold:
-    move x:(r3+$e),a
-    bra cosn
+    tfr x1,a ifgt           ;       d = min(d, the limit)
+    tfr a,b
+    move a1,x:(r3+$5)
+    neg a
+    add y0,a
+    move a1,x:(r3+$3)            ;       p, >= $8000
+    add y0,b
+    move b1,x:(r3+$4)            ;       1 - p, 1/2 .. 1
+    bra join
+; === turn 2: a quarter over 1 - p
+t2:
+    lua (r3+$13),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$4),x0
+    move x:(r2)+,a
+    andi #$fe,ccr
+    rep #<$c                ;       rep #12
+    div x0,a                ;       12 bits in a0 (the first is the sign's)
+    move a0,a
+    lsl #$c,a               ;       a1 = the quotient, 1/4 .. 1/2
+    move a1,x:(r3+$6)
+    bra join
+; === turn 3: p as a shift (made 1/2 .. 1) and a quarter over that; the pivot is taken with them
+t3:
+    lua (r3+$15),r2
+    move x:(r2)+,x1
+    move x1,x:(r3)
+    move x:(r3+$3),y0
+    tfr y0,a
+    clb a,b
+    normf b1,a              ;       1/2 .. 1
+    move a,x0
+    move x:(r2)+,a
+    andi #$fe,ccr
+    rep #<$c                ;       rep #12
+    div x0,a                ;       12 bits in a0 (the first is the sign's)
+    move a0,a
+    lsl #$c,a               ;       a1 = the quotient, 1/4 .. 1/2
+    move a1,x:(r3+$1e)
+    move b1,x:(r3+$1d)
+    move y0,x:(r3+$1c)
+; === the sample: the phase, which of the two waves, u
+join:
+    lua (r3+$17),r2
+    move x:(r2)+,x1
+    move x:(r2),b
+    add x1,b
+    move b1,x:(r2)+
+    move x:(r2)+,x1
+    move x:(r2)+,a
+    lsl b                   ;       the top bit: which period
+    tfr x1,a ifcc           ;       A's
+    lsr b                   ;       u
+    move a1,r1
+    move b1,x0
+    move b1,x:(r2)+
+    move x:(r2)+,y0            ;       x0 = u, y0 = p, b = u for the waves
+jumpw:
+    bra r1                  ;       @to saw squ pul dsn res dpl swp
 ; --- Saw: u < p: g = (u / p) H, else H + ((u - p) / (1 - p)) H
 saw:
     move x0,a
     cmp y0,a
     bge saw2
-    clr b
-    move y0,x0
-    bra divh
+    move x:(r2)+,x1
+    normf x1,a              ;       by p's shift,
+    move a,y1
+    move x:(r2)+,x1
+    mpy y1,x1,a             ;       times a quarter over p so shifted: a quarter of the quotient
+    asl a
+    bra cosn
 saw2:
-    move x:(r3+$e),b
-    sub y0,b
-    move x:(r3+$13),x1      ; 1
-    add x1,b
-    move b1,x0              ; 1 - p
-    sub y0,a                ; u - p
-    move x:(r3+$d),b
-    bra divh
+    sub y0,a                ;       u - p
+    move a,y1
+    move x:(r3+$6),x1
+    mpy y1,x1,a
+    asl a
+    move x:(r3+$7),x1
+    add x1,a
+    bra cosn
 ; --- Square: v = u mod H; v < p: g = (v / p) H, else H - 1; plus H in the second half
 squ:
+    move x:(r3+$8),x1
     move x0,a
-    move x:(r3+$12),x1
-    and x1,a
-    move x0,b
-    move x:(r3+$d),x1
-    and x1,b                ; the half's base
+    and x1,a                ;       v
+    sub a,b                 ;       the half's base
     cmp y0,a
     bge squ2
-    move y0,x0
-    bra divh
+    move x:(r2)+,x1
+    normf x1,a              ;       by p's shift,
+    move a,y1
+    move x:(r2)+,x1
+    mpy y1,x1,a             ;       times a quarter over p so shifted: a quarter of the quotient
+    asl a
+    add b,a
+    bra cosn
 squ2:
-    move x:(r3+$12),a
+    move x:(r3+$8),a
     add b,a
     bra cosn
 ; --- Pulse: u / 2 < p: g = (u / 2) / p (a whole cycle in 2 p), else hold
@@ -160,162 +199,155 @@ pul:
     lsr a
     cmp y0,a
     bge hold
-    clr b
-    move y0,x0
-    bra divf
+    move x:(r2)+,x1
+    normf x1,a              ;       by p's shift,
+    move a,y1
+    move x:(r2)+,x1
+    mpy y1,x1,a             ;       times a quarter over p so shifted: a quarter of the quotient
+    asl #$2,a,a
+    bra cosn
 ; --- DblSine: u < p: g = u / p, else (u - p) / (1 - p): a whole cycle in each part
 dsn:
     move x0,a
     cmp y0,a
     bge dsn2
-    clr b
-    move y0,x0
-    bra divf
+    move x:(r2)+,x1
+    normf x1,a              ;       by p's shift,
+    move a,y1
+    move x:(r2)+,x1
+    mpy y1,x1,a             ;       times a quarter over p so shifted: a quarter of the quotient
+    asl #$2,a,a
+    bra cosn
 dsn2:
-    move x:(r3+$e),b
-    sub y0,b
-    move x:(r3+$13),x1      ; 1
-    add x1,b
-    move b1,x0
     sub y0,a
-    clr b
-    bra divf
+    move a,y1
+    move x:(r3+$6),x1
+    mpy y1,x1,a
+    asl #$2,a,a
+    bra cosn
+; --- Reso: g = u + 32 u d mod 1 (frequency x (1 + 16 dcw), synced to the period)
+res:
+    move x:(r3+$5),y1
+    mpy x0,y1,a             ;       u d
+    lsl #$5,a
+    add x0,a
+    move x:(r3+$9),x1
+    and x1,a
+    bra cosn
+; --- DblPulse: v = u mod H; v < p: g = (v / p) H, else hold
+dpl:
+    move x:(r3+$8),x1
+    move x0,a
+    and x1,a
+    cmp y0,a
+    bge hold
+    move x:(r2)+,x1
+    normf x1,a              ;       by p's shift,
+    move a,y1
+    move x:(r2)+,x1
+    mpy y1,x1,a             ;       times a quarter over p so shifted: a quarter of the quotient
+    asl a
+    bra cosn
+hold:
+    move x:(r3+$9),a
+    bra cosn
 ; --- SawPulse: u < H: g = u; u - H < p: H + ((u - H) / p) H; else hold
 swp:
     move x0,a
-    move x:(r3+$d),x1
+    move x:(r3+$7),x1
     cmp x1,a
     blt cosn
     sub x1,a
     cmp y0,a
     bge hold
-    move y0,x0
-    move x:(r3+$d),b
-    bra divh
-; --- Reso: g = u + 32 u d mod 1 (frequency x (1 + 16 dcw), synced to the period)
-res:
-    move x:(r3+$b),y1
-    mpy x0,y1,a             ; u d
-    lsl #$5,a
-    add x0,a
-    move x:(r3+$e),x1
-    and x1,a
-    bra cosn
-; --- the division: a = n < x0 = dv, 24 steps, q = n / dv in a0; g = b + q H (divh) or b + q (divf)
-divh:
-    andi #$fe,ccr
-    rep #<$18               ; rep #24
-    div x0,a
-    move a0,a
-    lsr a
+    tfr x1,b
+    move x:(r2)+,x1
+    normf x1,a              ;       by p's shift,
+    move a,y1
+    move x:(r2)+,x1
+    mpy y1,x1,a             ;       times a quarter over p so shifted: a quarter of the quotient
+    asl a
     add b,a
-    bra cosn
-divf:
-    andi #$fe,ccr
-    rep #<$18               ; rep #24
-    div x0,a
-    move a0,a
-    add b,a
-; --- cos(2 pi g) = sin(2 pi (g - 1/4)) by the parabolic sine (as TZFM)
+; === cos(2 pi g) = sin(2 pi (g - 1/4)) by the parabolic sine (as TZFM)
 cosn:
-    lsl a                   ; 2 g: one cycle = the 24-bit word
-    move x:(r3+$d),x1
-    sub x1,a                ; - a quarter
-    move a1,x0              ; p in [-1, 1)
-    move x0,a
+    lua (r3+$1f),r2
+    lsl a                   ;       2 g: one cycle = the 24-bit word
+    move x:(r2)+,x1
+    sub x1,a                ;       - a quarter
+    move a1,x0              ;       p in [-1, 1)
+    tfr x0,a x:(r2)+,b
     abs a
-    move x:(r3+$e),b
-    sub a,b                 ; 1 - |p|
+    sub a,b                 ;       1 - |p|
     move b,y0
-    mpy y0,x0,a             ; p (1 - |p|), within +-0.25
-    asl #$2,a,a             ; s
+    mpy y0,x0,a x:(r2)+,y1  ;       p (1 - |p|), within +-0.25
+    asl #$2,a,a             ;       s
     move a,x0
     abs a
-    move a,y0               ; |s|
-    mpy y0,x0,a             ; s |s|
-    move x0,b
-    sub b,a                 ; s |s| - s
+    move a,y0               ;       |s|
+    mpy y0,x0,a             ;       s |s|
+    sub x0,a                ;       s |s| - s
     move a,x1
-    move x:(r3+$f),y1
     mpy y1,x1,a
-    add x0,a                ; s'
-; --- the window: gain from u, 1.0 = $7fffff
-    move a,y1               ; s
-    move x:(r3+$a),x0
-    move x:(r3+$4),a
-    tst a
-    beq wnone
-    cmp #<$1,a
-    beq wsaw
-    cmp #<$2,a
-    beq wtri
-    cmp #<$3,a
-    beq wtrap
-    cmp #<$4,a
-    beq wpul
-    move x0,a               ; DblSaw: 2 (u mod H)
-    move x:(r3+$12),x1
-    and x1,a
-    lsl a
-    bra wmul
+    add x0,a                ;       s'
+    move x:(r2)+,b
+    move b1,r1
+    move a,y1               ;       y1 = a = the sample, x0 = u for the windows
+    move x:(r3+$1b),x0
+jumpn:
+    bra r1                  ;       @to out wsaw wtri wtrap wdbl wpul
+; --- Saw: 1 - u
 wsaw:
-    move x:(r3+$e),a
-    sub x0,a                ; 1 - u
-    bra wmul
+    move x:(r3+$9),b
+    sub x0,b
+    move b,x1
+    mpy y1,x1,a
+    bra out
+; --- Tri: 2 u, then 2 - 2 u: the doubled word's own wrap, without its sign
 wtri:
     move x0,a
-    move x:(r3+$12),x1
-    and x1,a
-    lsl a                   ; 2 (u mod H)
-    move x0,b
-    move x:(r3+$d),x1
-    cmp x1,b
-    blt wmul                ; the first half rises
-    move x:(r3+$e),b
-    sub a,b
-    tfr b,a                 ; the second falls
-    bra wmul
+    lsl a
+    move a1,x1
+    tfr x1,a
+    abs a
+    move a,x1
+    mpy y1,x1,a
+    bra out
+; --- Trap: 1, then 2 - 2 u: twice 1 - u, held at 1 by the move
 wtrap:
-    move x0,b
-    move x:(r3+$d),x1
-    cmp x1,b
-    blt wnone               ; the first half holds
+    move x:(r3+$9),a
+    sub x0,a
+    asl a
+    move a,x1
+    mpy y1,x1,a
+    bra out
+; --- DblSaw: 2 (u mod H)
+wdbl:
+    move x:(r3+$8),x1
     move x0,a
-    move x:(r3+$12),x1
     and x1,a
     lsl a
-    move x:(r3+$e),b
-    sub a,b
-    tfr b,a
-    bra wmul
+    move a1,x1
+    mpy y1,x1,a
+    bra out
+; --- Pulse: 1 - 2 u, none in the second half
 wpul:
     move x0,a
-    move x:(r3+$d),x1
-    cmp x1,a
-    bge wzero               ; the second half is silent
-    lsl a                   ; 2 u
-    move x:(r3+$e),b
+    asl a
+    move x:(r3+$9),b
     sub a,b
-    tfr b,a
-    bra wmul
-wzero:
-    clr a
-wmul:
-    move a,x1
-    mpy y1,x1,a             ; s x gain
-    bra out
-wnone:
-    move y1,a
-; --- Level, at an oscillator's level
+    clr b iflt
+    move b,x1
+    mpy y1,x1,a
+; === Level, at an oscillator's level
 out:
     move a,x0
-    move x:(r3+$6),y1
+    move x:(r3+$a),y1
     mpy x0,y1,a
-    asr #$2,a,a             ; a quarter of the word
+    asr #$2,a,a             ;       a quarter of the word
     tfr a,b
     move r3,a
-    move x:(r3+$14),x0
+    move x:(r3+$b),x0
     add x0,a
-    move a1,r3              ; r3 -> past the data
-    nop                     ; the next module's word 0 goes here
+    move a1,r3
+    nop                     ;       the next module's word 0 goes here
     move b,x:$0             ; @out0 Out

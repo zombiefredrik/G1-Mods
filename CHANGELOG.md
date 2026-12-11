@@ -5,6 +5,31 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [CZ] zombieFredrik, Claude: **143 cycles on its dearest sample where it was 273** (40 % of a DSP as
+  the OS is told; 21 now). The same maps, windows and limit. Every sample had the pitch's two
+  multiplications, the DCW's limit, a chain of compares to the wave and another to the window, and a
+  division of 24 steps. **Four turns, one a sample:** 0 half the increment, the DCW with its CV, and
+  which code the other period has (Wave B, or A's when B is 0); 1 the chip's limit, d, the pivot p and
+  1 - p; 2 a quarter over 1 - p (a division of 12 steps); 3 p as a shift that makes it 1/2 .. 1
+  (`clb`, `normf`) and a quarter over that, and p taken together with them, so the three never
+  disagree. **The sample's path multiplies:** a map's u / p is u by the shift, times the quarter, shifted
+  back. Twelve steps are 11 bits, and that is enough: the pieces of a map meet where the cosine is flat,
+  so a pivot a 2000th off moves nothing that is heard. **One jump to the wave and one to the window:**
+  Wave A's, Wave B's and Window's routines send the code's distance from its jump (a table each on the
+  68k, written by `build.py` from the labels), where they sent the number and the DSP compared its way
+  down. The phase counts two periods to the word, its top bit which of the two waves, where a wrap was
+  looked for and a word turned. Three windows have no branch of their own now (a triangle is the
+  doubled word without its sign; the trapezoid twice 1 - u held by the move; the pulse 1 - 2u, none
+  under 0). **What is given up:** the DCW's CV is taken 24,000 times a second, the G1's control rate,
+  where it was every sample; and the pitch's smallest step is 0.011 Hz where it was 0.006 (half the
+  increment is kept in a word: at most 0.6 cents flat at C1). **Against the build before, the same
+  patch in both ROMs,** the seven waves at DCW 40, 100 and 127, the five windows on a saw and on the
+  resonance, both periods' waves, Pitch 28, 100 and 112, Fine 90, 37 cases: the RMS within 0.01 dB in
+  every one; the first twelve harmonics within 0.4 dB where they are less than 50 dB under the
+  strongest, but for three cases where what differs is under -80 dB. `check_cz.py` OK, thirteen checks,
+  its figures as before (the note -0.1 cents, a saw's harmonics -2.1 .. -2.8 dB against 1/k, a
+  square's odd ones within 0.3 dB). `cz.asm` is written by a generator
+  (`tools/g1mods_port/cz/gen_cz.py` in the private repo). Not on a real G1.
 - [Circles] zombieFredrik, Claude: **191 cycles on its dearest sample where it was 507** (75 % of a DSP
   as the OS is told; 28 now), **and Structure does what its law says, which it did not.** The fault,
   found by reading the sixteen partials' coefficients out of the DSP's memory in the old build and the
