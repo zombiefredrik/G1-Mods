@@ -5,6 +5,10 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [NME data] zombieFredrik, Claude: **the long names end "(G1-Mods)" again**, as Animatek's own modules'
+  do, where the 34 by zombieFredrik ended "(G1M-zF)" (Javier asked for clean names, the author on the
+  module's page and the site, which have it). Their `nme-modules.xml` only. Checked: `tests/check_nme_data.py`
+  OK; NME's layer written again, the 34 long names the only lines changed.
 - [Lucy] zombieFredrik, Claude: **One lane a module, in frame16 (variant 3), where it was four channels
   in one (frame40's 3, now retired).** Fredrik: "borde lucy vara EN lane och så får man lägga till
   flera?", and Pulses, Run and Loop-for-all out: "bort är bra i detta läget, för mycket rattar". A lane
