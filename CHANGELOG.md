@@ -5,6 +5,16 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Web] zombieFredrik, Claude: **the "played on a real G1" marks are back** (Javier asked: while the
+  hang at start-up on the Key is not found, they are what helps most someone about to flash a real
+  G1). His `real_g1` in a `module.json` again, now a text of why a module has not played on a real G1
+  as it is: Op4, Lucy and KnobCV were never on one; the Acid filter, Triple, Circles, CZ, LPG, Swarm,
+  CSaw and Chip played on the Key before today's rewrites for cycles. The overview's count (37/48),
+  a pill on the card and the page, a "Real G1" row in the data sheet, and the risk notice says the
+  count and the hang. Spanish strings for all of it. **[Docs] PORTING.md: how many more modules, and
+  in what order** (Javier's: room on a real G1, then the shared routines, then the border at
+  $330000). Checked: the bundle built (48 modules, 11 marked), the page looked at in a browser.
+
 - [NME data] zombieFredrik, Claude: **the long names end "(G1-Mods)" again**, as Animatek's own modules'
   do, where the 34 by zombieFredrik ended "(G1M-zF)" (Javier asked for clean names, the author on the
   module's page and the site, which have it). Their `nme-modules.xml` only. Checked: `tests/check_nme_data.py`

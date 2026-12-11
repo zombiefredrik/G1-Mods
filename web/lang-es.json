@@ -242,5 +242,12 @@
  "Support Animatek:": "Apoya a Animatek:",
  "Licence & notices": "Licencia y avisos",
  "Licence &amp; notices": "Licencia y avisos",
- "of a DSP's cycles": "de los ciclos de un DSP"
+ "of a DSP's cycles": "de los ciclos de un DSP",
+ "not on a real G1 yet": "aún no en un G1 real",
+ "Real G1": "G1 real",
+ "Played on a real G1.": "Ha sonado en un G1 real.",
+ "played on a real G1": "han sonado en un G1 real",
+ "Not played on a real G1 yet: it came after the last build put on one.": "Aún no ha sonado en un G1 real: llegó después del último build instalado en uno.",
+ "Played on a real G1 before it was rewritten for cycles on 2026-12-11; the rewritten code has not been played on one yet.": "Sonó en un G1 real antes de reescribirse para ahorrar ciclos el 2026-12-11; el código reescrito aún no ha sonado en uno.",
+ "<strong>Experimental on a real G1.</strong> %0 of the %1 modules have played on a real G1 (a rack and a Key); each module's page says whether it has. The Key hangs at some of its starts with the build that has every module and the panel functions, and why is not known yet: until it is, wait before you put this build on yours. A modified OS may lose your patches and may leave your synth unusable. Recovery is not guaranteed. You use it entirely at your own risk. Try everything in G1-Emu first.": "<strong>Experimental en un G1 real.</strong> %0 de los %1 módulos han sonado en un G1 real (un rack y un Key); la página de cada módulo dice si lo ha hecho. El Key se cuelga en algunos arranques con el build que lleva todos los módulos y las funciones del panel, y aún no se sabe por qué: hasta saberlo, espera antes de instalar este build en el tuyo. Un OS modificado puede borrar tus patches y dejar tu sinte inservible. La recuperación no está garantizada. Lo usas bajo tu propia responsabilidad. Prueba todo primero en G1-Emu."
 }

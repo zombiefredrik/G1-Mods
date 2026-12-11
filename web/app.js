@@ -361,6 +361,7 @@ function renderLibrary() {
     c.querySelector(".sum").textContent = pick(m, "summary");
     c.querySelector(".by").innerHTML = `<span class="pill ${m.kind}"></span>`;
     c.querySelector(".pill").textContent = m.author;
+    if (m.real_g1) c.querySelector(".by").append(el("span", "pill warn", tx("not on a real G1 yet")));
     c.querySelector("a").href = "#/module/" + m.folder;
     $("mcards").appendChild(c);
   }
@@ -456,6 +457,7 @@ function renderModulePage(folder) {
   const tags = el("div", "tags");
   tags.append(el("span", "pill " + m.kind, m.kind), el("span", "pill", typeTag(m)), el("span", "pill", "v" + m.version));
   if (m.category) tags.append(el("span", "pill", m.category));
+  if (m.real_g1) tags.append(el("span", "pill warn", tx("not on a real G1 yet")));
   l.append(tags, el("h1", null, m.name), el("p", "lead", pick(m, "fullname")));
   head.append(l);
   const act = el("div", "cta");
@@ -532,6 +534,7 @@ function renderModulePage(folder) {
   const row = (k, v) => { dl.append(el("dt", null, k), el("dd", null, v)); };
   row("Type", m.sub != null ? tx("%0, as variant %1 of %2", m.type, m.sub, m.frame) : String(m.type)); row("Kind", m.kind + (m.kind === "audio" ? " rate" : " rate")); row("Version", m.version);
   row("Author", m.author); row("Licence", m.licence);
+  row(tx("Real G1"), m.real_g1 ? tx(pick(m, "real_g1")) : tx("Played on a real G1."));
   if (m.status) row("Status", pick(m, "status"));
   sheet.append(dl);
   const ld = m.load || {};
@@ -668,7 +671,10 @@ route();
 // What the overview and the builder say that follows the library
 function paintFigures() {
   if (!bundle) return;
-  $("riskNotice").innerHTML = tx("<strong>Experimental on a real G1.</strong> A modified OS may lose your patches and may leave your synth unusable. Recovery is not guaranteed. You use it entirely at your own risk. Try everything in G1-Emu first.");
+  // Counted from the modules: a module has played on a real G1 unless its module.json says why not (real_g1).
+  const real = bundle.modules.filter((m) => !m.real_g1).length, all = bundle.modules.length;
+  $("sReal").textContent = `${real}/${all}`;
+  $("riskNotice").innerHTML = tx("<strong>Experimental on a real G1.</strong> %0 of the %1 modules have played on a real G1 (a rack and a Key); each module's page says whether it has. The Key hangs at some of its starts with the build that has every module and the panel functions, and why is not known yet: until it is, wait before you put this build on yours. A modified OS may lose your patches and may leave your synth unusable. Recovery is not guaranteed. You use it entirely at your own risk. Try everything in G1-Emu first.", real, all);
   const free = bundle.free || [];
   $("freeNote").innerHTML = !free.length ? tx("Every type number is given, so a new module comes as a variant of a frame: one type, many modules, each with its own panel in NME. Where it stands, and the G2's modules still to port, is in <a href=\"https://github.com/animatek/G1-Mods/blob/main/PORTING.md\" target=\"_blank\" rel=\"noopener\">PORTING.md</a>.") : tx("%0 type numbers are still free (%1), so the catalogue grows by families: one type, several panels in NME. What is left of each module, and the G2's modules still to port, is in <a href=\"https://github.com/animatek/G1-Mods/blob/main/PORTING.md\" target=\"_blank\" rel=\"noopener\">PORTING.md</a>.", free.length, free.join(", "));
 }

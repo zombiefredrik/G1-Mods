@@ -51,6 +51,27 @@ it was written, with a dated note where it no longer holds.
   37, Swarm 36 on 2026-12-11) and are being cut down, as the Acid filter and Triple were that day
   (from 46 and 79 % to 22.5 and 25.8); each module's page on the site has its share as it is now.
 
+### How many more modules, and in what order (measured 2026-12-11)
+
+The figure to choose the next modules against. Measured on `room` at 36c0d6f, all 48 modules and the
+panel functions on Clavia's 3.03b, counted in modules of the mean size (a module's part of the 68k
+package: mean 1,225 bytes, median 1,038; the large ones have many parameters: Op4 5,436, Lucy
+5,110, the Divider 3,530, the Organ 2,574).
+
+| Step | Package left | Modules more |
+| --- | --- | --- |
+| 1. `room` as it is | 1,200 of 65,536 | 1 |
+| 2. and the shared parameter routines (`G1MODS_PARAMS=shared`, built, off: a module 812 bytes on the mean) | 21,024 | about 25 |
+| 3. and the border at `$330000` moved (RAM `$1C6000`-`$1DB000` the ceiling) | 41,504 | about 50 |
+
+The order agreed (Javier, 2026-12-11), one step at a time: first `room` as it is, merged and
+running on a real G1 without the hang at start-up; then the shared routines turned on, once the
+whole suite passes with them (its last whole run, 2026-12-08, had 26 modules) and they have run on
+a real G1; then the border. The data left in the flash keep up with step 2 as they are (50 KB left,
+about forty modules without a bank) and with step 3 once the border has moved. The frames'
+subtypes do not run out first (85 of 128 left). The names and descriptors in the flash, and a module
+unpacked only when a patch uses it, come after.
+
 ## Only eleven types left (2026-10-17; see "Where it stands")
 
 **The G1 has room for 128 module types (0–127), and that cannot grow**: the OS's table has 128

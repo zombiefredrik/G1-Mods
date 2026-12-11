@@ -26,6 +26,7 @@ modules/<name>/
 | `author`, `licence`, `version` | who wrote it, under what (GPL-compatible), and which release. |
 | `nme_after` | the type its entries follow in NME's files, so the rest stays byte for byte. |
 | `about`, `usage`, `notes`, `credits`, `status` | optional text for the module's web page: paragraphs, or a list of steps for `usage`. Ports, controls, lights and load come from `nme-modules.xml`. |
+| `real_g1` | only for a module that has not played on a real G1 as it is now: why (never put on one, or rewritten since). Without it the site counts the module as played on a real G1. |
 | `controls`, `inputs`, `outputs` | optional: what each one is for, `{"the name nme-modules.xml gives it": "a sentence or two"}`, shown beside it on the page. A name the module does not have stops `web/make_bundle.py`. |
 | `frame`, `sub` | in place of `type`, for a frame's variant: the frame's folder and the subtype it has there (`registry.json`, `variants`). |
 | `tests` | its tests, run by `tests/run_all.py`. |
