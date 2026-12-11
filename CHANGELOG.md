@@ -5,6 +5,28 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-11
 
+- [Swarm] zombieFredrik, Claude: **135 cycles on its dearest sample where it was 245** (36 % of a DSP
+  as the OS is told; 20 now). The same seven saws, overdrive and highpass. **Seven phases are two
+  words.** Saw i runs at inc + (i - 3) delta, so its phase is P + (i - 3) Q + c_i: P the sum of the
+  increments, Q the sum of the deltas (each the whole word, wrapping by itself), c_i where the saw
+  began. The sample adds to P and to Q, starts at P - 3 Q + c_1 and goes up the seven by Q and by the
+  step from one saw's beginning to the next's: three instructions a saw (`add y1,a a1,x0` takes the saw
+  before into the sum's register as it adds Q: the move has a1 as it was), nothing written, where each
+  saw had its increment worked out and its phase read, added to and written. The integers are the same
+  ones: the phases are what they were, bit for bit, but for where the first samples began. **Three
+  turns, one a sample:** 0 the increment and delta; 1 the highpass's f; 2 two increments as a shift
+  that makes them 1/2 .. 1 and a quarter over that (12 steps), and the increment taken with them:
+  Clean's difference of the sums of squares is multiplied where it was divided (24 steps a sample).
+  Drive's routine sends (1 + 15 Drive) / 16 and Level's a quarter of Level, so the sample does not work
+  them out. **What is given up:** the Detune's and the HP's CV are taken 32,000 times a second where it
+  was every sample. **Against the build before, the same patch in both ROMs, fifteen settings:** with
+  Detune 0 the RMS the same to 0.00 dB and the harmonics 1 to 16 within 0.2 dB; with the saws spread
+  the RMS within 0.1 dB (0.27 at Drive 127) over a quarter of a second, which is five or so of the
+  saws' beats and not the same five in two runs: `check_swarm.py`'s own figure over its whole second,
+  Drive 127, is 0.0565 where it was 0.0564. `check_swarm.py` OK, eleven checks, its figures as before
+  (the note 0.0 cents, the outermost saws +2.6 and -3.9 dB of the middle one's at Detune 127, Clean:
+  what is not a harmonic -24.4 dB where the plain sum has -14.8). `swarm.asm` is written by a generator
+  (`tools/g1mods_port/swarm/gen_swarm.py` in the private repo). Not on a real G1.
 - [LPG] zombieFredrik, Claude: **96 cycles on its dearest sample where it was 251** (37 % of a DSP as
   the OS is told; 14 now). The same laws. Every sample worked out the ping, the gate's amount, both
   vactrols, the cutoff, the top that passes by and the VCA's gain, and then ran the filter. **Only the
