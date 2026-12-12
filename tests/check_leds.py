@@ -26,14 +26,14 @@ BUILD = os.environ.get("G1MODS_BUILD", "all")
 EMU = os.path.join(ROOT, "..", "G1-Emu")
 BIN = os.path.join(EMU, "build", "tools", "patchtest", "g1patchtest_artefacts", "Release", "g1patchtest")
 FRAMES = {"frame8": 109, "frame16": 116, "frame40": 119}
-CLOCKED = {"lucy", "flipflop", "lorenz"}     # their patches clock them (an LFO or a ClkGen), or they run by themselves
+CLOCKED = {"lucy", "random", "flipflop", "osc-string", "envelope", "lorenz"}     # their patches clock them (an LFO or a ClkGen), or they run by themselves
 # the PLL's LED says it is locked to its In, which its patch feeds from a free-running OscA: dark is that
 # patch without the cable into In (note or none)
 UNPLUGGED = {"pll": "0 2 0 0 1 0 1 \n"}
 # the patch each module plays (its own test's), and how long
-PATCH = {"lucy": "lucy.pch", "organ": "organ.pch",
+PATCH = {"lucy": "lucy.pch", "random": "random.pch", "envelope": "env.pch", "organ": "organ.pch",
          "hat8": "hat8.pch", "hat9": "hat9.pch", "kick8": "kick8.pch", "kick9": "kick9.pch", "snare8": "snare8.pch",
-         "snare9": "snare9.pch", "speak": "speak.pch", "strikefold": "strikefold.pch",
+         "snare9": "snare9.pch", "osc-string": "string.pch", "speak": "speak.pch", "strikefold": "strikefold.pch",
          "lpg": "lpg.pch", "flipflop": "flipflop-lfo.pch", "lorenz": "lorenz.pch", "slope": "slope.pch",
          "pll": "pll.pch"}
 

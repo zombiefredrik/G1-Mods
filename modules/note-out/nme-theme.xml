@@ -1,35 +1,32 @@
 	<module component-id="m60" width="255" height="30">
 		<name>Note Out</name>
-		<label x="42" y="2">Note</label>
-		<connector x="46" y="13" size="13" class="cCONTROL">
+		<connector x="3" y="15" size="13" class="cCONTROL">
 			<connector component-id="c1" alt="note" />
 		</connector>
-		<label x="72" y="2">Gate</label>
-		<connector x="76" y="13" size="13" class="cLOGIC">
+		<label x="18" y="16">Note</label>
+		<connector x="46" y="15" size="13" class="cLOGIC">
 			<connector component-id="c2" alt="gate" />
 		</connector>
-		<label x="102" y="2">Chan</label>
-		<textDisplay x="102" y="13" width="22" height="14">
+		<label x="61" y="16">Gate</label>
+		<label x="90" y="16">Ch</label>
+		<textDisplay x="104" y="15" width="20" height="14">
 			<parameter component-id="p1" alt="chan" />
 		</textDisplay>
-		<knob x="126" y="9" size="18">
+		<button x="124" y="15" width="24" height="14" cyclic="false" landscape="true" mode="increment">
 			<parameter component-id="p1" alt="chan" />
-		</knob>
-		<label x="152" y="2">Vel</label>
-		<textDisplay x="152" y="13" width="22" height="14">
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="152" y="16">Vel</label>
+		<knob x="168" y="7" size="21">
 			<parameter component-id="p2" alt="vel" />
-		</textDisplay>
-		<knob x="176" y="9" size="18">
-			<parameter component-id="p2" alt="vel" />
 		</knob>
-		
-		<button x="198" y="9" width="32" height="16" cyclic="true" landscape="false">
+		<button x="196" y="14" width="30" height="14" cyclic="true" landscape="false">
 			<parameter component-id="p3" alt="mute" />
 			<btn index="0">Mute</btn>
-			<btn index="1">Muted</btn>
+			<btn index="1">Mute</btn>
 		</button>
-		<label x="232" y="2">Thru</label>
-		<connector x="236" y="13" size="13" class="cLOGIC">
+		<connector x="238" y="15" size="13" class="cLOGIC">
 			<connector component-id="c3" alt="thru" />
 		</connector>
 	</module>

@@ -22,4 +22,4 @@ def build(b, new_type):
                   0x266666, 0x200000, 0x200, 0x200000, 1, 2, 3, 4, 0),
                  [Param("Mode", 1, 0), Param("Attack", 127, 1, time), Param("Decay 1", 127, 2, time),
                   Param("Level 1", 127, 3, lvl), Param("Decay 2", 127, 4, time),
-                  Param("Sustain", 127, 5, lvl), Param("Release", 127, 6, time)])
+                  Param("Sustain", 127, 5, lvl), Param("Release", 127, 6, time)], led=10)
