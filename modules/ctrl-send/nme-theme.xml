@@ -1,43 +1,45 @@
 	<module component-id="m122" width="255" height="60">
 		<name>CC Out</name>
-		<label x="20" y="18">In</label>
-		<connector x="18" y="33" size="13" class="cCONTROL">
+		<label x="56" y="5">Ctrl</label>
+		<textDisplay x="56" y="20" width="28" height="14">
+			<parameter component-id="p1" alt="ctrl" />
+		</textDisplay>
+		<knob x="86" y="16" size="21">
+			<parameter component-id="p1" alt="ctrl" />
+		</knob>
+		<label x="116" y="5">Value</label>
+		<textDisplay x="116" y="20" width="28" height="14">
+			<parameter component-id="p2" alt="value" />
+		</textDisplay>
+		<knob x="146" y="16" size="21">
+			<parameter component-id="p2" alt="value" />
+		</knob>
+		<label x="176" y="5">Level</label>
+		<textDisplay x="176" y="20" width="28" height="14">
+			<parameter component-id="p4" alt="level" />
+		</textDisplay>
+		<knob x="206" y="16" size="21">
+			<parameter component-id="p4" alt="level" />
+		</knob>
+		<connector x="3" y="44" size="13" class="cCONTROL">
 			<connector component-id="c1" alt="in" />
 		</connector>
-		<label x="227" y="30">Send</label>
-		<connector x="231" y="44" size="13" class="cLOGIC">
+		<label x="18" y="45">In</label>
+		<connector x="46" y="44" size="13" class="cLOGIC">
 			<connector component-id="c2" alt="send" />
 		</connector>
-		<label x="58" y="3">Ctrl</label>
-		<knob x="57" y="17" size="20">
-			<parameter component-id="p1" alt="ctrl" />
-		</knob>
-		<textDisplay x="55" y="42" width="24" height="14">
-			<parameter component-id="p1" alt="ctrl" />
-		</textDisplay>
-		<label x="99" y="3">Value</label>
-		<knob x="100" y="17" size="20">
-			<parameter component-id="p2" alt="value" />
-		</knob>
-		<textDisplay x="98" y="42" width="24" height="14">
-			<parameter component-id="p2" alt="value" />
-		</textDisplay>
-		<label x="137" y="3">Level %</label>
-		<knob x="143" y="17" size="20">
-			<parameter component-id="p4" alt="level" />
-		</knob>
-		<textDisplay x="141" y="42" width="24" height="14">
-			<parameter component-id="p4" alt="level" />
-		</textDisplay>
-		<label x="187" y="3">Chan</label>
-		<knob x="186" y="17" size="20">
-			<parameter component-id="p3" alt="chan" />
-		</knob>
-		<textDisplay x="184" y="42" width="24" height="14">
+		<label x="61" y="45">Send</label>
+		<label x="100" y="45">Ch</label>
+		<textDisplay x="116" y="44" width="20" height="14">
 			<parameter component-id="p3" alt="chan" />
 		</textDisplay>
-		<label x="227" y="3">Thru</label>
-		<connector x="231" y="17" size="13" class="cCONTROL">
+		<button x="136" y="44" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p3" alt="chan" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<connector x="238" y="44" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="thru" />
 		</connector>
+		<label x="216" y="45">Thru</label>
 	</module>

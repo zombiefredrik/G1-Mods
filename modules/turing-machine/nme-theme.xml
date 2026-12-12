@@ -12,9 +12,11 @@
 		<textDisplay x="84" y="28" width="22" height="14">
 			<parameter component-id="p2" alt="length" />
 		</textDisplay>
-		<knob x="110" y="20" size="21">
+		<button x="106" y="28" width="24" height="14" cyclic="false" landscape="true" mode="increment">
 			<parameter component-id="p2" alt="length" />
-		</knob>
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
 		<button x="138" y="24" width="28" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p3" alt="lock" />
 			<btn index="0">Lock</btn>

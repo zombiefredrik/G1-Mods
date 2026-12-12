@@ -63,4 +63,4 @@ def build(b, new_type):
                   # Length: v, or $7FFFFF (never) for 0
                   #   move.l d2,d0 / bne.s +6 / move.l #$7FFFFF,d0
                   Param("Length", 16, 6, "2002 6606 203c 007fffff"),
-                  Param("Uni", 1, 18)])
+                  Param("Uni", 1, 18)], led=16)

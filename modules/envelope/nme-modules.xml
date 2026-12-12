@@ -1,10 +1,11 @@
   <module component-id="m55" index="55" name="Envelope" fullname="Envelope: ADDSR, or one shot (D, H, AHD) (G1-Mods)" category="Envelope (mods)">
-    <image type="screenshot" src="img/modules/module-20.png" width="256" height="30" />
+    <image type="screenshot" src="img/modules/module-20.png" width="256" height="62" />
     <image type="icon16x16" src="img/icons/16x16/module-id-20.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-20.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="gate" type="input" signal="logic" />
     <connector component-id="c2" index="0" name="env" type="output" signal="control" />
     <connector component-id="c3" index="1" name="end" type="output" signal="logic" />
+    <light component-id="ledGateIn" name="LED Gate" index="0" type="led" />
     <!-- parameter(s) -->
     <parameter component-id="p1" index="0" name="mode" class="parameter" maxValue="1" extension="m1" />
     <parameter component-id="p2" index="1" name="attack" class="parameter" defaultValue="0" extension="m2" />
@@ -27,6 +28,6 @@
     <attribute name="prog-mem" type="double" value="1.75" />
     <attribute name="dyn-mem" type="double" value="0.5" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="3" />
+    <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#e0c896" />
   </module>

@@ -50,4 +50,4 @@ def build(b, new_type):
                 # Damp: $100000 + v * $E000: dark at 0, all through at 127
                 #   move.l d2,d0 / mulu.w #$E000,d0 / addi.l #$100000,d0
                 Param("Damp", 127, 2, routine=lambda b: b.put(damp_routine(2, 24)))],
-               x_words=26 + n)
+               x_words=26 + n, led=6)

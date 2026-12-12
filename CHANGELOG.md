@@ -274,6 +274,14 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-12
 
+- [panels] zombieFredrik, Claude: **a proposal: Animatek's modules by the same house rules as ours**, to
+  take or leave module by module. Counts as a display with ◀▶ (Random's Len, the MIDI channels of CCOut
+  and NoteOut, ScaleQuant's Root, Scale and Oct, Mux8's Sel, Turing's Length, 8Steps' Steps and Start);
+  named toggles as rows of buttons (Random's Mono|Poly and Bi|Uni, Envelope's Gate|Trig, FlipFlop's D|RS,
+  8Steps' Fwd|Rev); labels clear of the names; String and Mix1-1A laid out as the audio modules. Envelope 4
+  rows (was 3). LEDs where Clavia has one: Random's gate out (by Out), Envelope's gate in, String's Trig,
+  each from an X word the module already had, through the LED support of the entry before; in
+  `tests/check_leds.py` with the rest. Turing, 8Steps, Mux8 keep their layouts, edited only where named.
 - [lorenz] zombieFredrik, Claude: **Lorenz, a new module (frame8's variant 39), a prototype**: the Lorenz
   attractor at audio rate, X, Y and Z out, In added to X's change; Rate (16 octaves, 8 steps an octave:
   a loop every 45 s at 0, about 1,300 a second at 127), Rho, Sigma, Level; an LED lit on X's positive
