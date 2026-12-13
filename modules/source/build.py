@@ -8,7 +8,8 @@ ASM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "source.asm")
 # the X words (source.asm's list): ten constants, the seven parameters' words, the state
 X = (0x100000, 0x200000, 0x00FFFF, 0x7FFFFF, 0x400000, 255, 0x7F0000, 0x3FFFFF, 0xC00000, 1,
      0x400000, 8, 0x400000, 0, 0, 0, 255,
-     0x2F6B1D, 0, 0, 0, 0x009C35, 0, 0, 0, 0, 0, 0, 0, 0, 156, 0, 0, 0, 0, 0, 0)
+     0x2F6B1D, 0, 0, 0, 0x009C35, 0, 0, 0, 0, 0, 0, 0, 0, 156, 0, 0, 0, 0, 0, 0,
+     0, 0, 0)               # [37] X1 owed, [38] X2 owed, [39] which is first when both are
 WORD = "2002 4840 4240"     # v << 16:  move.l d2,d0 / swap d0 / clr.w d0
 
 

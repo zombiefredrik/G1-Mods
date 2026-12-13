@@ -16,11 +16,16 @@
 ; 1/2 + d Spread / 64, clamped, so the values pile up at the ends. Full is the logic high. Smooth is X1
 ; through a one-pole slew (2^(Slew / 8) ticks). Gate is the newest bit, while Clk is high. 8 LEDs: the
 ; newest 8 bits.
-; X data (37 words): [0] KTH, [1] KHI, [2] KM16, [3] KONE, [4] KHALF, [5] KM8, [6] K7F, [7] K3F,
+; The work is cut in three so the dearest tick is cheaper: the tick with an edge moves the register and
+; sets its bytes, the LEDs and the gate; X1 and X2 are shaped on the two ticks after it, one each (Bias,
+; its CV and Spread are read then), so within 1/8000 s. An edge cannot come on two ticks in a row (it
+; needs Clk low in between); when one comes every second tick, the two take turns at being shaped first,
+; so each is still shaped at every second edge.
+; X data (40 words): [0] KTH, [1] KHI, [2] KM16, [3] KONE, [4] KHALF, [5] KM8, [6] K7F, [7] K3F,
 ;   [8] KM40, [9] K1, [10] PROB, [11] LEN, [12] SPREAD, [13] BIAS, [14] SLEW, [15] MODE, [16] TMASK,
 ;   [17] SEED, [18] SEEDED, [19] PCLK, [20] PRST, [21] REG, [22] RAW0, [23] RAW1, [24] HX0, [25] HX1,
 ;   [26] SMH, [27] SML, [28] HG, [29] TK, [30] LEDW, [31] TCLK, [32] TRST, [33] TDAT, [34] TDB,
-;   [35] TFB, [36] TFLIP.
+;   [35] TFB, [36] TFLIP, [37] OWE1, [38] OWE2, [39] FIRST.
 ; r3 stays at the data's start. Word 0 runs in the previous module's nop slot (no a or b); no branch
 ; lands on the nop slot or after it.
 
@@ -78,7 +83,7 @@ clk:
     move x:(r3+$13),a
     move b1,x:(r3+$13)
     sub a,b
-    ble outs
+    ble owed
     move x:(r3+$9),y1            ;       y1 = 1 from here
     clr b
     move x:(r3+$21),a
@@ -152,6 +157,19 @@ upd:
     tst a
     tfr x0,b ifne           ;       the newest bit as a gate
     move b1,x:(r3+$1c)
+    move x:(r3+$9),x1
+    move x1,x:(r3+$25)          ;       X1 and X2 are owed: the ticks after this one shape them,
+    move x1,x:(r3+$26)          ;       one a tick
+    bra outs
+; a tick with no edge: one of the shapes, if one is owed
+owed:
+    move x:(r3+$25),a
+    tst a
+    bne some
+    move x:(r3+$26),a
+    tst a
+    beq outs
+some:
 ; Bias with its CV, as a fraction -1 .. 1
     move x:$0,y1            ; @in4  Bias CV
     tfr y1,a
@@ -166,6 +184,28 @@ upd:
     tfr x1,a iflt
     asl a
     move a1,x:(r3+$1d)
+    move x:(r3+$26),b
+    tst b
+    beq do1                 ;       X2 is not owed: X1 is
+    move x:(r3+$25),a
+    tst a
+    beq do2                 ;       only X2
+    move x:(r3+$27),a           ;       both: they take turns at being first, so a clock that comes
+    tst a                   ;       every second tick still has each shaped at every second edge
+    bne second
+    move x:(r3+$9),x1
+    move x1,x:(r3+$27)
+    bra do1
+second:
+    clr a
+    move a,x:(r3+$27)
+do2:
+    clr a
+    move a,x:(r3+$26)
+    bra x2
+do1:
+    clr a
+    move a,x:(r3+$25)
 ; X1: u' = u + k u (1 - u), then around the centre by Spread, clamped, full = high
     move x:(r3+$16),a
     lsl #$f,a               ;       u, the byte as a fraction
@@ -220,6 +260,8 @@ join1:
     tfr x1,b ifgt
     asr #$2,b,b             ;       1 is the logic high
     move b,x:(r3+$18)
+    bra outs
+x2:
 ; X2: u' = u + k u (1 - u), then around the centre by Spread, clamped, full = high
     move x:(r3+$17),a
     lsl #$f,a               ;       u, the byte as a fraction
@@ -296,6 +338,6 @@ outs:
     clr a
     tst b
     tfr x0,a ifne           ;       the gate, while Clk is high
-    lua (r3+$25),r3      ;       r3 -> past the data
+    lua (r3+$28),r3      ;       r3 -> past the data
     nop                     ;       the next module's word 0 goes here
     move a,x:$0             ; @out3 Gate

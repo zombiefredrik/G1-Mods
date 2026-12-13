@@ -14,6 +14,9 @@
 ; A clock's edge is worked out over four ticks: the counters on the edge's own, then lane A, lane B, and
 ; the logic with Val, which puts all four outputs out together. The gates are high from that tick, three
 ; after the edge (1/8000 s), until the clock falls; a clock shorter than that still gives one tick.
+; The tick on which Rst rises only starts the counters again: what the clock or a step under way would
+; have had done on it is done on the next, so the dearest tick does not carry both.
+; (A clock pulse of a single tick that rises with Rst is therefore not counted.)
 ; Three LEDs: A, B, Logic.
 ; X data (77 words): [0] KTH, [1] KHI, [2] KM16, [3] K1, [4] ROTA, [5] ROTB, [6] LOGIC, [7] SPANN,
 ;   [8] PCLK, [9] PRST, [10] PH, [11] WIN, [12] F, [13] TM, [14] TLOW, [15] TMASK, [16] HITA,
@@ -68,6 +71,8 @@
     move x1,x:(r2)+
     move #$10,x1
     move x1,x:(r2)+
+    bra hop0                ;       Rst's own tick does no more: the clock and the step under way go on
+                            ;       at the next (a clock's edge on this very tick is found then)
 ; Clk: a rising edge counts every division down; the ones that reach 0 fire and start again
 clk:
     clr b
@@ -200,6 +205,8 @@ clk:
     move a1,x:(r3+$1c)
     move y1,x:(r3+$a)            ;       next tick: lane A
     bra hop1                ;       to outs, in three hops: a short branch reaches 255 words
+hop0:
+    bra hop1
 phase:
     move x:(r3+$a),a
     tst a

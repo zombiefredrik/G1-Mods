@@ -127,6 +127,15 @@ line here, in the same commit (see `CLAUDE.md`).
   before). `check_fold` gains Level (a default Fold against the OscA, within 0.5 dB) and Glide, and
   `check_strikefold` Glide; its absolute levels are scaled by the new Out.
 
+- [Module] the docs session, Claude: **Source 349 -> 237 cycles, Divider 263 -> 228** (the dearest way, as this
+  repo counts it; told to the OS: 402 -> 273 and 303 -> 263). Source's tick with a clock edge moves the register
+  and sets the bytes, LEDs and gate, and leaves X1 and X2 owed: the two ticks after shape one each (Bias, its CV
+  and Spread read then), taking turns at being first when both are owed, so a clock on every second tick still
+  has each shaped at every second edge; three X words more (40). Divider's tick on which Rst rises only starts
+  the counters again: a clock edge on that tick is found on the next (a pulse of a single tick rising with Rst
+  is not counted). Both name r2 and r3 only. `check_source` (22 lines) and `check_divider` pass under poison and
+  `G1_HANGCHECK`; at 0-45 % dearer instructions (`G1_CYCLE_STRETCH`, local) their patches' outputs stay put.
+  A proposal on the branch `cycles`, not in R3.
 - [Docs] zombieFredrik, Claude: `EVALUATE.md` rewritten for `next`: the three folders and their branches, the
   suite and what it prints, the OS build with no switches, and where the hardware stands. Its commands run
   in a fresh clone of the three. The lab text of 2026-12-08 is gone; its branches are history.
