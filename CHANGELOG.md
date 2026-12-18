@@ -5,6 +5,15 @@ line here, in the same commit (see `CLAUDE.md`).
 
 ## 2026-12-18
 
+- [Build] zombieFredrik, Claude: **the data flash right after the package** (`G1MODS_DATA_AT`, default `follow`):
+  it began at a fixed `$33B000`, which reserved the package as much flash as it has RAM (86,016) whatever it holds.
+  The package's size is known only after the build, so `patch_rom.py` builds twice (the second build only moves
+  addresses; it asserts the same size). `all+panel` on the 3.03b: the data from `$330276`, the image 343,828 ->
+  299,404 bytes, 93,782 bytes of the flash left for package and data together (was 49,356 for data). `fixed` gives
+  the images before, byte for byte; the Micro's image is unchanged (no data in its flash). Checked: the whole suite
+  with poisoned registers and the hang check, the same as for the read-only data below (check_erase among the
+  passes). Emulator only, not on a G1.
+
 - [Build] zombieFredrik, Claude: **a type's read-only data in the flash, 11 KB of RAM back** (`put_ro`,
   `G1MODS_RODATA`, default `flash`): the names and maximums (+$1C), descriptor (+$28), P/X pointer list (+$24) and
   Edit order (+$2C) go with the DSP words into the data flash instead of the package. `all+panel` on the 3.03b: the

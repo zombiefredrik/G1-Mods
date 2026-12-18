@@ -102,6 +102,14 @@ RODATA_FLASH = _RODATA == "flash"
 # erases sectors 0-5 whole and writes the image as one stream, and nothing erases or writes them at run time
 # (2026-12-13; it was $330000, the package's 65,536 the limit). packos.compose refuses an overlap.
 PKG_FLASH, DATA_FLASH, DATA_FLASH_END = 0x326000, 0x33B000, 0x360000
+# The data flash right after the package's copy instead of at DATA_FLASH, which reserved the package as much flash
+# as it has RAM (86,016) whatever it holds: 44 KB unused in `all+panel` once the read-only data left the package
+# (2026-12-18). Its size is known only after the build, so patch_rom builds twice (the addresses change, no size).
+# G1MODS_DATA_AT=fixed keeps DATA_FLASH, as every image up to R25 (byte for byte).
+_DATA_AT = os.environ.get("G1MODS_DATA_AT", "follow")
+assert _DATA_AT in ("follow", "fixed"), "G1MODS_DATA_AT is follow or fixed"
+DATA_FOLLOWS = _DATA_AT == "follow"
+DATA_FLASH_FIXED = DATA_FLASH
 FREE = RUN = 0x1C6000      # where the package runs: every address in it is a RUN address
 # The Micro (2026-12-16; NOTES.md, "Every module on the Micro"): its OS packed too (tools/packos.py, the same head and
 # tail: 354,016 bytes -> 133,624), and the whole package after it in the flash, copied to MICRO_RUN at boot, data and

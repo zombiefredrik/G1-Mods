@@ -210,8 +210,16 @@ def patch(src, types, in_place=()):
             raise BuildError(f"unexpected word at ${addr:06X}: {rom[o:o + 4].hex()}")
         rom[o:o + 4] = new.to_bytes(4, "big")
     if types:
+        G.DATA_FLASH = G.DATA_FLASH_FIXED
         b = new_build(bytes(rom), types)
         blocks, (addr, old, new), installable = b.finish()
+        if G.DATA_FOLLOWS and b.stored and b.flash_blocks:
+            # the data flash right after the package (g1rom, DATA_FOLLOWS): built again with it there
+            size = len(b.stored[0][1])
+            G.DATA_FLASH = (b.stored[0][0] + size + 1) & ~1
+            b = new_build(bytes(rom), types)
+            blocks, (addr, old, new), installable = b.finish()
+            assert len(b.stored[0][1]) == size and b.flash_blocks[0][0] == G.DATA_FLASH, "the second build moved"
         for at, data in blocks:
             o = ram_to_rom(at)
             if rom[o:o + len(data)] != b"\xff" * len(data):
