@@ -27,7 +27,7 @@
   "controls": {
     "offset": "The gain with no CV: 0 closed, 127 open. The CV adds to it.",
     "cv amount": "How much CV opens it: at 127 a gate or a full unipolar CV opens it fully.",
-    "slew": "How quickly the gain follows: 0 at once (a gate clicks), 40 about a third of a millisecond (the default), 127 about 0.6 s, a crossfade."
+    "slew": "How quickly the gain follows, nine steps an octave over the whole knob: 0 at once (a gate clicks), 1 about 0.1 ms, 40 about 2 ms (the default), 64 about 11 ms, 96 about 135 ms, 127 about 1.5 s, a crossfade."
   },
   "inputs": {
     "in": "The signal the link lets through.",

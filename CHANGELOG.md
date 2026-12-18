@@ -11,6 +11,8 @@ line here, in the same commit (see `CLAUDE.md`).
   Facebook group), with `chainvca-ssm.pch` as the switch matrix: a Counter8 stepping four links. 17 cycles, no
   stall. Checked: check_chainvca (9 cases), the SSM patch's pitches in turn (262, 330, 392, 523 Hz, no gap).
   Not on a real G1.
+  Slew's law the same day, after Fredrik heard it act late: k = 2^-(3 + value / 9), so the knob spans 0.1 ms to
+  1.5 s evenly (it was 2^-(value / 8), audible only above about 85); the 68k routine disassembled and checked.
 - [Modules] zombieFredrik, Claude: **Lorenz gets Rst** (input 1, logic; version 0.2.0): a rising edge puts x, y, z and
   their low words back where they start (x 0.1, the rest 0), so with In silent and the knobs where they were the path
   is the same after every reset: a chaotic phrase that repeats on a clock. Rst's last value and x's start lie
