@@ -3,6 +3,19 @@
 Everything that changes in G1-Mods, newest first. Every change that goes into the repo gets its
 line here, in the same commit (see `CLAUDE.md`).
 
+## 2026-12-18
+
+- [Build] zombieFredrik, Claude: **a type's read-only data in the flash, 11 KB of RAM back** (`put_ro`,
+  `G1MODS_RODATA`, default `flash`): the names and maximums (+$1C), descriptor (+$28), P/X pointer list (+$24) and
+  Edit order (+$2C) go with the DSP words into the data flash instead of the package. `all+panel` on the 3.03b: the
+  package 52,690 -> 41,590 bytes of the 86,016 its RAM has (33 KB left -> 44 KB), the flash data 91,096 -> 102,196 of
+  151,552. A measurement of the package by kind chose them (a third of it was data only read). The OS never writes
+  there, and its reads during an erase are the erase-wait's. `G1MODS_RODATA=ram` gives the images before, byte for
+  byte (checked against `next` with R25's switches); the Micro's image is unchanged (it copies all of it to RAM).
+  Checked: the whole suite with `G1_REGPOISON=a5a5a5a5 G1_HANGCHECK=1` passes but check_nme_data (NME's layer stale,
+  as on `next`) and the two Micro checks (the bench had no Micro model; the image is next's); the four checks with a
+  3.03b case run again with it. Emulator only, not on a G1.
+
 ## 2026-12-17
 
 - [Build] Claude: **the 3.03b builds again** (`patch_rom.py ... 1-clavia-303b-os.bin`, the R images' recipe): the

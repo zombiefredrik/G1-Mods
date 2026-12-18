@@ -87,6 +87,15 @@ _PACKOS = os.environ.get("G1MODS_PACKOS", "data")
 assert _PACKOS in ("0", "1", "data"), "G1MODS_PACKOS is 0, 1 or data"
 PACKOS = _PACKOS in ("1", "data")
 PACKOS_DATA = _PACKOS == "data"
+# A type's data the OS only reads (its names and maximums +$1C, descriptor +$28, P/X pointer list +$24, Edit
+# order +$2C) left in the flash with the DSP words (put_ro), not copied to RAM: 11 KB of RAM in `all+panel`
+# (docs: the package by kind, 2026-12-18). The OS never writes there (the package in RAM equals the flash's after
+# a boot and patches, but for 4 bytes of code), and its reads during an erase are the erase-wait's (ERASE_SITES).
+# G1MODS_RODATA=ram keeps them in the package, as every image up to R25 (byte for byte). Not on the Micro: put_flash
+# is put there, since the erase-wait is the rack's store's only and the Micro has the RAM to copy it all (MICRO_RUN).
+_RODATA = os.environ.get("G1MODS_RODATA", "flash")
+assert _RODATA in ("flash", "ram"), "G1MODS_RODATA is flash or ram"
+RODATA_FLASH = _RODATA == "flash"
 # The packed OS ends near $3238C0 (145,260 bytes from $300020 in `all+panel`; it moves by tens of bytes with
 # the build). The package lies right above it with a margin, and has as much flash as it has RAM beside the
 # panel functions' variations ($1C6000-$1DB000, 86,016): no sector boundary is needed, since the update
@@ -628,6 +637,10 @@ class Build:
         assert self.flash_at <= DATA_FLASH_END
         return addr
 
+    def put_ro(self, data):
+        """A type's data the OS only reads (names, descriptor, pointer lists): in the flash with RODATA_FLASH."""
+        return self.put_flash(data) if RODATA_FLASH else self.put(data)
+
     def put_once(self, data):
         """Read-only data that more than one module may ask for (a knob's law as a table): stored once."""
         once = self.__dict__.setdefault("once", {})
@@ -663,12 +676,12 @@ class Build:
         fields = {0x18: (total << 24) | (n_in << 16) | (n_out << 8)}
         table = self.get(f[0x1C], 12 * n) if n else b""
         assert [table[12 * i + 11] for i in range(n)] == list(maxima)
-        fields[0x1C] = self.put(table + param_table([("-", 127)] * (total - n)))
+        fields[0x1C] = self.put_ro(table + param_table([("-", 127)] * (total - n)))
         desc = bytearray(self.get(f[0x28], 0x30))
         assert desc[0x0A:0x0C] == b"\0\0" and int.from_bytes(desc[0x24:0x26], "big") == record_words(n)
         desc[0x0A:0x0C] = (1).to_bytes(2, "big")                                   # custom values: the subtype
         desc[0x24:0x26] = ((0x24 + 8 * total + 1 + 1) // 2).to_bytes(2, "big")     # the record, with them
-        fields[0x28] = self.put(desc)
+        fields[0x28] = self.put_ro(desc)
         if 0x04 not in f:
             fields[0x04] = self.put(m68k(
                 "226f 0004",                           # movea.l (4,sp),a1
@@ -710,7 +723,7 @@ class Build:
         # the donor it was its list (the ClkDiv's donor default is 0 and 10), so a G1's own panel showed
         # only those of ours (issue #6): every type with its own count gets 0, 1, 2... of its own.
         if 0x18 in fields:
-            fields[0x2C] = self.put(bytes(range(fields[0x18] >> 24)) or b"\0")
+            fields[0x2C] = self.put_ro(bytes(range(fields[0x18] >> 24)) or b"\0")
         # The type, its donor, then each field as its offset (word) and value (long), and -1: what
         # the registration routine (REGISTER, in finish) reads. A table, not code a type: 6 bytes a
         # field and not 10, which the update's room needs.
@@ -978,7 +991,7 @@ def mixer3_variant(b, new_type, code=None, code_patch=None, x_words=None, y_word
     fields = {}
     code_at = None
     if params:
-        fields[0x1C] = b.put(param_table(params))
+        fields[0x1C] = b.put_ro(param_table(params))
     if code and len(code) != 8:
         conn = bytearray(b.rom_bytes(osa(0x131B94), 0x8E))   # the Mixer (3)'s +$0C
         at = conn.find(bytes.fromhex("3f3c0007"))      # move.w #7,-(sp): the output's word
@@ -1625,7 +1638,7 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     if n_params:
         fields[0x00], fields[0x04] = param_routines(
             b, [p.routine(b) for p in params])
-        fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
+        fields[0x1C] = b.put_ro(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
         fields[0x10] = morph_law(b, fields[0x1C], len(params))
     # led: the X word, or a dict of led_routine's arguments
     led_at = b.put(led_routine(**led) if isinstance(led, dict) else led_routine(led)) if led is not None else None
@@ -1647,8 +1660,8 @@ def control_type(b, new_type, asm, x_init, params=(), led=None, steps=None, bits
     desc[0x20:0x24] = len(code).to_bytes(4, "big")           # control P words
     desc[0x0A:0x0C] = n_custom.to_bytes(2, "big")            # custom values (a variant's subtype)
     desc[0x24:0x26] = ((0x24 + 8 * n_params + n_custom + 1) // 2).to_bytes(2, "big")   # its record, with them
-    fields[0x28] = b.put(desc)
-    fields[0x24] = b.put(words(x_at, x_at, p_at, x_at, x_at, p_at) + bytes.fromhex("fffe"))
+    fields[0x28] = b.put_ro(desc)
+    fields[0x24] = b.put_ro(words(x_at, x_at, p_at, x_at, x_at, p_at) + bytes.fromhex("fffe"))
     fields[0x08] = osa(0x136EFE)
     fields[0x18] = (n_params << 24) | (len(inputs) << 16) | (len(outputs) << 8)
     b.specs[new_type] = ([p.maximum for p in params] + [127] * (n_params - len(params)), len(inputs), len(outputs))
@@ -1707,7 +1720,7 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
             b, [p.custom(b) if p.custom else shared_param(b, True, p.x_word, p.transform) if SHARED_PARAMS
                 else b.put(write_audio_x_routine(p.x_word, p.transform))
                 for p in params])
-        fields[0x1C] = b.put(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
+        fields[0x1C] = b.put_ro(param_table([(p.name, p.maximum) for p in params] + [("-", 127)] * (n_params - len(params))))
         fields[0x10] = morph_law(b, fields[0x1C], len(params))
     fields[0x0C] = b.put(connection_routine(inputs, [(o, w[0]) for o, w in sorted(outputs.items())],
                                             part=0, masters=masters,
@@ -1726,10 +1739,10 @@ def audio_type(b, new_type, asm, x_init, params=(), x_words=None, masters=(), li
     desc[0x14:0x18] = len(code).to_bytes(4, "big")                    # audio P words
     desc[0x0A:0x0C] = n_custom.to_bytes(2, "big")                     # custom values
     desc[0x24:0x26] = ((0x24 + 8 * n_params + n_custom + 1) // 2).to_bytes(2, "big")   # the record, with them
-    fields[0x28] = b.put(desc)
+    fields[0x28] = b.put_ro(desc)
     # audio X, Y, P; the control part's (empty) the same; the nop slots: audio 2 words before the
     # end, control none (as the Mixer (3)'s)
-    fields[0x24] = b.put(words(x_at, y_at, p_at, x_at, x_at, p_at) + bytes.fromhex("feff"))
+    fields[0x24] = b.put_ro(words(x_at, y_at, p_at, x_at, x_at, p_at) + bytes.fromhex("feff"))
     fields[0x08] = osa(0x136EFE)
     fields[0x18] = (n_params << 24) | (len(inputs) << 16) | (len(outputs) << 8)
     b.specs[new_type] = ([p.maximum for p in params] + [127] * (n_params - len(params)), len(inputs), len(outputs))
