@@ -2812,9 +2812,10 @@ missing is one block: a chain link whose level a voltage sets. With it all three
 frame8's variant 46. Out = Chain + In g, where g glides to t = Offset + 4 CV amt CV, held to 0..1. The 4 makes the
 G1's logic high and a full unipolar control signal (both 0.25, `$200000`) open it fully at CV amt 127, so a gate
 and an envelope need no mode; a CV below 0 closes it (a test and `clr a iflt`, no branch), the limiter holds it to
-1 when it is moved to x1. g moves k of the way to t each sample; Slew's k = 2^-(value / 8) from a table of eight
-mantissas shifted by the value's high bits on the 68k (1 at 0, 2^-15.9 at 127, about 0.6 s), 40 by default (a
-third of a millisecond: a gate does not click). Audio rate, 17 cycles, no stall: every X word read in a parallel
+1 when it is moved to x1. g moves k of the way to t each sample; Slew's k = 2^-(3 + value / 9) above 0 (a time
+constant of 0.1 ms at 1, 11 ms at 64, 1.5 s at 127; 0 is none), on the 68k by `divu.w #9` (the octave and the step
+in it), a table of nine mantissas and a shift; 40 by default (1.8 ms: a gate does not click). The first law,
+2^-(value / 8), was under 0.1 ms up to 24 and audible only above about 85 (Fredrik: "slew reagerar väldigt sent"). Audio rate, 17 cycles, no stall: every X word read in a parallel
 move, g in Y. 3 X words, 1 Y word; the package grows 540 bytes.
 
 **Checked** (`check_chainvca.py`, patches made by the check): Offset 127 gives In within 0.1 dB (127/128); Offset 0

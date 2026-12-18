@@ -11,6 +11,8 @@ line here, in the same commit (see `CLAUDE.md`).
   Facebook group), with `chainvca-ssm.pch` as the switch matrix: a Counter8 stepping four links. 17 cycles, no
   stall. Checked: check_chainvca (9 cases), the SSM patch's pitches in turn (262, 330, 392, 523 Hz, no gap).
   Not on a real G1.
+  Slew's law the same day, after Fredrik heard it act late: k = 2^-(3 + value / 9), so the knob spans 0.1 ms to
+  1.5 s evenly (it was 2^-(value / 8), audible only above about 85); the 68k routine disassembled and checked.
 
 - [Build] Claude: **the 3.03b builds again** (`patch_rom.py ... 1-clavia-303b-os.bin`, the R images' recipe): the
   Micro's poll gate had TICK_READ go through `osa()`, which the 3.03b does not know ($1008B8 is at one place in the
